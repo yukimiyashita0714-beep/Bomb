@@ -47,6 +47,10 @@ namespace Bomb.Battle
         [SerializeField, Tooltip("爆発に巻き込ませるLayer")]
         private LayerMask _explosionLayerMask;
 
+        [SerializeField, Tooltip("メインのときだけ使う。爆弾を付けたサブがあれば、サブが先に爆発し、メインはこの秒数だけ遅れて爆発する (実時間)。0 なら同時")]
+        [Min(0f)]
+        private float _delayAfterSubTargetsSeconds = 1.2f;
+
         // ==========================================
         // Private Fields
         // ==========================================
@@ -76,6 +80,9 @@ namespace Bomb.Battle
         public bool MainBomb => _mainBomb;
 
         public bool IsInteractable => !_isBombPlanted;
+
+        /// <summary>爆弾を付けたあとなら true。</summary>
+        public bool IsBombPlanted => _isBombPlanted;
 
         public InteractKind InteractKind => InteractKind.BombPlant;
 
@@ -328,6 +335,13 @@ namespace Bomb.Battle
                 return;
             }
 
+            // サブが先に爆発し、メインはそのあとに爆発する。爆弾を付けたサブが無ければ待たない。
+            if (_mainBomb && _delayAfterSubTargetsSeconds > 0f && HasPlantedSubTarget())
+            {
+                StartCoroutine(ExplodeAfterSubTargetsRoutine());
+                return;
+            }
+
             _animator.SetTrigger("Explosion");
         }
 
@@ -336,6 +350,33 @@ namespace Bomb.Battle
             SEEvents.PlayOneShot(SEType.MainTargetBombExplosion);
 
             AddExplosionForce();
+        }
+
+        /// <summary>
+        /// サブの爆発を見せてから、メインを爆発させる。
+        /// 爆発の演出中は時間が止まることがあるので、実時間で待つ。
+        /// </summary>
+        private IEnumerator ExplodeAfterSubTargetsRoutine()
+        {
+            yield return new WaitForSecondsRealtime(_delayAfterSubTargetsSeconds);
+
+            _animator.SetTrigger("Explosion");
+        }
+
+        /// <summary>爆弾を付けたサブ (メインでない MainTarget) がシーンにあれば true。</summary>
+        private bool HasPlantedSubTarget()
+        {
+            MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsSortMode.None);
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (targets[i] != this && !targets[i].MainBomb && targets[i].IsBombPlanted)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

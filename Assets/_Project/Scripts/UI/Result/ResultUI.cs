@@ -1,5 +1,7 @@
+using Bomb.Battle;
 using Bomb.Core;
 using System.Collections;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -39,7 +41,14 @@ public class ResultUI : MonoBehaviour
     // Private Fields
     // ==========================================
 
-    private const int _subTargetMaxCount = 3;
+    /// <summary>シーンのサブ目標が見つからなかったときの数 (Sc_Main と同じ 3 つ)。</summary>
+    private const int DEFAULT_SUB_TARGET_MAX_COUNT = 3;
+
+    /// <summary>
+    /// サブ目標の数。マップによって数が違う (Sc_Ship は 1 つ) ので、初めて使うときにシーンから数える。
+    /// まだ数えていなければ -1。
+    /// </summary>
+    private int _subTargetMaxCount = -1;
 
     private int _subTargetCount = 0;
 
@@ -89,7 +98,7 @@ public class ResultUI : MonoBehaviour
     public void AddSubTargetCount()
     {
         _subTargetCount++;
-        _subTargetText.text = $"SubTarget : {_subTargetCount} / {_subTargetMaxCount}";
+        UpdateSubTargetText();
     }
 
     public void AddDestroyBlockCount()
@@ -173,7 +182,36 @@ public class ResultUI : MonoBehaviour
 
     private void Result()
     {
+        UpdateSubTargetText();
         SetDisplay(true);
+    }
+
+    private void UpdateSubTargetText()
+    {
+        if (_subTargetText != null)
+        {
+            _subTargetText.text = $"SubTarget : {_subTargetCount} / {GetSubTargetMaxCount()}";
+        }
+    }
+
+    /// <summary>
+    /// シーンにあるサブ目標 (メインでない MainTarget) の数。
+    /// 1つの物に MainTarget が2つ付いていることがあるので、物ごとに1つと数える。非表示の物は数えない。
+    /// </summary>
+    private int GetSubTargetMaxCount()
+    {
+        if (_subTargetMaxCount >= 0)
+        {
+            return _subTargetMaxCount;
+        }
+
+        MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        int count = targets
+            .GroupBy(target => target.gameObject)
+            .Count(group => !group.Any(target => target.MainBomb));
+
+        _subTargetMaxCount = count > 0 ? count : DEFAULT_SUB_TARGET_MAX_COUNT;
+        return _subTargetMaxCount;
     }
 
     /// <summary>
