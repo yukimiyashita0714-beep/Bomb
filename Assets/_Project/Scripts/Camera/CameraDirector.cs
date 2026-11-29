@@ -28,6 +28,10 @@ public class CameraDirector : MonoBehaviour
 
     [SerializeField] private float _impulseMagnification;
 
+    [Header("Plant")]
+    [SerializeField, Tooltip("爆弾を設置したときのカメラの演出を流すか。オフにすると、設置してもカメラはそのままで、すぐに脱出に移る (Sc_Ship ではオフ)")]
+    private bool _isPlantAnimationEnabled = true;
+
     // ==========================================
     // Unity Messages
     // ==========================================
@@ -86,6 +90,11 @@ public class CameraDirector : MonoBehaviour
 
     private void Plant()
     {
+        if (!_isPlantAnimationEnabled)
+        {
+            return;
+        }
+
         _animator.SetTrigger("Plant");
     }
 

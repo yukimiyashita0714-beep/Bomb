@@ -334,15 +334,17 @@ public static class ShipMapLayout
     // Gameplay
     // ==========================================
 
-    /// <summary>メインターゲット (リアクター高台の上)。</summary>
-    public static readonly Vector3 MainTarget = new Vector3(40f, 4f, 114f);
+    /// <summary>メインターゲット (一番奥・リアクターの高台の上の真ん中。坂で上れる)。</summary>
+    public static readonly Vector3 MainTarget = new Vector3(40f, PLATFORM_HEIGHT, 114f);
 
-    /// <summary>サブターゲット (南東・北東・北西の金庫室)。</summary>
+    /// <summary>
+    /// サブターゲットは1つだけ。足場の坂を上ったところ (z=56 の仕切り壁の手前) の真ん中に置く。
+    /// 坂の上がり口 (x37〜43、z49) から 5m 先なので、上がり口はふさがない。最後の高台にはメインターゲットだけを置く。
+    /// Sc_Main から持ってくるサブは3つなので、余った2つと、そのまわりの C4 はシーンから消す。
+    /// </summary>
     public static readonly Vector3[] SubTargets =
     {
-        new Vector3(72f, 0f, 32f),
-        new Vector3(70f, 0f, 78f),
-        new Vector3(8f, 0f, 80f),
+        new Vector3(40f, CATWALK_HEIGHT, 54f),
     };
 
     /// <summary>脱出地点 (ドック南の出口の前)。</summary>
@@ -355,8 +357,8 @@ public static class ShipMapLayout
     public static readonly Vector3[] BeforeEnemies =
     {
         new Vector3(35f, 4f, 64f),
-        // 仕様では (45, 4, 48) だが、足場の南の端を坂にしたので、床板の上 (z49〜) へずらした。
-        new Vector3(45f, 4f, 53f),
+        // 仕様では (45, 4, 48)。足場の南の端を坂にし、坂を上ったところにサブターゲットを置いたので、壁の向こうへずらした。
+        new Vector3(44f, 4f, 62f),
         new Vector3(20f, 0f, 120f),
         new Vector3(60f, 0f, 120f),
         new Vector3(60f, 0f, 98f),

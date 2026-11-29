@@ -26,6 +26,17 @@ public static class ShipMapBuilder
 
     private const string MENU_PATH_BUILD = "Bomb/Setup/Ship Map/Build";
     private const string MENU_PATH_MAP_ONLY = "Bomb/Setup/Ship Map/Build Map Prefab Only";
+    private const string MENU_PATH_FIT_TARGET_COLLIDERS = "Bomb/Setup/Ship Map/Fit Target Colliders (Open Scene)";
+    private const string MENU_PATH_EXPLODABLE_OUTER_WALLS = "Bomb/Setup/Ship Map/Make Outer Walls And Ceiling Explodable";
+    private const string EXTERIOR_WALL_GROUP_NAME = "Walls_Exterior";
+    private const string CEILING_GROUP_NAME = "Ceilings";
+    private const string MENU_PATH_REMOVE_PLANT_CUTSCENE = "Bomb/Setup/Ship Map/Remove Plant Cutscene (Open Scene)";
+
+    /// <summary>ターゲットの見た目のモデルの名前。当たり判定はこのモデルに合わせる。</summary>
+    private const string TARGET_MODEL_NAME = "MainTargetModel";
+
+    /// <summary>ターゲットの当たり判定に含めない子 (爆弾の見た目・爆発の演出)。</summary>
+    private static readonly string[] TargetColliderIgnoredChildren = { "C4s", "Explosion" };
     private const string DIALOG_TITLE = "Ship Map Builder";
 
     private const string MAP_PREFAB_PATH = "Assets/_Project/Prefabs/P_Map_Ship.prefab";
@@ -37,6 +48,7 @@ public static class ShipMapBuilder
 
     private const string OLD_MAP_NAME = "P_TestMap 1";
     private const string ASSET_MAP_NAME = "P_TestScene_asset";
+    private const string HIT_MARKER_NAME = "HitMarker";
     private const string ENVIRONMENT_ROOT_NAME = "=== ENVIRONMENT ===";
     private const string ACTORS_ROOT_NAME = "=== ACTORS ===";
     private const string ANIMATION_ROOT_NAME = "Animation";
@@ -174,6 +186,285 @@ public static class ShipMapBuilder
             "OK");
     }
 
+    /// <summary>
+    /// 開いているシーンの MainTarget (メイン・サブ) の当たり判定 (BoxCollider) を、見た目のモデルの位置と大きさに合わせる。
+    /// ターゲットの位置やほかの物には触らず、当たり判定の中心と大きさだけを変える。手で直したシーンをそのまま使える。
+    /// プレイヤーは自分のまわりの当たり判定から MainTarget を探して爆弾を付けるので、判定がモデルから離れていると付けられない。
+    /// </summary>
+    [MenuItem(MENU_PATH_FIT_TARGET_COLLIDERS)]
+    private static void FitTargetCollidersInOpenScene()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        StringBuilder report = new StringBuilder();
+        int count = 0;
+
+        foreach (MainTarget target in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MainTarget>(true)))
+        {
+            Undo.RecordObject(target.gameObject, "Fit Target Collider");
+
+            if (FitTargetCollider(target, report, true))
+            {
+                count++;
+            }
+        }
+
+        if (count > 0)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        Debug.Log($"[{nameof(ShipMapBuilder)}] ターゲットの当たり判定を合わせた\n{report}");
+        EditorUtility.DisplayDialog(
+            DIALOG_TITLE,
+            $"{scene.name} のターゲット {count} 個の当たり判定を、見た目のモデルに合わせた。\n\n{report}\nシーンを保存 (Ctrl+S) すると残る。",
+            "OK");
+    }
+
+    /// <summary>
+    /// ターゲットの当たり判定 (自分に付いた BoxCollider) を、見た目のモデル (MainTargetModel) の範囲に合わせる。無ければ付ける。
+    /// ターゲットの Transform は動かさず、BoxCollider の center / size だけを変える。合わせたら true。
+    /// </summary>
+    private static bool FitTargetCollider(MainTarget target, StringBuilder report, bool recordsUndo)
+    {
+        if (!TryGetTargetModelBounds(target, out Bounds worldBounds))
+        {
+            report.AppendLine($"・{target.name}: 見た目のモデルが見つからないので、当たり判定は変えていない");
+            return false;
+        }
+
+        if (!target.TryGetComponent(out BoxCollider box))
+        {
+            box = recordsUndo ? Undo.AddComponent<BoxCollider>(target.gameObject) : target.gameObject.AddComponent<BoxCollider>();
+        }
+        else if (recordsUndo)
+        {
+            Undo.RecordObject(box, "Fit Target Collider");
+        }
+
+        // ワールドの範囲を、ターゲット自身の座標 (倍率込み) に直す。
+        Transform transform = target.transform;
+        Vector3 localCenter = transform.InverseTransformPoint(worldBounds.center);
+        Vector3 lossy = transform.lossyScale;
+        Vector3 localSize = new Vector3(
+            worldBounds.size.x / Mathf.Max(0.0001f, Mathf.Abs(lossy.x)),
+            worldBounds.size.y / Mathf.Max(0.0001f, Mathf.Abs(lossy.y)),
+            worldBounds.size.z / Mathf.Max(0.0001f, Mathf.Abs(lossy.z)));
+
+        box.center = localCenter;
+        box.size = localSize;
+        box.isTrigger = false;
+        box.enabled = true;
+
+        report.AppendLine($"・{target.name}: 当たり判定を見た目の位置 {worldBounds.center} に合わせた (大きさ {worldBounds.size})");
+        return true;
+    }
+
+    /// <summary>
+    /// ターゲットの見た目のモデルの範囲 (ワールド)。MainTargetModel があればそれだけで、無ければ爆弾・爆発の演出を除いた見た目で測る。
+    /// 見えている物だけを使う。
+    /// </summary>
+    private static bool TryGetTargetModelBounds(MainTarget target, out Bounds bounds)
+    {
+        bounds = new Bounds();
+        Transform model = target.transform.Find(TARGET_MODEL_NAME);
+        IEnumerable<Renderer> renderers = model != null
+            ? model.GetComponentsInChildren<Renderer>(false)
+            : target.GetComponentsInChildren<Renderer>(false)
+                .Where(renderer => !TargetColliderIgnoredChildren.Any(name => IsUnderChildNamed(renderer.transform, target.transform, name)));
+
+        bool hasBounds = false;
+
+        foreach (Renderer renderer in renderers)
+        {
+            if (!renderer.enabled || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer))
+            {
+                continue;
+            }
+
+            if (!hasBounds)
+            {
+                bounds = renderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        return hasBounds && bounds.size.sqrMagnitude > 0.0001f;
+    }
+
+    /// <summary>child が root の下の、name という名前の子の中にあれば true。</summary>
+    private static bool IsUnderChildNamed(Transform child, Transform root, string name)
+    {
+        for (Transform current = child; current != null && current != root; current = current.parent)
+        {
+            if (current.name == name && current.parent == root)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 今の P_Map_Ship (プレハブ) の外壁と天井を、最後のターゲットの爆発で吹き飛ぶようにする。マップを作り直さないので、
+    /// シーン (Sc_Ship) で手で変えた所 (オフにした物など) はそのまま残る。何度実行しても同じ結果になる。
+    /// 外壁は割れて飛び、天井は枚数が多い (500枚近く) ので、割らずに1枚のまま飛ばす (破片を出さない分だけ軽い)。
+    /// </summary>
+    [MenuItem(MENU_PATH_EXPLODABLE_OUTER_WALLS)]
+    private static void MakeOuterWallsExplodable()
+    {
+        Object blockData = AssetDatabase.LoadAssetAtPath<Object>(BLOCK_DATA_PATH);
+        Object wallDebrisData = AssetDatabase.LoadAssetAtPath<Object>(WALL_DEBRIS_DATA_PATH);
+
+        if (blockData == null || AssetDatabase.LoadAssetAtPath<GameObject>(MAP_PREFAB_PATH) == null)
+        {
+            ShowError($"{MAP_PREFAB_PATH} か {BLOCK_DATA_PATH} が無い。");
+            return;
+        }
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+
+        GameObject root = PrefabUtility.LoadPrefabContents(MAP_PREFAB_PATH);
+        int wallCount = 0;
+        int ceilingCount = 0;
+        int skippedCount = 0;
+
+        try
+        {
+            Transform exterior = root.transform.Find(EXTERIOR_WALL_GROUP_NAME);
+            Transform ceilings = root.transform.Find(CEILING_GROUP_NAME);
+
+            if (exterior == null)
+            {
+                ShowError($"P_Map_Ship の中に {EXTERIOR_WALL_GROUP_NAME} が無い。");
+                return;
+            }
+
+            foreach (Transform piece in exterior)
+            {
+                if (piece.GetComponent<DestructibleBlock>() != null)
+                {
+                    skippedCount++;
+                    continue;
+                }
+
+                SetupExplodable(piece.gameObject, blockData, wallDebrisData);
+                wallCount++;
+            }
+
+            if (ceilings != null)
+            {
+                foreach (Transform piece in ceilings)
+                {
+                    if (piece.GetComponent<DestructibleBlock>() != null)
+                    {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    SetupExplodable(piece.gameObject, blockData, null);
+                    ceilingCount++;
+                }
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, MAP_PREFAB_PATH);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        EditorUtility.DisplayDialog(
+            DIALOG_TITLE,
+            $"外壁 {wallCount} 枚と天井 {ceilingCount} 枚を、最後のターゲットの爆発で吹き飛ぶようにした (前から付いていた {skippedCount} 枚はそのまま)。\n\n" +
+            "・グレネードでは今までどおり壊れない\n" +
+            "・外壁は割れて飛び、天井は1枚のまま飛ぶ (天井は枚数が多いので、重くならないよう割らない)\n" +
+            "・色は今のまま\n" +
+            "・P_Map_Ship を直したので、Sc_Ship の中のマップにもそのまま反映される (シーンで変えた所は残る)",
+            "OK");
+    }
+
+    /// <summary>
+    /// 開いているシーンから、爆弾を設置したときの演出 (カメラの演出と、敵がぞろぞろ出てくる演出) を外す。Undo できる。
+    /// ・カメラ: CameraDirector の「設置の演出を流す」をオフにする (カメラはそのまま、時間も止めない)
+    /// ・敵の演出: 演出用の敵5体ごと AnimationManager の物を消す。EnemyPhaseSwitcher は AnimationManager が無いと、
+    ///   演出を待たずに、設置した瞬間に倒れていた敵を復活させ、設置後の敵 (AfterEnemies) を出す
+    /// </summary>
+    [MenuItem(MENU_PATH_REMOVE_PLANT_CUTSCENE)]
+    private static void RemovePlantCutsceneInOpenScene()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        StringBuilder report = new StringBuilder();
+
+        if (!RemovePlantCutscene(scene, report, true))
+        {
+            EditorUtility.DisplayDialog(DIALOG_TITLE, $"{scene.name} には、外す演出が見つからなかった。\n\n{report}", "OK");
+            return;
+        }
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorUtility.DisplayDialog(DIALOG_TITLE, $"{scene.name} から設置の演出を外した。\n\n{report}\nシーンを保存 (Ctrl+S) すると残る。Ctrl+Z で戻せる。", "OK");
+    }
+
+    /// <summary>設置の演出を外す。何か外したら true。</summary>
+    private static bool RemovePlantCutscene(Scene scene, StringBuilder report, bool recordsUndo)
+    {
+        bool isChanged = false;
+
+        foreach (CameraDirector director in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CameraDirector>(true)))
+        {
+            SerializedObject serialized = new SerializedObject(director);
+            SerializedProperty property = serialized.FindProperty("_isPlantAnimationEnabled");
+
+            if (property == null || !property.boolValue)
+            {
+                continue;
+            }
+
+            property.boolValue = false;
+
+            if (recordsUndo)
+            {
+                serialized.ApplyModifiedProperties();
+            }
+            else
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            report.AppendLine($"・{director.name}: 設置のカメラ演出をオフにした");
+            isChanged = true;
+        }
+
+        List<AnimationManager> managers = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<AnimationManager>(true)).ToList();
+
+        foreach (AnimationManager manager in managers)
+        {
+            string name = manager.gameObject.name;
+
+            if (recordsUndo)
+            {
+                Undo.DestroyObjectImmediate(manager.gameObject);
+            }
+            else
+            {
+                Object.DestroyImmediate(manager.gameObject);
+            }
+
+            report.AppendLine($"・{name}: 敵がぞろぞろ出てくる演出 (演出用の敵ごと) を外した");
+            isChanged = true;
+        }
+
+        return isChanged;
+    }
+
     [MenuItem(MENU_PATH_MAP_ONLY)]
     private static void BuildMapOnly()
     {
@@ -304,6 +595,12 @@ public static class ShipMapBuilder
 
                 GameObject tile = PlaceToFit(part, parent, rotation, new Vector3(tileX, -1f, tileZ), center, height, isCeiling);
                 SetupStatic(tile, layer);
+
+                // 天井は、最後のターゲットの爆発で1枚のまま吹き飛ぶようにする (枚数が多いので割らない)。
+                if (isCeiling)
+                {
+                    SetupExplodable(tile, context.BlockData, null);
+                }
             }
         }
     }
@@ -632,6 +929,12 @@ public static class ShipMapBuilder
         else
         {
             SetupStatic(piece, run.Layer);
+
+            // 外壁は、グレネードでは壊れないが、最後のターゲットの爆発では吹き飛ぶようにする。
+            if (run.Layer == context.OuterWallLayer)
+            {
+                SetupExplodable(piece, context.BlockData, context.WallDebrisData);
+            }
         }
     }
 
@@ -1252,6 +1555,31 @@ public static class ShipMapBuilder
             GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
         }
 
+        AddDestructibleComponents(unit, context.BlockData, context.WallDebrisData);
+        context.DestructibleCount++;
+    }
+
+    /// <summary>
+    /// 外壁を「グレネードでは壊れないが、メイン・サブターゲットの最後の爆発では吹き飛ぶ」壁にする。
+    /// 外壁は OuterWall レイヤーのまま。グレネードの爆風は OuterWall を対象にしない (SO_GrenadeData の Affected Layers) ので壊れず、
+    /// MainTarget の爆発は OuterWall も対象にしている (Explosion Layer Mask) ので、Rigidbody があれば DestructibleBlock.Launch で飛ぶ。
+    /// 飛んだ壁は戻らない。見た目は暗い鉄色のまま。動くので Static は外す。
+    /// </summary>
+    private static void SetupExplodable(GameObject unit, Object blockData, Object wallDebrisData)
+    {
+        AddMissingColliders(unit);
+
+        foreach (Transform part in unit.GetComponentsInChildren<Transform>(true))
+        {
+            GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+        }
+
+        AddDestructibleComponents(unit, blockData, wallDebrisData);
+    }
+
+    /// <summary>Kinematic の Rigidbody・破片用の箱・DestructibleBlock・WallDebrisSpawner を付ける。</summary>
+    private static void AddDestructibleComponents(GameObject unit, Object blockData, Object wallDebrisData)
+    {
         // 凹型 MeshCollider と一緒に使うので、普段は Kinematic で止めておく。
         Rigidbody body = unit.AddComponent<Rigidbody>();
         body.isKinematic = true;
@@ -1268,21 +1596,19 @@ public static class ShipMapBuilder
 
         DestructibleBlock block = unit.AddComponent<DestructibleBlock>();
         SerializedObject serializedBlock = new SerializedObject(block);
-        serializedBlock.FindProperty("_data").objectReferenceValue = context.BlockData;
+        serializedBlock.FindProperty("_data").objectReferenceValue = blockData;
         serializedBlock.FindProperty("_isFallingAsDebris").boolValue = true;
         serializedBlock.FindProperty("_debrisCollider").objectReferenceValue = debrisCollider;
         serializedBlock.ApplyModifiedPropertiesWithoutUndo();
 
-        if (context.WallDebrisData != null)
+        if (wallDebrisData != null)
         {
             WallDebrisSpawner spawner = unit.AddComponent<WallDebrisSpawner>();
             SerializedObject serializedSpawner = new SerializedObject(spawner);
-            serializedSpawner.FindProperty("_data").objectReferenceValue = context.WallDebrisData;
+            serializedSpawner.FindProperty("_data").objectReferenceValue = wallDebrisData;
             serializedSpawner.FindProperty("_volume").objectReferenceValue = debrisCollider;
             serializedSpawner.ApplyModifiedPropertiesWithoutUndo();
         }
-
-        context.DestructibleCount++;
     }
 
     /// <summary>
@@ -1332,9 +1658,13 @@ public static class ShipMapBuilder
         int breakableCount = 0;
         int solidCount = 0;
 
+        // 外壁にも (最後の爆発で飛ぶように) DestructibleBlock が付いているので、グレネードで壊せるレイヤーの物だけを水色にする。
         foreach (DestructibleBlock block in root.GetComponentsInChildren<DestructibleBlock>(true))
         {
-            breakableCount += TintRenderers(block.gameObject, breakable, context);
+            if (block.gameObject.layer == context.DestructibleLayer)
+            {
+                breakableCount += TintRenderers(block.gameObject, breakable, context);
+            }
         }
 
         foreach (string groupName in new[] { "Walls_Exterior", "Pillars" })
@@ -1574,6 +1904,14 @@ public static class ShipMapBuilder
             report.AppendLine($"・{ASSET_MAP_NAME} を外した");
         }
 
+        // 前に作ってやめた「×」のヒットマーカー。スクリプトを消したあとも白い線の Image だけが残り、
+        // 画面の真ん中にずっと白いクロスが出ていたので、Sc_Main に残っていても Sc_Ship には持ってこない。
+        foreach (Transform hitMarker in FindAllInScene(scene, HIT_MARKER_NAME))
+        {
+            Object.DestroyImmediate(hitMarker.gameObject);
+            report.AppendLine($"・使っていないヒットマーカー ({HIT_MARKER_NAME}) を外した");
+        }
+
         Transform gameplay = CreateGroup(environment, GAMEPLAY_ROOT_NAME);
 
         // 取り出すのは、P_TestMap 1 の中にあったゲーム用の物だけ。
@@ -1637,11 +1975,19 @@ public static class ShipMapBuilder
         map.transform.SetAsFirstSibling();
         report.AppendLine($"・{OLD_MAP_NAME} を P_Map_Ship に差し替えた");
 
-        PlaceTargets(targets, report);
+        List<MainTarget> removedTargets = PlaceTargets(targets, report);
 
         foreach (Transform c4s in c4Groups)
         {
-            MoveC4s(c4s, targets, oldTargetPositions);
+            MoveC4s(c4s, targets, oldTargetPositions, removedTargets, report);
+        }
+
+        // 使わないサブは、まわりの C4 を片付けてから消す (非表示で残すと、目標の数やマーカーに数えられてしまうため)。
+        foreach (MainTarget removed in removedTargets)
+        {
+            report.AppendLine($"・サブターゲット {removed.name} は置き場所が無いので、シーンから消した");
+            targets.Remove(removed);
+            Object.DestroyImmediate(removed.gameObject);
         }
 
         MoveWithMainTarget(scene, environment, targets, oldTargetPositions, report);
@@ -1651,6 +1997,9 @@ public static class ShipMapBuilder
             PlaceOnFloor(exit.gameObject, ShipMapLayout.Exit);
             MoveExitCamera(scene, exit.position - oldExitPosition, report);
         }
+
+        // Sc_Ship では、爆弾を設置したときの演出 (カメラ・敵が出てくる演出) は使わない。
+        RemovePlantCutscene(scene, report, false);
 
         PlacePlayer(scene, report);
         ArrangeEnemies(before, ShipMapLayout.BeforeEnemies, null, report);
@@ -1680,11 +2029,13 @@ public static class ShipMapBuilder
     }
 
     /// <summary>
-    /// メイン (_mainBomb) はリアクターの高台へ、サブは金庫室へ置く。
+    /// メイン (_mainBomb) はリアクターの高台へ、サブは ShipMapLayout.SubTargets の場所へ置く。
     /// メインが2つ以上あったときは最初の1つだけをメインの場所に置き、残りはサブとして扱う (報告に書く)。
     /// </summary>
-    private static void PlaceTargets(List<MainTarget> targets, StringBuilder report)
+    /// <returns>置き場所が無かったターゲット (呼び出し側で消す)。</returns>
+    private static List<MainTarget> PlaceTargets(List<MainTarget> targets, StringBuilder report)
     {
+        List<MainTarget> removed = new List<MainTarget>();
         int subIndex = 0;
         bool hasPlacedMain = false;
 
@@ -1695,6 +2046,7 @@ public static class ShipMapBuilder
             if (isMain && !hasPlacedMain)
             {
                 PlaceOnFloor(target.gameObject, ShipMapLayout.MainTarget);
+                FitTargetCollider(target, report, false);
                 hasPlacedMain = true;
                 report.AppendLine($"・メインターゲット {target.name} → {ShipMapLayout.MainTarget} (高台の上に接地)");
                 continue;
@@ -1708,17 +2060,19 @@ public static class ShipMapBuilder
             if (subIndex < ShipMapLayout.SubTargets.Length)
             {
                 PlaceOnFloor(target.gameObject, ShipMapLayout.SubTargets[subIndex]);
+                FitTargetCollider(target, report, false);
                 report.AppendLine($"・サブターゲット {target.name} → {ShipMapLayout.SubTargets[subIndex]} (床に接地)");
             }
             else
             {
-                // 置き場所が無いターゲットを古いマップの位置 (空中) に残すと、壊さないと進めない物が届かない所に残るので外す。
-                target.gameObject.SetActive(false);
-                report.AppendLine($"・ターゲット {target.name} は置き場所の数より多いので、非表示にした");
+                // 置き場所が無いターゲットは、古いマップの位置 (空中) に残さず消す。
+                removed.Add(target);
             }
 
             subIndex++;
         }
+
+        return removed;
     }
 
     /// <summary>その物に付いている MainTarget のどれかがメイン (_mainBomb) なら true。</summary>
@@ -1727,18 +2081,40 @@ public static class ShipMapBuilder
         return target.GetComponents<MainTarget>().Any(component => new SerializedObject(component).FindProperty("_mainBomb").boolValue);
     }
 
-    /// <summary>C4 は、いちばん近かったターゲットと一緒に動かす (ターゲットのまわりに置いてあるため)。</summary>
-    private static void MoveC4s(Transform c4s, List<MainTarget> targets, Dictionary<MainTarget, Vector3> oldPositions)
+    /// <summary>
+    /// C4 は、いちばん近かったターゲットと一緒に動かす (ターゲットのまわりに置いてあるため)。
+    /// いちばん近かったターゲットが消すもの (removed) なら、その C4 も消す。
+    /// </summary>
+    private static void MoveC4s(Transform c4s, List<MainTarget> targets, Dictionary<MainTarget, Vector3> oldPositions, List<MainTarget> removed, StringBuilder report)
     {
         if (c4s == null || targets.Count == 0)
         {
             return;
         }
 
+        List<GameObject> toDestroy = new List<GameObject>();
+
         foreach (Transform c4 in c4s)
         {
             MainTarget nearest = targets.OrderBy(target => Vector3.Distance(c4.position, oldPositions[target])).First();
+
+            if (removed.Contains(nearest))
+            {
+                toDestroy.Add(c4.gameObject);
+                continue;
+            }
+
             c4.position += nearest.transform.position - oldPositions[nearest];
+        }
+
+        foreach (GameObject c4 in toDestroy)
+        {
+            Object.DestroyImmediate(c4);
+        }
+
+        if (toDestroy.Count > 0)
+        {
+            report.AppendLine($"・使わないサブターゲットのまわりの C4 を {toDestroy.Count} 個消した");
         }
     }
 
