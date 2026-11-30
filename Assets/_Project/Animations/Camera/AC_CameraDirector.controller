@@ -192,7 +192,7 @@ AnimatorStateTransition:
   m_Name: 
   m_Conditions:
   - m_ConditionMode: 1
-    m_ConditionEvent: Plant
+    m_ConditionEvent: MainTarget
     m_EventTreshold: 0
   - m_ConditionMode: 6
     m_ConditionEvent: Stage
@@ -309,10 +309,10 @@ AnimatorStateMachine:
     m_Position: {x: 260, y: 70, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 5729661626522499171}
-    m_Position: {x: 261.11517, y: 194.40912, z: 0}
+    m_Position: {x: 260, y: 250, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -4424344925495631775}
-    m_Position: {x: 260, y: 260, z: 0}
+    m_Position: {x: 260, y: 190, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
   - {fileID: -7746138933483634251}
@@ -408,7 +408,7 @@ AnimatorStateTransition:
   m_Name: 
   m_Conditions:
   - m_ConditionMode: 1
-    m_ConditionEvent: MainTarget
+    m_ConditionEvent: Plant
     m_EventTreshold: 0
   - m_ConditionMode: 6
     m_ConditionEvent: Stage
