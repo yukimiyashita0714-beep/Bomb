@@ -428,6 +428,14 @@ public class Grenade : MonoBehaviour
             }
         }
 
+        // 罠の硬い壁 (閉じ込め・緊急隔壁) は、跳ね返って遠くで爆発すると当たった回数が数えられないので、当たったらすぐ爆発する。
+        HardWall hardWall = hit.GetComponentInParent<HardWall>();
+
+        if (hardWall != null && hardWall.DetonatesGrenadesOnContact)
+        {
+            return true;
+        }
+
         if (_data.IsDetonatedOnEnemyHit)
         {
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 758cac42bb37d9e45b2c959fe69686bb, type: 3}
+  m_Name: SO_LockdownData
+  m_EditorClassIdentifier: Assembly-CSharp::LockdownData
+  _activeOnlyAfterPlant: 1
+  _triggersOnce: 1
+  _triggerDelaySeconds: 0.15
+  _riseSeconds: 0.4
+  _autoReleases: 1
+  _autoReleaseSeconds: 20
+  _lowerSeconds: 1
+  _alarmBlinkPerSecond: 2.5
+  _alarmIntensity: 10
