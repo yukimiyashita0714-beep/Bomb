@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -20,9 +21,12 @@ public class TitleUI : MonoBehaviour
     [SerializeField, Tooltip("タイトル画面が出たときに最初に選ばれるボタン")]
     private GameObject _firstSelectedButton;
 
+    [SerializeField, Tooltip("フェードアウトを呼び出す")]
+    private FadeOutUI _fadeOutUI;
+
     [Header("Behaviour")]
     [SerializeField, Tooltip("「START」ボタンで進むゲームのシーンの名前")]
-    private string _gameSceneName = "Sc_Main";
+    private string _gameSceneName = "Sc_Ship";
 
     // ==========================================
     // Private Fields
@@ -34,6 +38,14 @@ public class TitleUI : MonoBehaviour
     // ==========================================
     // Unity Messages
     // ==========================================
+
+    private void Awake()
+    {
+        if (_fadeOutUI == null)
+        {
+            _fadeOutUI = FindFirstObjectByType<FadeOutUI>();
+        }
+    }
 
     private void Start()
     {
@@ -51,7 +63,7 @@ public class TitleUI : MonoBehaviour
     // Public Methods
     // ==========================================
 
-    /// <summary>「START」ボタン用。ゲームのシーンへ進む。</summary>
+    /// <summary> 「START」ボタン用。ゲームのシーンへ進む。ここでフェードアウトにStartGameメソッドを入れる </summary>
     public void OnStartGame()
     {
         if (_isLoading)
@@ -69,9 +81,7 @@ public class TitleUI : MonoBehaviour
             return;
         }
 
-        _isLoading = true;
-        SetCursorLocked(true);
-        SceneManager.LoadScene(_gameSceneName);
+        _fadeOutUI.StartFadeOut(StartGame);
     }
 
     /// <summary>「QUIT」ボタン用。ゲームを終える。エディタでは再生を止める。</summary>
@@ -87,6 +97,22 @@ public class TitleUI : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>
+    /// フェイドアウト中に呼び出す
+    /// 「START」ボタン用。ゲームのシーンへ進む。
+    /// </summary>
+    private IEnumerator StartGame()
+    {
+        _isLoading = true;
+        SetCursorLocked(true);
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(_gameSceneName);
+
+        operation.allowSceneActivation = true;
+
+        yield return operation;
+    }
 
     /// <summary>
     /// CursorLocker を止めたり戻したりする。

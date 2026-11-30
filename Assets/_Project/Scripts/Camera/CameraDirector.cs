@@ -1,4 +1,5 @@
 using Bomb.Core;
+using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -41,6 +42,13 @@ public class CameraDirector : MonoBehaviour
     private bool _isPlantAnimationEnabled = true;
 
     // ==========================================
+    // Private Fields
+    // ==========================================
+
+    /// <summary> フェードアウト中か確認する </summary>
+    private FadeOutUI _fadeOutUI;
+
+    // ==========================================
     // Unity Messages
     // ==========================================
 
@@ -65,8 +73,7 @@ public class CameraDirector : MonoBehaviour
 
     private void Start()
     {
-        _animator.SetInteger("Stage", (int)_stage);
-        _animator.SetTrigger("MainTarget");
+        StartCoroutine(LookMainTarget());
     }
 
     private void Update()
@@ -96,6 +103,20 @@ public class CameraDirector : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    private IEnumerator LookMainTarget()
+    {
+        if (_fadeOutUI == null)
+        {
+            _fadeOutUI = FindFirstObjectByType<FadeOutUI>();
+        }
+
+        //フェードアウトが終わったら始める
+        yield return new WaitUntil(() => !_fadeOutUI.Fade);
+
+        _animator.SetInteger("Stage", (int)_stage);
+        _animator.SetTrigger("MainTarget");
+    }
 
     private void Plant()
     {
