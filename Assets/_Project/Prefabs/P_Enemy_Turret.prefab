@@ -163,13 +163,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 2554839336800946344}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &4442846163792982243
 GameObject:
   m_ObjectHideFlags: 0

@@ -20,8 +20,17 @@ public class ItemData : ScriptableObject
     // ==========================================
 
     [Header("Common")]
+    [SerializeField, Tooltip("敵からのアイテム出現位置")]
+    private Vector3 _dropPos;
+
     [SerializeField, Tooltip("出現してからアイテムの状態が変更されない時間")]
     private float _airStateTime;
+
+    [SerializeField, Tooltip("ドロップアイテムの飛び出す方向")]
+    private Vector3 _dropVel;
+
+    [SerializeField, Tooltip("dropVelの追加ランダム方向")]
+    private Vector3 _dropRandomVel;
 
     [SerializeField, Tooltip("着地判定の地面までの距離")]
     private float _onGroundDistance;
@@ -48,8 +57,17 @@ public class ItemData : ScriptableObject
 
     //Common
 
+    /// <summary> 敵からのアイテム出現位置 </summary>
+    public Vector3 DropPos => _dropPos;
+
     /// <summary> 出現してからアイテムの状態が変更されない時間 </summary>
     public float AirStateTime => _airStateTime;
+
+    /// <summary> ドロップアイテムの飛び出す方向 </summary>
+    public Vector3 DropVel => _dropVel;
+
+    /// <summary> dropVelの追加ランダム方向 </summary>
+    public Vector3 DropRandomVel => _dropRandomVel;
 
     /// <summary> 着地判定の地面までの距離 </summary>
     public float OnGroundDistance => _onGroundDistance;
