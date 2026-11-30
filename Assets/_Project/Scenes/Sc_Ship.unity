@@ -1746,7 +1746,7 @@ MonoBehaviour:
   _explosionArea: {fileID: 8614807512294458576}
   _resultUI: {fileID: 818207966}
   _mainBomb: 0
-  _explosionRadius: 30
+  _explosionRadius: 50
   _explosionPower: 45
   _explosionAttenuationPower: 0.5
   _explosionOutwardPower: 30
@@ -3846,7 +3846,7 @@ MonoBehaviour:
   _explosionArea: {fileID: 8614807512294458576}
   _resultUI: {fileID: 818207966}
   _mainBomb: 1
-  _explosionRadius: 70
+  _explosionRadius: 100
   _explosionPower: 45
   _explosionAttenuationPower: 0.5
   _explosionOutwardPower: 30
