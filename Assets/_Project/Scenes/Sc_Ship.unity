@@ -8886,6 +8886,7 @@ MonoBehaviour:
   _data: {fileID: 11400000, guid: 1287478e53f1cf947924c3da37ff844d, type: 2}
   _bombEvent: {fileID: 2058929123}
   _damageReceiver: {fileID: 1747035639}
+  _stage: 1
   _mainPanTilt: {fileID: 2087756203}
   _mainComposer: {fileID: 2087756204}
   _mainInputAxisController: {fileID: 2087756201}
