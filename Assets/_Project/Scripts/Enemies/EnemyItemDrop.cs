@@ -8,17 +8,14 @@ public class EnemyItemDrop : MonoBehaviour
     // Serialize Fields
     // ==========================================
 
+    [SerializeField, Tooltip("アイテムのデータ")]
+    private ItemData _data;
+
     [SerializeField, Tooltip("倒れた瞬間を検知する")]
     private EnemyHealth _enemyHealth;
 
     [SerializeField, Tooltip("落とすものリスト")]
     private List<EnemyItemDropDetails> _itemDrops;
-
-    [SerializeField, Tooltip("ドロップアイテムの飛び出す方向")]
-    private Vector3 _dropVel;
-
-    [SerializeField, Tooltip("dropVelの追加ランダム方向")]
-    private Vector3 _dropRandomVel;
 
     // ==========================================
     // Unity Messages
@@ -58,16 +55,16 @@ public class EnemyItemDrop : MonoBehaviour
                 randomNumber < item._maxParcent)
             {
                 var dropItem = Instantiate(item._item);
-                dropItem.transform.position = transform.position;
+                dropItem.transform.position = transform.position + _data.DropPos;
                 
                 if (dropItem.TryGetComponent<Rigidbody>(out Rigidbody rb))
                 {
                     var randomVel = new Vector3(
-                        UnityEngine.Random.Range(-_dropRandomVel.x, _dropRandomVel.x),
-                        UnityEngine.Random.Range(-_dropRandomVel.y, _dropRandomVel.y),
-                        UnityEngine.Random.Range(-_dropRandomVel.z, _dropRandomVel.z));
+                        UnityEngine.Random.Range(-_data.DropRandomVel.x, _data.DropRandomVel.x),
+                        UnityEngine.Random.Range(-_data.DropRandomVel.y, _data.DropRandomVel.y),
+                        UnityEngine.Random.Range(-_data.DropRandomVel.z, _data.DropRandomVel.z));
 
-                    var vel = transform.TransformDirection(_dropVel + _dropRandomVel);
+                    var vel = transform.TransformDirection(_data.DropVel + _data.DropRandomVel);
 
                     rb.AddForce(vel, ForceMode.Impulse);
                 }

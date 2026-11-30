@@ -13128,13 +13128,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 5638368932828665330}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &446819756425099404
 Transform:
   m_ObjectHideFlags: 0
@@ -16156,13 +16155,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 4939412493311873716}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &917067129582590298
 Transform:
   m_ObjectHideFlags: 0
@@ -18144,13 +18142,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 6352954747992056728}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &1157475818335926069
 Transform:
   m_ObjectHideFlags: 0
@@ -27682,13 +27679,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 7601507074156031429}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &2403836662887046868
 GameObject:
   m_ObjectHideFlags: 0
@@ -31662,13 +31658,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 6957354288549229862}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &2931274561677109901
 Transform:
   m_ObjectHideFlags: 0
@@ -33177,13 +33172,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 7172517359481905285}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &3148706470816775596
 GameObject:
   m_ObjectHideFlags: 0
@@ -36980,13 +36974,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 8818577378770485103}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &3626876634035925920
 Transform:
   m_ObjectHideFlags: 0
@@ -43665,13 +43658,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 8636874652050544537}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &4613101135431791741
 GameObject:
   m_ObjectHideFlags: 0
@@ -44880,13 +44872,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 745657151401443773}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &4791928349815324027
 GameObject:
   m_ObjectHideFlags: 0
@@ -48542,13 +48533,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 131650349212771841}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &5332042491157484159
 GameObject:
   m_ObjectHideFlags: 0
@@ -48875,13 +48865,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 226214504126994150}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &5409116071147479281
 Transform:
   m_ObjectHideFlags: 0
@@ -55729,13 +55718,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 1178875375508037474}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!137 &6382448329739478074
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
@@ -58008,13 +57996,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 1557851621213417725}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!114 &6755077127586195201
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63311,13 +63298,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 2393542642018670307}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!114 &7571731729371595044
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65385,13 +65371,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 2632647343998721861}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &7833234976757046302
 Transform:
   m_ObjectHideFlags: 0
@@ -67011,13 +66996,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 4088028868310850181}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &8116028841181815652
 GameObject:
   m_ObjectHideFlags: 0
@@ -68944,13 +68928,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 4355440923680742369}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!1 &8388418930410815822
 GameObject:
   m_ObjectHideFlags: 0
@@ -69261,13 +69244,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 4391469902825846350}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!4 &8422197444208258717
 Transform:
   m_ObjectHideFlags: 0
@@ -69523,13 +69505,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 4425537590290341314}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!114 &8455920253594854118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72747,13 +72728,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0811f537d8333a43acc4f12bf258101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  _data: {fileID: 11400000, guid: 916cbce653e2a074892e5d55c381babe, type: 2}
   _enemyHealth: {fileID: 3739671413756116711}
   _itemDrops:
   - _item: {fileID: 7794146952813626236, guid: 3a99fb1795f1acd47af6483f917fd6be, type: 3}
     _minParcent: 0
     _maxParcent: 50
-  _dropVel: {x: 0, y: 15, z: 11}
-  _dropRandomVel: {x: 6, y: 2, z: 3}
 --- !u!33 &8922219285787048486
 MeshFilter:
   m_ObjectHideFlags: 0
