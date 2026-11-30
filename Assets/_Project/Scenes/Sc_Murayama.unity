@@ -2668,7 +2668,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: aaaaaaaaaaaaaaaa
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1308da9f744443249937f077fb55d29e, type: 2}
   m_sharedMaterial: {fileID: -715833345625632462, guid: 1308da9f744443249937f077fb55d29e, type: 2}
@@ -2677,8 +2677,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2776,7 +2776,7 @@ MonoBehaviour:
   _canvasGroup: {fileID: 524576842}
   _firstSelectedButton: {fileID: 2055646402}
   _gameOverUI: {fileID: 1580463275}
-  _bombEvent: {fileID: 0}
+  _bombEvent: {fileID: 145752900}
   _disableWhilePaused:
   - {fileID: 0}
   _titleSceneName: Sc_Title
@@ -3830,7 +3830,7 @@ PrefabInstance:
     - target: {fileID: 9059675422293025729, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: _resultUI
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 919117948}
     - target: {fileID: 9059675422293025729, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: _bombEvent
       value: 
@@ -4952,7 +4952,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 300, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &864897421
 MonoBehaviour:
@@ -9443,7 +9443,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -356.13, y: 201.09}
+  m_AnchoredPosition: {x: -350, y: 200}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1500050012
@@ -9944,8 +9944,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d2f77ac1868834dba30a11fd9aee09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameOverUI
-  _timer: {fileID: 0}
-  _hpUI: {fileID: 0}
+  _timer: {fileID: 1698286688}
+  _hpUI: {fileID: 21916532}
   _reasonText: {fileID: 0}
   _canvasGroup: {fileID: 1580463277}
   _firstSelectedButton: {fileID: 1841040514}
@@ -12387,7 +12387,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: P
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1308da9f744443249937f077fb55d29e, type: 2}
   m_sharedMaterial: {fileID: -715833345625632462, guid: 1308da9f744443249937f077fb55d29e, type: 2}
@@ -12396,8 +12396,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13501,7 +13501,7 @@ PrefabInstance:
     - target: {fileID: 6215573975977431142, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: _resultUI
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 919117948}
     - target: {fileID: 6215573975977431142, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: _bombEvent
       value: 
