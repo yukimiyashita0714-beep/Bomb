@@ -1,10 +1,15 @@
-using Bomb.Battle;
 using Bomb.Core;
 using Unity.Cinemachine;
 using UnityEngine;
 
 public class CameraDirector : MonoBehaviour
 {
+    private enum Stage
+    {
+        MainScene,
+        ShipScene,
+    }
+
     // ==========================================
     // Serialize Fields
     // ==========================================
@@ -20,6 +25,9 @@ public class CameraDirector : MonoBehaviour
     private PlayerDamageReceiver _damageReceiver;
 
     [Header("MainCamera")]
+    [SerializeField, Tooltip("カメラの演出のステージ種類")]
+    private Stage _stage;
+
     [SerializeField] private CinemachinePanTilt _mainPanTilt;
     [SerializeField] private CinemachinePositionComposer _mainComposer;
     [SerializeField] private CinemachineInputAxisController _mainInputAxisController;
@@ -57,6 +65,7 @@ public class CameraDirector : MonoBehaviour
 
     private void Start()
     {
+        _animator.SetInteger("Stage", (int)_stage);
         _animator.SetTrigger("MainTarget");
     }
 
