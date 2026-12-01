@@ -57,6 +57,13 @@ public class TimerUI : MonoBehaviour
     /// <summary>残り時間が 0 になったら true。</summary>
     public bool IsBombTimeUp => _isBombTimeUp;
 
+    /// <summary>始まってからかかった時間（秒）。爆弾を付けた後の時間も足す。リザルトの MISSION TIME に使う。</summary>
+    public float ElapsedSeconds =>
+        (_limitTime - _limitTimer) + (_isPlantBomb ? _bombLimitTime - _bombLimitTimer : 0f);
+
+    /// <summary>制限時間の残り（秒）。爆弾を付けた後は付けた瞬間の値で止まる。リザルトのスコアに使う。</summary>
+    public float RemainingSeconds => _limitTimer;
+
     // ==========================================
     // Events
     // ==========================================

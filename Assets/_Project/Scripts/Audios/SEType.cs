@@ -17,4 +17,8 @@ public enum SEType
     EnemyHit = 7,
     EnemyKill = 8,
     ItemRecovery = 9,
+    ResultOpen = 10,
+    ResultCount = 11,
+    ResultStamp = 12,
+    ResultMiss = 13,
 }

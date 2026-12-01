@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 111f2bcfaa005c34b9d2f2c3028b2ccf, type: 3}
+  m_Name: SO_ResultScreenData
+  m_EditorClassIdentifier: Assembly-CSharp::ResultScreenData
+  _pointsPerBlock: 10
+  _pointsPerSubTarget: 1000
+  _pointsPerRemainingSecond: 20
+  _clearBonus: 3000
+  _rankSScore: 10000
+  _rankAScore: 7000
+  _rankBScore: 4000
+  _delayAfterExplosionSeconds: 1
+  _maxWaitAfterEscapeSeconds: 5
+  _backgroundFadeSeconds: 0.35
+  _lineExpandSeconds: 0.3
+  _titleInSeconds: 0.35
+  _typeIntervalSeconds: 0.025
+  _panelInSeconds: 0.3
+  _countUpSeconds: 0.6
+  _statIntervalSeconds: 0.12
+  _countTickIntervalSeconds: 0.06
+  _rankPauseSeconds: 0.4
+  _rankStampSeconds: 0.18
+  _buttonsInSeconds: 0.3
+  _shakeSeconds: 0.3
+  _shakeStrength: 18
+  _completeColor: {r: 0.25, g: 0.9, b: 1, a: 1}
+  _failedColor: {r: 1, g: 0.25, b: 0.3, a: 1}
+  _rankSColor: {r: 1, g: 0.85, b: 0.3, a: 1}

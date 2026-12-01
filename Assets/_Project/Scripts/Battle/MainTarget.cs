@@ -86,6 +86,12 @@ namespace Bomb.Battle
 
         public InteractKind InteractKind => InteractKind.BombPlant;
 
+        /// <summary>
+        /// 爆発で物を飛ばし終わったら送る。リザルト画面を爆発の演出の後に出すために使う。
+        /// (using System を足すと Random があいまいになるので、System.Action と書く)
+        /// </summary>
+        public event System.Action OnExplosionFinished;
+
         // ==========================================
         // Unity Events
         // ==========================================
@@ -231,6 +237,7 @@ namespace Bomb.Battle
             }
 
             _launchTargets.Clear();
+            OnExplosionFinished?.Invoke();
         }
 
         /// <summary>

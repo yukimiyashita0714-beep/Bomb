@@ -35,6 +35,13 @@ public class GameOverUI : MonoBehaviour
     [SerializeField, Tooltip("ゲームオーバー画面が出たときに最初に選ばれるボタン")]
     private GameObject _firstSelectedButton;
 
+    [Header("Result Screen")]
+    [SerializeField, Tooltip("SF 報告書風のリザルト画面。設定されていれば、この画面の代わりにこちらを出す")]
+    private ResultScreenView _screenView;
+
+    [SerializeField, Tooltip("壊したブロック数・サブターゲット数を読む。未設定ならシーンから探す")]
+    private ResultUI _resultUI;
+
     [Header("Behaviour")]
     [SerializeField, Tooltip("時間切れから画面が出始めるまでの待ち時間（秒）")]
     private float _showDelay = 0.5f;
@@ -66,6 +73,9 @@ public class GameOverUI : MonoBehaviour
     private const float GAME_OVER_BGM_FADE_SECONDS = 0.5f;
 
     private bool _isShown;
+
+    /// <summary>リザルト画面に出す失敗の理由。</summary>
+    private string _reason = "SIGNAL LOST";
 
     // ==========================================
     // Properties
@@ -140,6 +150,17 @@ public class GameOverUI : MonoBehaviour
             return;
         }
 
+        if (_resultUI == null)
+        {
+            _resultUI = FindAnyObjectByType<ResultUI>();
+        }
+
+        // 脱出に成功した後に敵の弾で HP が 0 になっても、クリアのリザルトの上に重ねて出さない
+        if (_resultUI != null && _resultUI.IsResultStarted)
+        {
+            return;
+        }
+
         _isShown = true;
         StopPlayerInput();
         BgmEvents.Stop(GAME_OVER_BGM_FADE_SECONDS);
@@ -192,6 +213,8 @@ public class GameOverUI : MonoBehaviour
             return;
         }
 
+        _reason = message;
+
         if (_reasonText != null)
         {
             _reasonText.text = message;
@@ -229,6 +252,12 @@ public class GameOverUI : MonoBehaviour
         // ボタンを押せるようにカーソルを出す
         SetCursorLocked(false);
 
+        if (_screenView != null)
+        {
+            _screenView.Play(CreateResultScreenInfo());
+            yield break;
+        }
+
         float elapsed = 0f;
 
         while (elapsed < _fadeDuration)
@@ -244,6 +273,26 @@ public class GameOverUI : MonoBehaviour
         {
             EventSystem.current.SetSelectedGameObject(_firstSelectedButton);
         }
+    }
+
+    /// <summary>リザルト画面に出す戦果を集める。</summary>
+    private ResultScreenInfo CreateResultScreenInfo()
+    {
+        if (_resultUI == null)
+        {
+            _resultUI = FindAnyObjectByType<ResultUI>();
+        }
+
+        return new ResultScreenInfo
+        {
+            IsCleared = false,
+            Reason = _reason,
+            DestroyedBlocks = _resultUI != null ? _resultUI.DestroyBlockCount : 0,
+            SubTargets = _resultUI != null ? _resultUI.SubTargetCount : 0,
+            SubTargetMax = _resultUI != null ? _resultUI.SubTargetMaxCount : 0,
+            ElapsedSeconds = _timer != null ? _timer.ElapsedSeconds : 0f,
+            RemainingSeconds = 0f,
+        };
     }
 
     private void SetVisible(float alpha, bool isInteractable)
