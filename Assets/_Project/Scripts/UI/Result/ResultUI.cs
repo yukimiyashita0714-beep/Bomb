@@ -37,6 +37,13 @@ public class ResultUI : MonoBehaviour
     [SerializeField, Tooltip("壊れた物の個数のテキスト")]
     private TextMeshProUGUI _destroyBlockText;
 
+    [Header("Result Screen")]
+    [SerializeField, Tooltip("SF 報告書風のリザルト画面。設定されていれば、古い Animator の画面の代わりにこちらを出す")]
+    private ResultScreenView _screenView;
+
+    [SerializeField, Tooltip("かかった時間と残り時間を読むタイマー。未設定ならシーンから探す")]
+    private TimerUI _timer;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -53,6 +60,25 @@ public class ResultUI : MonoBehaviour
     private int _subTargetCount = 0;
 
     private int _destroyBlockCount = 0;
+
+    /// <summary>リザルト画面を出す準備を始めたら true。二重に出さないため。</summary>
+    private bool _isResultStarted = false;
+
+    // ==========================================
+    // Properties
+    // ==========================================
+
+    /// <summary>壊したブロックの数。</summary>
+    public int DestroyBlockCount => _destroyBlockCount;
+
+    /// <summary>爆弾を付けたサブターゲットの数。</summary>
+    public int SubTargetCount => _subTargetCount;
+
+    /// <summary>シーンにあるサブターゲットの数。</summary>
+    public int SubTargetMaxCount => GetSubTargetMaxCount();
+
+    /// <summary>クリアのリザルト画面を出し始めたら true。この後にゲームオーバーを出さないために使う。</summary>
+    public bool IsResultStarted => _isResultStarted;
 
     // ==========================================
     // Private Fields
@@ -183,7 +209,101 @@ public class ResultUI : MonoBehaviour
     private void Result()
     {
         UpdateSubTargetText();
+
+        if (_screenView != null)
+        {
+            if (_isResultStarted)
+            {
+                return;
+            }
+
+            _isResultStarted = true;
+            StartCoroutine(ShowScreenAfterExplosionRoutine());
+            return;
+        }
+
         SetDisplay(true);
+    }
+
+    /// <summary>
+    /// メインの爆発で物が飛び終わるのを待ってから、SF 報告書風のリザルト画面を出す。
+    /// 爆発の終わりが届かなくても、決めた秒数たったら出す。爆発中は時間が止まることがあるので実時間で数える。
+    /// </summary>
+    private IEnumerator ShowScreenAfterExplosionRoutine()
+    {
+        ResultScreenData data = _screenView.Data;
+        float maxWaitSeconds = data != null ? data.MaxWaitAfterEscapeSeconds : 0f;
+        float delaySeconds = data != null ? data.DelayAfterExplosionSeconds : 0f;
+
+        bool isExplosionFinished = false;
+        System.Action handleFinished = () => isExplosionFinished = true;
+        MainTarget mainTarget = FindMainTarget();
+
+        if (mainTarget != null)
+        {
+            mainTarget.OnExplosionFinished += handleFinished;
+        }
+
+        float elapsed = 0f;
+
+        while (!isExplosionFinished && elapsed < maxWaitSeconds)
+        {
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
+
+        if (mainTarget != null)
+        {
+            mainTarget.OnExplosionFinished -= handleFinished;
+        }
+
+        yield return new WaitForSecondsRealtime(delaySeconds);
+
+        if (_timer == null)
+        {
+            _timer = FindAnyObjectByType<TimerUI>();
+        }
+
+        StopPlayerInput();
+        SetCursorLocked(false);
+
+        _screenView.Play(new ResultScreenInfo
+        {
+            IsCleared = true,
+            Reason = string.Empty,
+            DestroyedBlocks = _destroyBlockCount,
+            SubTargets = _subTargetCount,
+            SubTargetMax = GetSubTargetMaxCount(),
+            ElapsedSeconds = _timer != null ? _timer.ElapsedSeconds : 0f,
+            RemainingSeconds = _timer != null ? _timer.RemainingSeconds : 0f,
+        });
+    }
+
+    /// <summary>シーンにあるメインの MainTarget。無ければ null。</summary>
+    private MainTarget FindMainTarget()
+    {
+        MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+        foreach (MainTarget target in targets)
+        {
+            if (target.MainBomb)
+            {
+                return target;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>リザルト中にプレイヤーが動かないよう、入力を止める。</summary>
+    private void StopPlayerInput()
+    {
+        PlayerInputReceiver[] receivers = FindObjectsByType<PlayerInputReceiver>(FindObjectsSortMode.None);
+
+        foreach (PlayerInputReceiver receiver in receivers)
+        {
+            receiver.enabled = false;
+        }
     }
 
     private void UpdateSubTargetText()
@@ -231,6 +351,12 @@ public class ResultUI : MonoBehaviour
     [ContextMenu("Result")]
     private void ResultDebug()
     {
+        if (_screenView != null)
+        {
+            Result();
+            return;
+        }
+
         SetDisplay(true);
     }
 }
