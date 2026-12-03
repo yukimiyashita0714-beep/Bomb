@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Bomb.Core;
-using Bomb.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -12,8 +11,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンにポーズメニューをメニュー1回で組むエディタ拡張。
-/// Bomb/Setup/Pause Menu : PauseCanvas を作り、GameOverUI・GameEvent・カメラ入力とつなぐ。
-/// 見た目は ScreenSetupMenu のゲームオーバー画面にそろえた仮のものなので、作った後に自由に変えてよい。
+/// Bomb/Setup/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・TimerUI・カメラ入力とつなぐ。
+/// 見た目は白と水色の「グリッチ」風（細い線、砂嵐、色ずれした PAUSED、ときどき画面がずれる）。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
 public static class PauseMenuSetupMenu
@@ -26,10 +25,17 @@ public static class PauseMenuSetupMenu
     private const string DIALOG_TITLE = "Pause Menu Setup";
 
     private const string PAUSE_NAME = "PauseCanvas";
-    private const string BUTTON_SPRITE_PATH = "UI/Skin/UISprite.psd";
+    private const string FONT_PATH = "Assets/_Project/Fonts/Orbitron-VariableFont_wght SDF.asset";
 
-    /// <summary>ゲームオーバー画面（100）より下に出す。両方出ることはないが、念のため後ろにする。</summary>
+    /// <summary>ゲームオーバー画面（100）とリザルト画面（120）より下に出す。両方出ることはないが、念のため後ろにする。</summary>
     private const int SORTING_ORDER = 90;
+
+    private const float MENU_WIDTH = 900f;
+    private const float CONTENT_LEFT = 120f;
+    private const float BUTTON_TOP = -500f;
+    private const float BUTTON_SPACING = 96f;
+    private const float LINE_THICKNESS = 2f;
+    private const int GLITCH_BAR_COUNT = 6;
 
     /// <summary>ポーズ中に止めたいカメラ入力の型名。Cinemachine 2 / 3 のどちらでも拾えるよう名前で探す。</summary>
     private static readonly string[] CameraInputTypeNames =
@@ -39,14 +45,18 @@ public static class PauseMenuSetupMenu
     };
 
     private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
-    private static readonly Vector2 ButtonSize = new Vector2(420f, 90f);
+    private static readonly Vector2 ButtonSize = new Vector2(560f, 76f);
+    private static readonly Vector2 InfoPanelSize = new Vector2(540f, 300f);
 
-    private static readonly Color BackColor = new Color(0f, 0f, 0f, 0.6f);
-    private static readonly Color AccentColor = new Color(1f, 0.55f, 0.15f, 1f);
+    private static readonly Color AccentColor = new Color(0.25f, 0.9f, 1f, 1f);
+    private static readonly Color GhostBlueColor = new Color(0.15f, 0.45f, 1f, 0.75f);
+    private static readonly Color BackgroundColor = new Color(0.03f, 0.01f, 0.04f, 0.86f);
+    private static readonly Color ButtonNormalColor = new Color(1f, 1f, 1f, 0.05f);
+    private static readonly Color LineColor = new Color(1f, 1f, 1f, 0.45f);
+    private static readonly Color SubTextColor = new Color(0.78f, 0.76f, 0.82f, 1f);
+    private static readonly Color ValueColor = new Color(0.96f, 0.95f, 0.98f, 1f);
 
-    /// <summary>選ばれていないボタンの色（#B4B8C4）。ScreenSetupMenu とそろえる。</summary>
-    private static readonly Color ButtonNormalColor = new Color32(0xB4, 0xB8, 0xC4, 0xFF);
-    private static readonly Color LabelColor = new Color(0.10f, 0.11f, 0.16f, 1f);
+    private static TMP_FontAsset _font;
 
     // ==========================================
     // Private Methods
@@ -65,6 +75,8 @@ public static class PauseMenuSetupMenu
             return;
         }
 
+        _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_PATH);
+
         RemoveOldPauseMenus();
         EnsureEventSystem();
 
@@ -72,17 +84,38 @@ public static class PauseMenuSetupMenu
         CanvasGroup canvasGroup = canvas.AddComponent<CanvasGroup>();
         PauseMenuUI pauseMenuUI = canvas.AddComponent<PauseMenuUI>();
 
-        CreateFullScreenImage("Background", canvas.transform, BackColor);
-        CreateText("PauseText", canvas.transform, "PAUSE", 180f, AccentColor, new Vector2(0f, 260f), new Vector2(1400f, 220f));
+        Stretch(CreateImage("Background", canvas.transform, BackgroundColor).rectTransform);
+        RawImage noise = CreateNoise(canvas.transform);
 
-        Transform buttons = CreateButtonGroup(canvas.transform, new Vector2(0f, -120f));
-        Button resumeButton = CreateButton("ResumeButton", buttons, "RESUME");
-        Button retryButton = CreateButton("RetryButton", buttons, "RETRY");
-        Button titleButton = CreateButton("TitleButton", buttons, "TITLE");
+        // グリッチでまとめて横にずらす中身
+        GameObject contentObject = CreateUIObject("Content", canvas.transform);
+        RectTransform content = (RectTransform)contentObject.transform;
+        Stretch(content);
+
+        // 左のメニュー
+        RectTransform sidePanel = CreateMenuGroup(content);
+        TMP_Text title = BuildMenuHeader(sidePanel, out List<Object> titleGhosts);
+
+        Button resumeButton = CreateButton("ResumeButton", sidePanel, "RESUME", "01", 0);
+        Button retryButton = CreateButton("RetryButton", sidePanel, "RETRY", "02", 1);
+        Button titleButton = CreateButton("TitleButton", sidePanel, "TITLE", "03", 2);
+        SetVerticalNavigation(resumeButton, retryButton, titleButton);
 
         UnityEventTools.AddPersistentListener(resumeButton.onClick, pauseMenuUI.Resume);
         UnityEventTools.AddPersistentListener(retryButton.onClick, pauseMenuUI.OnRetry);
         UnityEventTools.AddPersistentListener(titleButton.onClick, pauseMenuUI.OnBackToTitle);
+
+        TMP_Text hint = CreateText("HintText", sidePanel, "ESC / START : RESUME", 22f, SubTextColor, TextAlignmentOptions.Left);
+        Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(CONTENT_LEFT, 70f), new Vector2(600f, 40f));
+
+        // 右のミッション情報
+        RectTransform infoPanel = CreateInfoPanel(content, out TMP_Text statusText, out Image lamp);
+        CanvasGroup infoGroup = infoPanel.gameObject.AddComponent<CanvasGroup>();
+
+        List<Object> glitchBars = CreateGlitchBars(content);
+
+        TMP_Text version = CreateText("VersionText", content, "GRENADIER.EXE  //  BUILD TEAM-A", 20f, SubTextColor, TextAlignmentOptions.Right);
+        Place(version.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0.5f), new Vector2(-60f, 50f), new Vector2(800f, 40f));
 
         SerializedObject serialized = new SerializedObject(pauseMenuUI);
         serialized.FindProperty("_canvasGroup").objectReferenceValue = canvasGroup;
@@ -92,7 +125,24 @@ public static class PauseMenuSetupMenu
         // PauseMenuUI 側のフィールド名は _bombEvent。名前が違うと null が返ってメニューが途中で止まる。
         serialized.FindProperty("_bombEvent").objectReferenceValue =
             Object.FindFirstObjectByType<BombEvent>(FindObjectsInactive.Include);
-        SetBehaviourArray(serialized.FindProperty("_disableWhilePaused"), FindCameraInputs());
+        serialized.FindProperty("_timerUI").objectReferenceValue =
+            Object.FindFirstObjectByType<TimerUI>(FindObjectsInactive.Include);
+        SetObjectArray(serialized.FindProperty("_disableWhilePaused"), FindCameraInputs());
+        serialized.FindProperty("_noise").objectReferenceValue = noise;
+        serialized.FindProperty("_contentRoot").objectReferenceValue = content;
+        serialized.FindProperty("_sidePanel").objectReferenceValue = sidePanel;
+        serialized.FindProperty("_infoPanel").objectReferenceValue = infoGroup;
+        serialized.FindProperty("_titleText").objectReferenceValue = title;
+        SetObjectArray(serialized.FindProperty("_titleGhosts"), titleGhosts);
+        SetObjectArray(serialized.FindProperty("_glitchBars"), glitchBars);
+        serialized.FindProperty("_statusText").objectReferenceValue = statusText;
+        serialized.FindProperty("_standbyLamp").objectReferenceValue = lamp;
+        SetObjectArray(serialized.FindProperty("_buttonItems"), new List<Object>
+        {
+            resumeButton.transform,
+            retryButton.transform,
+            titleButton.transform,
+        });
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         // 編集中にゲーム画面を隠さないよう、最初は透明にしておく（再生時も PauseMenuUI が透明にする）
@@ -106,10 +156,197 @@ public static class PauseMenuSetupMenu
 
         EditorUtility.DisplayDialog(
             DIALOG_TITLE,
-            "ポーズメニューを作った。再生中に Esc（ゲームパッドは START）で開閉できる。\n" +
+            "グリッチ風のポーズメニューを作った。再生中に Esc（ゲームパッドは START）で開閉できる。\n" +
+            "演出の速さやグリッチの頻度は PauseMenuUI の Animation の項目で変えられる。\n" +
             "見た目を確認したいときは PauseCanvas の CanvasGroup の Alpha を 1 にする（確認後は 0 に戻す）。\n" +
             "シーンを保存してほしい。",
             "OK");
+    }
+
+    /// <summary>左側に、メニューをまとめる透明な枠を置く。左の辺に細い白線と水色の印を引く。</summary>
+    private static RectTransform CreateMenuGroup(Transform parent)
+    {
+        RectTransform group = (RectTransform)CreateUIObject("Menu", parent).transform;
+        group.anchorMin = new Vector2(0f, 0f);
+        group.anchorMax = new Vector2(0f, 1f);
+        group.pivot = new Vector2(0f, 0.5f);
+        group.anchoredPosition = Vector2.zero;
+        group.sizeDelta = new Vector2(MENU_WIDTH, 0f);
+
+        Image line = CreateImage("SideLine", group, LineColor);
+        PlaceTopLeft(line.rectTransform, new Vector2(CONTENT_LEFT - 40f, -540f), new Vector2(LINE_THICKNESS, 760f));
+
+        Image mark = CreateImage("SideMark", group, AccentColor);
+        PlaceTopLeft(mark.rectTransform, new Vector2(CONTENT_LEFT - 44f, -170f), new Vector2(10f, 60f));
+
+        return group;
+    }
+
+    /// <summary>「/// SIGNAL INTERRUPTED」・色ずれした PAUSED・下線・エラー文を置き、PAUSED の文字を返す。</summary>
+    private static TMP_Text BuildMenuHeader(RectTransform group, out List<Object> titleGhosts)
+    {
+        TMP_Text header = CreateText("HeaderText", group, "/// SIGNAL INTERRUPTED", 24f, AccentColor, TextAlignmentOptions.Left);
+        header.characterSpacing = 6f;
+        PlaceTopLeft(header.rectTransform, new Vector2(CONTENT_LEFT, -150f), new Vector2(700f, 40f));
+
+        // 後ろに重ねる色ずれ用の文字を先に作る（あとから作ったものほど手前に出る）
+        Vector2 titlePosition = new Vector2(CONTENT_LEFT - 8f, -265f);
+        Vector2 titleSize = new Vector2(780f, 180f);
+        titleGhosts = new List<Object>
+        {
+            CreateTitle("TitleGhostLightBlue", group, new Color(AccentColor.r, AccentColor.g, AccentColor.b, 0.85f), titlePosition, titleSize),
+            CreateTitle("TitleGhostDeepBlue", group, GhostBlueColor, titlePosition, titleSize),
+        };
+        TMP_Text title = CreateTitle("TitleText", group, ValueColor, titlePosition, titleSize);
+
+        Image underline = CreateImage("Underline", group, LineColor);
+        PlaceTopLeft(underline.rectTransform, new Vector2(CONTENT_LEFT, -365f), new Vector2(560f, LINE_THICKNESS));
+
+        Image underlineMark = CreateImage("UnderlineMark", group, AccentColor);
+        PlaceTopLeft(underlineMark.rectTransform, new Vector2(CONTENT_LEFT, -365f), new Vector2(90f, 6f));
+
+        TMP_Text sub = CreateText("SubText", group, "ERR_0x7F  //  GAME PROCESS HALTED", 24f, SubTextColor, TextAlignmentOptions.Left);
+        sub.characterSpacing = 4f;
+        PlaceTopLeft(sub.rectTransform, new Vector2(CONTENT_LEFT, -405f), new Vector2(700f, 40f));
+
+        return title;
+    }
+
+    private static TMP_Text CreateTitle(string name, RectTransform parent, Color color, Vector2 position, Vector2 size)
+    {
+        TMP_Text title = CreateText(name, parent, "PAUSED", 160f, color, TextAlignmentOptions.Left);
+        title.characterSpacing = 6f;
+        PlaceTopLeft(title.rectTransform, position, size);
+        return title;
+    }
+
+    /// <summary>
+    /// メニューのボタンを作る。ふだんは細い線だけで、選ばれると水色で塗られる。
+    /// 選ばれたときに右へずれる動きは PauseMenuUI が行う。
+    /// </summary>
+    private static Button CreateButton(string name, RectTransform panel, string text, string index, int order)
+    {
+        Image image = CreateImage(name, panel, Color.white);
+        image.raycastTarget = true;
+        PlaceTopLeft(image.rectTransform, new Vector2(CONTENT_LEFT, BUTTON_TOP - BUTTON_SPACING * order), ButtonSize);
+
+        Button button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+
+        ColorBlock colors = button.colors;
+        colors.normalColor = ButtonNormalColor;
+        colors.highlightedColor = AccentColor;
+        colors.selectedColor = AccentColor;
+        colors.pressedColor = AccentColor * 0.8f;
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.05f;
+        button.colors = colors;
+
+        RectTransform rect = image.rectTransform;
+
+        Image lineTop = CreateImage("LineTop", rect, LineColor);
+        Place(lineTop.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(ButtonSize.x, 1f));
+        Image lineBottom = CreateImage("LineBottom", rect, LineColor);
+        Place(lineBottom.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(ButtonSize.x, 1f));
+
+        TMP_Text indexText = CreateText("Index", rect, "[" + index + "]", 22f, ValueColor, TextAlignmentOptions.Left);
+        Stretch(indexText.rectTransform);
+        indexText.margin = new Vector4(22f, 0f, 0f, 0f);
+        indexText.alpha = 0.6f;
+
+        TMP_Text label = CreateText("Label", rect, text, 40f, ValueColor, TextAlignmentOptions.Left);
+        Stretch(label.rectTransform);
+        label.margin = new Vector4(90f, 0f, 0f, 0f);
+        label.characterSpacing = 6f;
+
+        TMP_Text arrow = CreateText("Arrow", rect, "_>", 28f, ValueColor, TextAlignmentOptions.Right);
+        Stretch(arrow.rectTransform);
+        arrow.margin = new Vector4(0f, 0f, 24f, 0f);
+        arrow.alpha = 0.6f;
+
+        return button;
+    }
+
+    /// <summary>右側に、細い白線で囲んだミッション情報のパネルを置く。</summary>
+    private static RectTransform CreateInfoPanel(Transform parent, out TMP_Text statusText, out Image lamp)
+    {
+        RectTransform panel = (RectTransform)CreateUIObject("InfoPanel", parent).transform;
+        Place(panel, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-140f, 120f), InfoPanelSize);
+
+        Image back = CreateImage("Back", panel, new Color(1f, 1f, 1f, 0.03f));
+        Stretch(back.rectTransform);
+
+        CreateOutline(panel, InfoPanelSize);
+
+        TMP_Text header = CreateText("HeaderText", panel, "SYS.STATUS", 24f, AccentColor, TextAlignmentOptions.Left);
+        header.characterSpacing = 6f;
+        PlaceTopLeft(header.rectTransform, new Vector2(32f, -38f), new Vector2(300f, 40f));
+
+        lamp = CreateImage("HoldLamp", panel, AccentColor);
+        PlaceTopLeft(lamp.rectTransform, new Vector2(InfoPanelSize.x - 140f, -38f), new Vector2(12f, 12f));
+
+        TMP_Text hold = CreateText("HoldText", panel, "HOLD", 22f, AccentColor, TextAlignmentOptions.Left);
+        hold.characterSpacing = 4f;
+        PlaceTopLeft(hold.rectTransform, new Vector2(InfoPanelSize.x - 118f, -38f), new Vector2(110f, 40f));
+
+        Image divider = CreateImage("Divider", panel, LineColor);
+        PlaceTopLeft(divider.rectTransform, new Vector2(32f, -72f), new Vector2(InfoPanelSize.x - 64f, 1f));
+
+        statusText = CreateText("StatusText", panel,
+            "ELAPSED<pos=55%>00:00\nTIME LEFT<pos=55%>00:00\nUNIT<pos=55%>TEAM A\nSTATUS<pos=55%>SUSPENDED",
+            24f, ValueColor, TextAlignmentOptions.TopLeft);
+        statusText.lineSpacing = 30f;
+
+        // 上の辺を基準に置く。中央基準だと、高さの半分だけ上にはみ出して見出しと重なる
+        Place(statusText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f, -92f), new Vector2(InfoPanelSize.x - 64f, 190f));
+
+        return panel;
+    }
+
+    /// <summary>四辺に細い白線を引く。</summary>
+    private static void CreateOutline(RectTransform parent, Vector2 size)
+    {
+        Image top = CreateImage("OutlineTop", parent, LineColor);
+        Place(top.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, LINE_THICKNESS));
+        Image bottom = CreateImage("OutlineBottom", parent, LineColor);
+        Place(bottom.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(size.x, LINE_THICKNESS));
+        Image left = CreateImage("OutlineLeft", parent, LineColor);
+        Place(left.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(LINE_THICKNESS, size.y));
+        Image right = CreateImage("OutlineRight", parent, LineColor);
+        Place(right.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(LINE_THICKNESS, size.y));
+    }
+
+    /// <summary>グリッチのときだけ一瞬出る横長の帯を用意する。位置と大きさは PauseMenuUI がその場で決める。</summary>
+    private static List<Object> CreateGlitchBars(Transform parent)
+    {
+        Color[] colors =
+        {
+            new Color(AccentColor.r, AccentColor.g, AccentColor.b, 0.7f),
+            new Color(1f, 1f, 1f, 0.5f),
+            GhostBlueColor,
+        };
+
+        List<Object> bars = new List<Object>();
+
+        for (int i = 0; i < GLITCH_BAR_COUNT; i++)
+        {
+            Image bar = CreateImage("GlitchBar" + i, parent, colors[i % colors.Length]);
+            Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 6f));
+            bar.enabled = false;
+            bars.Add(bar);
+        }
+
+        return bars;
+    }
+
+    private static RawImage CreateNoise(Transform parent)
+    {
+        GameObject noiseObject = CreateUIObject("Noise", parent);
+        RawImage noise = noiseObject.AddComponent<RawImage>();
+        noise.color = new Color(1f, 1f, 1f, 0.05f);
+        noise.raycastTarget = false;
+        Stretch(noise.rectTransform);
+        return noise;
     }
 
     /// <summary>前回までに作ったポーズメニューを消す。</summary>
@@ -124,9 +361,9 @@ public static class PauseMenuSetupMenu
     }
 
     /// <summary>ポーズ中もマウスで視点が回らないよう、Cinemachine の入力コンポーネントを集める。</summary>
-    private static List<Behaviour> FindCameraInputs()
+    private static List<Object> FindCameraInputs()
     {
-        List<Behaviour> found = new List<Behaviour>();
+        List<Object> found = new List<Object>();
         Behaviour[] behaviours = Object.FindObjectsByType<Behaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (Behaviour behaviour in behaviours)
@@ -140,13 +377,28 @@ public static class PauseMenuSetupMenu
         return found;
     }
 
-    private static void SetBehaviourArray(SerializedProperty property, List<Behaviour> values)
+    private static void SetObjectArray(SerializedProperty property, List<Object> values)
     {
         property.arraySize = values.Count;
 
         for (int i = 0; i < values.Count; i++)
         {
             property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+    }
+
+    /// <summary>位置を直接決めているので、上下キーで迷わないよう移動先を明示しておく。</summary>
+    private static void SetVerticalNavigation(params Selectable[] selectables)
+    {
+        for (int i = 0; i < selectables.Length; i++)
+        {
+            Navigation navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = selectables[(i - 1 + selectables.Length) % selectables.Length],
+                selectOnDown = selectables[(i + 1) % selectables.Length],
+            };
+            selectables[i].navigation = navigation;
         }
     }
 
@@ -187,92 +439,37 @@ public static class PauseMenuSetupMenu
         return canvasObject;
     }
 
-    private static void CreateFullScreenImage(string name, Transform parent, Color color)
-    {
-        GameObject imageObject = CreateUIObject(name, parent);
-
-        RectTransform rect = (RectTransform)imageObject.transform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-
-        Image image = imageObject.AddComponent<Image>();
-        image.color = color;
-    }
-
-    private static void CreateText(string name, Transform parent, string text, float fontSize, Color color, Vector2 position, Vector2 size)
+    private static TMP_Text CreateText(string name, Transform parent, string text, float fontSize, Color color, TextAlignmentOptions alignment)
     {
         GameObject textObject = CreateUIObject(name, parent);
-
-        RectTransform rect = (RectTransform)textObject.transform;
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-
         TextMeshProUGUI label = textObject.AddComponent<TextMeshProUGUI>();
-        ApplyDefaultFont(label);
+
+        if (_font != null)
+        {
+            label.font = _font;
+        }
+        else if (TMP_Settings.defaultFontAsset != null)
+        {
+            label.font = TMP_Settings.defaultFontAsset;
+        }
+
         label.text = text;
         label.fontSize = fontSize;
         label.fontStyle = FontStyles.Bold;
         label.color = color;
-        label.alignment = TextAlignmentOptions.Center;
+        label.alignment = alignment;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.raycastTarget = false;
+        return label;
     }
 
-    private static Transform CreateButtonGroup(Transform parent, Vector2 position)
+    private static Image CreateImage(string name, Transform parent, Color color)
     {
-        GameObject group = CreateUIObject("Buttons", parent);
-
-        RectTransform rect = (RectTransform)group.transform;
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(ButtonSize.x, ButtonSize.y * 4f);
-
-        VerticalLayoutGroup layout = group.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 28f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = false;
-        layout.childControlHeight = false;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        return group.transform;
-    }
-
-    private static Button CreateButton(string name, Transform parent, string text)
-    {
-        TMP_DefaultControls.Resources resources = new TMP_DefaultControls.Resources
-        {
-            standard = AssetDatabase.GetBuiltinExtraResource<Sprite>(BUTTON_SPRITE_PATH),
-        };
-
-        GameObject buttonObject = TMP_DefaultControls.CreateButton(resources);
-        buttonObject.name = name;
-        buttonObject.transform.SetParent(parent, false);
-        SetLayerRecursively(buttonObject, parent.gameObject.layer);
-
-        ((RectTransform)buttonObject.transform).sizeDelta = ButtonSize;
-
-        TMP_Text label = buttonObject.GetComponentInChildren<TMP_Text>(true);
-        label.gameObject.name = "Label";
-        ApplyDefaultFont(label);
-        label.text = text;
-        label.fontSize = 44f;
-        label.fontStyle = FontStyles.Bold;
-        label.color = LabelColor;
-
-        // 選択中のボタンが分かるよう、選ばれたらアクセント色にする
-        Button button = buttonObject.GetComponent<Button>();
-        ColorBlock colors = button.colors;
-        colors.normalColor = ButtonNormalColor;
-        colors.highlightedColor = AccentColor;
-        colors.selectedColor = AccentColor;
-        colors.pressedColor = AccentColor * 0.8f;
-        button.colors = colors;
-
-        // 選択中のボタンを少し大きくする
-        buttonObject.AddComponent<SelectableScaler>();
-
-        return button;
+        GameObject imageObject = CreateUIObject(name, parent);
+        Image image = imageObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
     }
 
     private static GameObject CreateUIObject(string name, Transform parent)
@@ -283,19 +480,26 @@ public static class PauseMenuSetupMenu
         return uiObject;
     }
 
-    private static void SetLayerRecursively(GameObject target, int layer)
+    private static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
     {
-        foreach (Transform child in target.GetComponentsInChildren<Transform>(true))
-        {
-            child.gameObject.layer = layer;
-        }
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = pivot;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
     }
 
-    private static void ApplyDefaultFont(TMP_Text label)
+    /// <summary>親の左上を基準に、左の辺の中央を合わせて置く。</summary>
+    private static void PlaceTopLeft(RectTransform rect, Vector2 position, Vector2 size)
     {
-        if (label.font == null && TMP_Settings.defaultFontAsset != null)
-        {
-            label.font = TMP_Settings.defaultFontAsset;
-        }
+        Place(rect, new Vector2(0f, 1f), new Vector2(0f, 0.5f), position, size);
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 }
