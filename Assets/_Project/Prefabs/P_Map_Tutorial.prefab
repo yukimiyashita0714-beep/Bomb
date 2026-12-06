@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7966371169863861161}
   - component: {fileID: 7612433687322090715}
-  - component: {fileID: 7227712026704980133}
+  - component: {fileID: 5840419960983675584}
   m_Layer: 0
   m_Name: Li_Room_12
   m_TagString: Untagged
@@ -98,7 +98,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &7227712026704980133
+--- !u!114 &5840419960983675584
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -137,7 +137,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2524682005785643530}
   - component: {fileID: 4887572915619504134}
-  - component: {fileID: 3654329671981508183}
+  - component: {fileID: 2743871467680393270}
   m_Layer: 0
   m_Name: Li_Room_19
   m_TagString: Untagged
@@ -225,7 +225,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &3654329671981508183
+--- !u!114 &2743871467680393270
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -478,7 +478,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7033391663390038213}
   - component: {fileID: 526831512108246600}
-  - component: {fileID: 1891649298813065060}
+  - component: {fileID: 7540399063377321272}
   m_Layer: 0
   m_Name: Li_Dock
   m_TagString: Untagged
@@ -566,7 +566,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &1891649298813065060
+--- !u!114 &7540399063377321272
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1020,7 +1020,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3947777403302576491}
   - component: {fileID: 8928855542903519489}
-  - component: {fileID: 5215991418895374327}
+  - component: {fileID: 4526024618774420145}
   m_Layer: 0
   m_Name: Li_Room_09
   m_TagString: Untagged
@@ -1108,7 +1108,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &5215991418895374327
+--- !u!114 &4526024618774420145
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1293,7 +1293,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5336823011228855818}
   - component: {fileID: 6641368986810778318}
-  - component: {fileID: 5500625272492181400}
+  - component: {fileID: 5930037366626355966}
   m_Layer: 0
   m_Name: Li_Reactor_03
   m_TagString: Untagged
@@ -1381,7 +1381,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &5500625272492181400
+--- !u!114 &5930037366626355966
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1420,7 +1420,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1499303517267176166}
   - component: {fileID: 2759593849854216379}
-  - component: {fileID: 2387053478759395057}
+  - component: {fileID: 3140160309981572541}
   m_Layer: 0
   m_Name: Li_Door_35
   m_TagString: Untagged
@@ -1508,7 +1508,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &2387053478759395057
+--- !u!114 &3140160309981572541
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1578,6 +1578,7 @@ Transform:
   - {fileID: 5189149162535516102}
   - {fileID: 499524743747996268}
   - {fileID: 5560705774473713413}
+  - {fileID: 5726726118494609863}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3003801954733141743
@@ -1590,7 +1591,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6040619560570426631}
   - component: {fileID: 1100861308250113495}
-  - component: {fileID: 2501595216733052598}
+  - component: {fileID: 8971448592175378698}
   m_Layer: 0
   m_Name: Li_Reactor_01
   m_TagString: Untagged
@@ -1678,7 +1679,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &2501595216733052598
+--- !u!114 &8971448592175378698
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1874,7 +1875,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3122442968647607787}
   - component: {fileID: 7075822246908627704}
-  - component: {fileID: 6256187110590145283}
+  - component: {fileID: 8508580049421787613}
   m_Layer: 0
   m_Name: Li_Room_17
   m_TagString: Untagged
@@ -1962,7 +1963,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &6256187110590145283
+--- !u!114 &8508580049421787613
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2203,7 +2204,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4715082576162893933}
   - component: {fileID: 4894186482629019130}
-  - component: {fileID: 8575149448501850917}
+  - component: {fileID: 1983566628507909711}
   m_Layer: 0
   m_Name: Li_Room_13
   m_TagString: Untagged
@@ -2291,7 +2292,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &8575149448501850917
+--- !u!114 &1983566628507909711
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2382,7 +2383,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6492623601202636689}
   - component: {fileID: 399715360641783630}
-  - component: {fileID: 4315838124834075522}
+  - component: {fileID: 4525632218326467723}
   m_Layer: 0
   m_Name: Li_Room_20
   m_TagString: Untagged
@@ -2470,7 +2471,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &4315838124834075522
+--- !u!114 &4525632218326467723
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2509,7 +2510,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3738439517818906941}
   - component: {fileID: 3139408771077340706}
-  - component: {fileID: 5304614986688671462}
+  - component: {fileID: 47404983816597586}
   m_Layer: 0
   m_Name: Li_Door_28
   m_TagString: Untagged
@@ -2597,7 +2598,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &5304614986688671462
+--- !u!114 &47404983816597586
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2836,7 +2837,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5578189479503668034}
   - component: {fileID: 7893339461935786651}
-  - component: {fileID: 444554129648042796}
+  - component: {fileID: 5980312883410742864}
   m_Layer: 0
   m_Name: Li_Room_21
   m_TagString: Untagged
@@ -2924,7 +2925,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &444554129648042796
+--- !u!114 &5980312883410742864
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3209,6 +3210,79 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4704804559571264000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5217859175635440110}
+  - component: {fileID: 5478870966009660862}
+  - component: {fileID: 550205657063609370}
+  m_Layer: 0
+  m_Name: Enemy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5217859175635440110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704804559571264000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 40, y: 4, z: 64}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5478870966009660862
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704804559571264000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 80, y: 8, z: 16}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &550205657063609370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704804559571264000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 5478870966009660862}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 2
 --- !u!1 &4933046626216698992
 GameObject:
   m_ObjectHideFlags: 0
@@ -3219,7 +3293,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2928603884126375431}
   - component: {fileID: 3507448125811695997}
-  - component: {fileID: 6847799257284434589}
+  - component: {fileID: 1182401399523215037}
   m_Layer: 0
   m_Name: Li_Room_25
   m_TagString: Untagged
@@ -3307,7 +3381,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &6847799257284434589
+--- !u!114 &1182401399523215037
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3346,7 +3420,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4308224487404427549}
   - component: {fileID: 8076826622049040034}
-  - component: {fileID: 7120222052030151880}
+  - component: {fileID: 7977052802321977616}
   m_Layer: 0
   m_Name: Li_Room_07
   m_TagString: Untagged
@@ -3434,7 +3508,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &7120222052030151880
+--- !u!114 &7977052802321977616
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3497,6 +3571,79 @@ Transform:
   - {fileID: 519056571436430145}
   m_Father: {fileID: 3786368343788467656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5498051709668090916
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8432764194992961509}
+  - component: {fileID: 7592581432721134174}
+  - component: {fileID: 3839515346621641870}
+  m_Layer: 0
+  m_Name: SubTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8432764194992961509
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5498051709668090916}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8, y: 4, z: 80}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7592581432721134174
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5498051709668090916}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 16, y: 8, z: 16}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3839515346621641870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5498051709668090916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 7592581432721134174}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 3
 --- !u!1 &5776321746587639079
 GameObject:
   m_ObjectHideFlags: 0
@@ -3971,7 +4118,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7846066434394082019}
   - component: {fileID: 4721558496706462397}
-  - component: {fileID: 7329896470317930325}
+  - component: {fileID: 4223270447564548354}
   m_Layer: 0
   m_Name: Li_Room_16
   m_TagString: Untagged
@@ -4059,7 +4206,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &7329896470317930325
+--- !u!114 &4223270447564548354
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4601,6 +4748,79 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &6738663991133551096
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2615370532998317719}
+  - component: {fileID: 7982439378213814923}
+  - component: {fileID: 2484235292595567408}
+  m_Layer: 0
+  m_Name: MainTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2615370532998317719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6738663991133551096}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 40, y: 4, z: 125}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7982439378213814923
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6738663991133551096}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 16, y: 8, z: 16}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2484235292595567408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6738663991133551096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 7982439378213814923}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 3
 --- !u!1 &7065741596364563803
 GameObject:
   m_ObjectHideFlags: 0
@@ -5036,6 +5256,79 @@ Transform:
   - {fileID: 7956571095357050583}
   m_Father: {fileID: 3703104916205340422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7127700497412034807
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7327364029482000831}
+  - component: {fileID: 8218067474058600269}
+  - component: {fileID: 8509505311271284890}
+  m_Layer: 0
+  m_Name: SubTarget (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7327364029482000831
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7127700497412034807}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 72, y: 4, z: 32}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8218067474058600269
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7127700497412034807}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 16, y: 8, z: 16}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8509505311271284890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7127700497412034807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 8218067474058600269}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 3
 --- !u!1 &7134058244825829601
 GameObject:
   m_ObjectHideFlags: 0
@@ -5046,7 +5339,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4909470407159995602}
   - component: {fileID: 1105998823089981507}
-  - component: {fileID: 3172869284186623014}
+  - component: {fileID: 8401857696836244541}
   m_Layer: 0
   m_Name: Li_Room_08
   m_TagString: Untagged
@@ -5134,7 +5427,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &3172869284186623014
+--- !u!114 &8401857696836244541
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5276,6 +5569,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 3352581298847976339}
+--- !u!1 &7315076304135457254
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5726726118494609863}
+  m_Layer: 0
+  m_Name: TutorialAreas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5726726118494609863
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7315076304135457254}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5611996852780699013}
+  - {fileID: 9074823820232666447}
+  - {fileID: 5217859175635440110}
+  - {fileID: 8432764194992961509}
+  - {fileID: 7327364029482000831}
+  - {fileID: 2615370532998317719}
+  m_Father: {fileID: 3703104916205340422}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7410840445631946611
 GameObject:
   m_ObjectHideFlags: 0
@@ -5286,7 +5616,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1127850833694713151}
   - component: {fileID: 3186864675965817018}
-  - component: {fileID: 7765942357489578890}
+  - component: {fileID: 942025920384638428}
   m_Layer: 0
   m_Name: Li_Reactor_05
   m_TagString: Untagged
@@ -5374,7 +5704,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &7765942357489578890
+--- !u!114 &942025920384638428
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5529,7 +5859,7 @@ GameObject:
   m_Component:
   - component: {fileID: 990868327384718166}
   - component: {fileID: 5850367752209218705}
-  - component: {fileID: 3381121592318863631}
+  - component: {fileID: 7135556802260924377}
   m_Layer: 0
   m_Name: Li_Room_15
   m_TagString: Untagged
@@ -5617,7 +5947,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &3381121592318863631
+--- !u!114 &7135556802260924377
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6269,7 +6599,7 @@ GameObject:
   m_Component:
   - component: {fileID: 441321043060577581}
   - component: {fileID: 2476622893970123987}
-  - component: {fileID: 5273032443828548844}
+  - component: {fileID: 1240305689756836563}
   m_Layer: 0
   m_Name: Li_Room_11
   m_TagString: Untagged
@@ -6357,7 +6687,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &5273032443828548844
+--- !u!114 &1240305689756836563
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6509,7 +6839,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4274912669721625592}
   - component: {fileID: 6294604461810799929}
-  - component: {fileID: 6335328239886484121}
+  - component: {fileID: 3014383749816236641}
   m_Layer: 0
   m_Name: Li_Room_24
   m_TagString: Untagged
@@ -6597,7 +6927,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &6335328239886484121
+--- !u!114 &3014383749816236641
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6626,6 +6956,152 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &8248889440565836391
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9074823820232666447}
+  - component: {fileID: 2446941055452346167}
+  - component: {fileID: 1405303067733861979}
+  m_Layer: 0
+  m_Name: Grenade
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9074823820232666447
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8248889440565836391}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 40, y: 4, z: 19}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2446941055452346167
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8248889440565836391}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 32, y: 8, z: 10}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1405303067733861979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8248889440565836391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 2446941055452346167}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 1
+--- !u!1 &8496222970241614500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5611996852780699013}
+  - component: {fileID: 6515815332091013966}
+  - component: {fileID: 8141873342177469333}
+  m_Layer: 0
+  m_Name: Move
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5611996852780699013
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8496222970241614500}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 40, y: 4, z: 8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5726726118494609863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &6515815332091013966
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8496222970241614500}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 10, y: 8, z: 10}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8141873342177469333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8496222970241614500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 0}
+  _tutorialUI: {fileID: 0}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 6515815332091013966}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 0
 --- !u!1 &8666000188927200318
 GameObject:
   m_ObjectHideFlags: 0
@@ -222658,6 +223134,10 @@ PrefabInstance:
       propertyPath: _mainTarget
       value: 
       objectReference: {fileID: 1350634070672710092}
+    - target: {fileID: 9059675422293025729, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
+      propertyPath: _explosionArea
+      value: 
+      objectReference: {fileID: 8625788981577921722}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

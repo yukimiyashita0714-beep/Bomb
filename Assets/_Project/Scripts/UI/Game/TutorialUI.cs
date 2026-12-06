@@ -9,7 +9,9 @@ public class TutorialUI : MonoBehaviour
         Move,
         Grenade,
         Enemy,
-        Bomb,
+        SubTarget,
+        MainTarget,
+        Escape,
     }
 
     // ==========================================
@@ -21,19 +23,23 @@ public class TutorialUI : MonoBehaviour
     [SerializeField, Tooltip("チュートリアルのテキスト")]
     private TextMeshProUGUI _tutorialText;
 
-    [SerializeField, Tooltip("チュートリアルのリスト")]
-    private string[] _tutorialTextList;
+    [SerializeField, Tooltip("チュートリアルのリスト(キーボード)")]
+    private string[] _tutorialKeyBoardTextList;
 
-    [SerializeField, Tooltip("表示時間")]
-    private float _displayTime = 0f;
+    [SerializeField, Tooltip("チュートリアルのリスト(ゲームパッド)")]
+    private string[] _tutorialGamePadTextList;
+
+    [SerializeField, Tooltip("チュートリアルのリスト(プレイステーション)")]
+    private string[] _tutorialPlayStationTextList;
+
+    [SerializeField, Tooltip("チュートリアルのリスト(XBox)")]
+    private string[] _tutorialXBoxTextList;
 
     // ==========================================
     // Private Fields
     // ==========================================
 
     private InputDeviceKind _deviceKind = InputDeviceKind.KeyboardMouse;
-
-    private float _displayTimer = 0f;
 
     // ==========================================
     // Properties
@@ -54,11 +60,6 @@ public class TutorialUI : MonoBehaviour
         InputDeviceWatcher.OnDeviceKindChanged += HandleDeviceChanged;
     }
 
-    private void Update()
-    {
-        Tutorial();
-    }
-
     private void OnDisable()
     {
         InputDeviceWatcher.OnDeviceKindChanged -= HandleDeviceChanged;
@@ -68,37 +69,49 @@ public class TutorialUI : MonoBehaviour
     // Public Methods
     // ==========================================
 
-    public void SetTutorial(TutorialKind kind)
+    public void OpenTutorial(TutorialKind kind)
     {
-        _tutorialText.text = _tutorialTextList[(int)kind];
+        switch (_deviceKind)
+        {
+            case InputDeviceKind.KeyboardMouse:
 
-        _displayTimer = _displayTime;
+                _tutorialText.text = _tutorialKeyBoardTextList[(int)kind];
+
+                break;
+
+            case InputDeviceKind.OtherGamepad:
+
+                _tutorialText.text = _tutorialGamePadTextList[(int)kind];
+
+                break;
+
+            case InputDeviceKind.PlayStation:
+
+                _tutorialText.text = _tutorialPlayStationTextList[(int)kind];
+
+                break;
+
+            case InputDeviceKind.Xbox:
+
+                _tutorialText.text = _tutorialXBoxTextList[(int)kind];
+
+                break;
+        }
+
+        _animator.SetBool("Display", true);
+    }
+
+    public void CloseTutorial()
+    {
+        _animator.SetBool("Display", false);
     }
 
     // ==========================================
     // Private Methods
     // ==========================================
 
-    private void Tutorial()
-    {
-        if (0 < _displayTimer)
-        {
-            _displayTimer -= Time.deltaTime;
-
-            _animator.SetBool("Display", true);
-
-            return;
-        }
-
-        _animator.SetBool("Display", false);
-    }
-
     private void HandleDeviceChanged(InputDeviceKind kind)
     {
         _deviceKind = kind;
     }
-
-    // ==========================================
-    // Animator
-    // ==========================================
 }
