@@ -18,7 +18,7 @@ using UnityEngine.UI;
 /// 時間を止めても入力は読めるので、このコンポーネント自身は Time.timeScale に頼らず動く。演出の時間も Time.unscaledDeltaTime で数える。
 /// 表示の切り替えは CanvasGroup で行い、GameObject は有効のままにしておく（無効にすると Esc を受け取れなくなるため）。
 /// 演出の途中でもボタンは押せる。閉じるときは演出なしですぐ消す。
-/// シーンへの配置は Bomb/Setup/Pause Menu メニューで自動で行える。
+/// シーンへの配置は Bomb/UI/Pause Menu メニューで自動で行える。
 /// </remarks>
 [DisallowMultipleComponent]
 public class PauseMenuUI : MonoBehaviour

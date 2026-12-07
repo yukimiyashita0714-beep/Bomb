@@ -17,12 +17,12 @@ public static class SoundSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Sound";
+    private const string MENU_PATH = "Bomb/Audio/Sound";
     private const string SE_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_SEData.asset";
     private const string MIXER_PATH = "Assets/_Project/Audios/AM_Main.mixer";
     private const string GRENADE_PREFAB_PATH = "Assets/_Project/Prefabs/P_Grenade.prefab";
 
-    private const string ENEMY_AIM_MENU_PATH = "Bomb/Setup/Enemy Aim Sound";
+    private const string ENEMY_AIM_MENU_PATH = "Bomb/Audio/Enemy Aim Sound";
     private const string ENEMY_AIM_CLIP_PATH = "Assets/_Project/Audios/Sfx/EnemyAim/Sfx_Enemy_Aim.mp3";
     private const float ENEMY_AIM_VOLUME = 0.8f;
     private const int ENEMY_AIM_MAX_SIMULTANEOUS = 4;

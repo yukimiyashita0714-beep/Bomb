@@ -13,7 +13,6 @@ public static class ExplosionVfxSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Explosion Vfx";
     private const string VFX_PREFAB_PATH = "Assets/_Project/Prefabs/Vfx_Explosion.prefab";
 
     private const string FLASH_NAME = "Flash";
@@ -32,7 +31,7 @@ public static class ExplosionVfxSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Explosion Vfx")] を戻す。</summary>
     private static void Setup()
     {
         GameObject root = PrefabUtility.LoadPrefabContents(VFX_PREFAB_PATH);

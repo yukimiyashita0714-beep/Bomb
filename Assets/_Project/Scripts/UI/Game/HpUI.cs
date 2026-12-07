@@ -18,7 +18,7 @@ public class HpUI : MonoBehaviour
     [SerializeField, Tooltip("ダメージを受け取るプレイヤー。爆風の自傷ダメージもここから届く")]
     private PlayerDamageReceiver _damageReceiver;
 
-    [Header("Look (SF 風の HUD 用。Bomb/Setup/HUD (HP & Timer) で設定される。空なら今まで通り)")]
+    [Header("Look (SF 風の HUD 用。Bomb/UI/HUD (HP & Timer) で設定される。空なら今まで通り)")]
     [SerializeField, Tooltip("HP の数字を出すテキスト。未設定なら出さない")]
     private TMP_Text _hpValueText;
 

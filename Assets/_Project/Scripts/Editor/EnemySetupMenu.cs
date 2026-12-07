@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// 砲台型の敵 (P_Enemy_Turret) と、それが使う弾・煙・マテリアル・データを、メニュー1回で作るエディタ拡張。
-/// 倒れたときの煙には、機械が壊れて電気がはじける火花も足す (Bomb/Setup/Enemy Death Sparks 単体でも足せる)。
+/// 倒れたときの煙には、機械が壊れて電気がはじける火花も足す (Bomb/Enemy/Enemy Death Sparks 単体でも足せる)。
 /// プレハブの YAML を手で書くと参照の付け間違いが起きやすいので、API で組み立てる。
 /// あわせて Enemy レイヤーを作り、グレネードの爆風が敵を壁として扱わないよう SO_GrenadeData から外す。
 /// データやマテリアルは既にあれば作り直さない (調整した値を消さないため)。敵のプレハブだけは確認してから作り直す。
@@ -15,8 +15,7 @@ public static class EnemySetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Enemy";
-    private const string SPARKS_MENU_PATH = "Bomb/Setup/Enemy Death Sparks";
+    private const string SPARKS_MENU_PATH = "Bomb/Enemy/Enemy Death Sparks";
 
     private const string ENEMY_LAYER_NAME = "Enemy";
 
@@ -71,7 +70,7 @@ public static class EnemySetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Enemy")] を戻す。</summary>
     private static void Setup()
     {
         GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(MODEL_PATH);
@@ -143,7 +142,7 @@ public static class EnemySetupMenu
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(SMOKE_PREFAB_PATH) == null)
         {
-            ShowError($"{SMOKE_PREFAB_PATH} が無い。先に Bomb/Setup/Enemy を実行する。");
+            ShowError($"{SMOKE_PREFAB_PATH} が無い。先に EnemySetupMenu で敵のプレハブを作る (メニューは外してあるので、必要なら MenuItem を戻す)。");
             return;
         }
 

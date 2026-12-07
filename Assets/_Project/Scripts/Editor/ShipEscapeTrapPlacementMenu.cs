@@ -23,7 +23,6 @@ public static class ShipEscapeTrapPlacementMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Ship Map/Place Escape Traps In Center (Remove Catwalk And Sub Target)";
     private const string DIALOG_TITLE = "Place Escape Traps";
     private const string UNDO_NAME = "Place Escape Traps";
 
@@ -60,7 +59,6 @@ public static class ShipEscapeTrapPlacementMenu
 
     private const float OPEN_DEPTH_MARGIN = 0.2f;
 
-    private const string SUB_TARGET_MENU_PATH = "Bomb/Setup/Ship Map/Place Sub Targets (Bottom Right And Top Left Vaults)";
     private const string SUB_TARGET_PREFAB_PATH = "Assets/_Project/Prefabs/Ship/P_Ship_SubTarget.prefab";
 
     /// <summary>
@@ -128,7 +126,7 @@ public static class ShipEscapeTrapPlacementMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Place Escape Traps In Center (Remove Catwalk And Sub Target)")] を戻す。</summary>
     private static void SetupFromMenu()
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -351,7 +349,7 @@ public static class ShipEscapeTrapPlacementMenu
         report.AppendLine($"・緊急隔壁を置いた: 位置 {BulkheadPosition}、大きさ 幅{BulkheadWallSize.x}m × 高さ{BulkheadWallSize.y}m (部屋の幅いっぱい)");
     }
 
-    [MenuItem(SUB_TARGET_MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Place Sub Targets (Bottom Right And Top Left Vaults)")] を戻す。</summary>
     private static void PlaceSubTargetsFromMenu()
     {
         Scene scene = SceneManager.GetActiveScene();

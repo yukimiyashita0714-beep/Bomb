@@ -45,12 +45,9 @@ public static class MapAssetSetupMenu
         Destructible,
     }
 
-    private const string MENU_ROOT = "Bomb/Setup/Map Asset/";
-    private const string MENU_PATH_APPLY = MENU_ROOT + "1. Fix Colliders And Two-Sided (P_TestScene_asset)";
+    private const string MENU_ROOT = "Bomb/Map/Asset/";
     private const string MENU_PATH_APPLY_SELECTED = MENU_ROOT + "1. Fix Colliders And Two-Sided (Selected Prefab)";
-    private const string MENU_PATH_DESTRUCTIBLE = MENU_ROOT + "2. Make Destructible (P_TestScene_asset)";
     private const string MENU_PATH_DESTRUCTIBLE_SELECTED = MENU_ROOT + "2. Make Destructible (Selected Prefab)";
-    private const string MENU_PATH_REPORT = MENU_ROOT + "Report Only (P_TestScene_asset)";
     private const string DIALOG_TITLE = "Map Asset Setup";
 
     private const string MAP_PREFAB_PATH = "Assets/_Project/Prefabs/P_TestScene_asset.prefab";
@@ -99,7 +96,7 @@ public static class MapAssetSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH_APPLY)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Map Asset/1. Fix Colliders And Two-Sided (P_TestScene_asset)")] を戻す。</summary>
     private static void ApplyToMapPrefab()
     {
         Run(MAP_PREFAB_PATH, SetupMode.Basic);
@@ -114,7 +111,7 @@ public static class MapAssetSetupMenu
         }
     }
 
-    [MenuItem(MENU_PATH_DESTRUCTIBLE)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Map Asset/2. Make Destructible (P_TestScene_asset)")] を戻す。</summary>
     private static void MakeMapPrefabDestructible()
     {
         Run(MAP_PREFAB_PATH, SetupMode.Destructible);
@@ -129,7 +126,7 @@ public static class MapAssetSetupMenu
         }
     }
 
-    [MenuItem(MENU_PATH_REPORT)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Map Asset/Report Only (P_TestScene_asset)")] を戻す。</summary>
     private static void ReportMapPrefab()
     {
         Run(MAP_PREFAB_PATH, SetupMode.Report);

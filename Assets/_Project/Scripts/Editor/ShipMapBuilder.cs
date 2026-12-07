@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 船マップ (案3「壁をぶち抜いてリアクターへ」) を、アセット Modular Spaceship Level の部品で組み立てるエディタ拡張。
-/// メニュー Bomb/Setup/Ship Map/Build を1回実行すると、
+/// BuildAll (元のメニュー Bomb/Setup/Ship Map/Build。今はメニューを外してある) を1回実行すると、
 ///  1. 配置データ (<see cref="ShipMapLayout"/>) から部品を並べたマップのプレハブ P_Map_Ship を作る
 ///  2. Sc_Main を複製した Sc_Ship を作り、P_TestMap 1 の中のゲーム用の物 (ターゲット・脱出地点・C4・敵) を取り出して
 ///     新しいマップの位置へ動かし、マップを P_Map_Ship に差し替える
@@ -24,13 +24,9 @@ public static class ShipMapBuilder
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH_BUILD = "Bomb/Setup/Ship Map/Build";
-    private const string MENU_PATH_MAP_ONLY = "Bomb/Setup/Ship Map/Build Map Prefab Only";
-    private const string MENU_PATH_FIT_TARGET_COLLIDERS = "Bomb/Setup/Ship Map/Fit Target Colliders (Open Scene)";
-    private const string MENU_PATH_EXPLODABLE_OUTER_WALLS = "Bomb/Setup/Ship Map/Make Outer Walls And Ceiling Explodable";
+    private const string MENU_PATH_FIT_TARGET_COLLIDERS = "Bomb/Target/Fit Target Colliders (Open Scene)";
     private const string EXTERIOR_WALL_GROUP_NAME = "Walls_Exterior";
     private const string CEILING_GROUP_NAME = "Ceilings";
-    private const string MENU_PATH_REMOVE_PLANT_CUTSCENE = "Bomb/Setup/Ship Map/Remove Plant Cutscene (Open Scene)";
 
     /// <summary>ターゲットの見た目のモデルの名前。当たり判定はこのモデルに合わせる。</summary>
     private const string TARGET_MODEL_NAME = "MainTargetModel";
@@ -141,7 +137,7 @@ public static class ShipMapBuilder
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH_BUILD)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Build")] を戻す。</summary>
     private static void BuildAll()
     {
         if (!EditorUtility.DisplayDialog(
@@ -313,8 +309,8 @@ public static class ShipMapBuilder
     /// 今の P_Map_Ship (プレハブ) の外壁と天井を、最後のターゲットの爆発で吹き飛ぶようにする。マップを作り直さないので、
     /// シーン (Sc_Ship) で手で変えた所 (オフにした物など) はそのまま残る。何度実行しても同じ結果になる。
     /// 外壁は割れて飛び、天井は枚数が多い (500枚近く) ので、割らずに1枚のまま飛ばす (破片を出さない分だけ軽い)。
+    /// メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Make Outer Walls And Ceiling Explodable")] を戻す。
     /// </summary>
-    [MenuItem(MENU_PATH_EXPLODABLE_OUTER_WALLS)]
     private static void MakeOuterWallsExplodable()
     {
         Object blockData = AssetDatabase.LoadAssetAtPath<Object>(BLOCK_DATA_PATH);
@@ -396,8 +392,8 @@ public static class ShipMapBuilder
     /// ・カメラ: CameraDirector の「設置の演出を流す」をオフにする (カメラはそのまま、時間も止めない)
     /// ・敵の演出: 演出用の敵5体ごと AnimationManager の物を消す。EnemyPhaseSwitcher は AnimationManager が無いと、
     ///   演出を待たずに、設置した瞬間に倒れていた敵を復活させ、設置後の敵 (AfterEnemies) を出す
+    /// メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Remove Plant Cutscene (Open Scene)")] を戻す。
     /// </summary>
-    [MenuItem(MENU_PATH_REMOVE_PLANT_CUTSCENE)]
     private static void RemovePlantCutsceneInOpenScene()
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -465,7 +461,7 @@ public static class ShipMapBuilder
         return isChanged;
     }
 
-    [MenuItem(MENU_PATH_MAP_ONLY)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Build Map Prefab Only")] を戻す。</summary>
     private static void BuildMapOnly()
     {
         PartCache.Clear();
@@ -507,7 +503,7 @@ public static class ShipMapBuilder
 
         if (context.WallDebrisData == null)
         {
-            Debug.LogWarning($"[{nameof(ShipMapBuilder)}] {WALL_DEBRIS_DATA_PATH} が無いので、壁は割れずに今までどおり飛ぶ。先に Bomb/Setup/Wall Debris を実行すると割れる。");
+            Debug.LogWarning($"[{nameof(ShipMapBuilder)}] {WALL_DEBRIS_DATA_PATH} が無いので、壁は割れずに今までどおり飛ぶ。先に Bomb/Map/Asset/Wall Debris を実行すると割れる。");
         }
 
         // 地面と外壁のレイヤーが無ければ Default にする。

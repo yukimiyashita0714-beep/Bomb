@@ -17,7 +17,6 @@ public static class EscapeTrapSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Gimmicks/Create Escape Trap Prefabs";
     private const string DIALOG_TITLE = "Escape Trap Prefabs";
 
     private const string PREFAB_FOLDER = "Assets/_Project/Prefabs/Gimmicks";
@@ -63,7 +62,7 @@ public static class EscapeTrapSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Gimmicks/Create Escape Trap Prefabs")] を戻す。</summary>
     private static void SetupFromMenu()
     {
         StringBuilder report = new StringBuilder();

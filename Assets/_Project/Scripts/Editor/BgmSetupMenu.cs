@@ -16,7 +16,7 @@ public static class BgmSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/BGM";
+    private const string MENU_PATH = "Bomb/Audio/BGM";
     private const string BGM_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_BgmData.asset";
     private const string MIXER_PATH = "Assets/_Project/Audios/AM_Main.mixer";
     private const string TITLE_SCENE_PATH = "Assets/_Project/Scenes/Sc_Title.unity";

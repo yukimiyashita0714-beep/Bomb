@@ -21,7 +21,7 @@ public static class EscapeExitSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Escape Exit";
+    private const string MENU_PATH = "Bomb/UI/Escape Exit";
     private const string MATERIAL_PATH = "Assets/_Project/Materials/M_ExitBeacon.mat";
     private const string SPRITE_PATH = "Assets/_Project/Textures/Triangle.png";
 

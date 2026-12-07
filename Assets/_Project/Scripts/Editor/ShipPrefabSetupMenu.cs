@@ -22,7 +22,6 @@ public static class ShipPrefabSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Ship Map/Make Targets And Enemies Prefabs (Open Scene)";
     private const string DIALOG_TITLE = "Ship Targets And Enemies Prefabs";
     private const string UNDO_NAME = "Make Ship Targets And Enemies Prefabs";
 
@@ -58,7 +57,7 @@ public static class ShipPrefabSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Ship Map/Make Targets And Enemies Prefabs (Open Scene)")] を戻す。</summary>
     private static void Setup()
     {
         Scene scene = SceneManager.GetActiveScene();

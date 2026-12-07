@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンにポーズメニューをメニュー1回で組むエディタ拡張。
-/// Bomb/Setup/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・TimerUI・カメラ入力とつなぐ。
+/// Bomb/UI/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・TimerUI・カメラ入力とつなぐ。
 /// 見た目は白と水色の「グリッチ」風（細い線、砂嵐、色ずれした PAUSED、ときどき画面がずれる）。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
@@ -21,7 +21,7 @@ public static class PauseMenuSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Pause Menu";
+    private const string MENU_PATH = "Bomb/UI/Pause Menu";
     private const string DIALOG_TITLE = "Pause Menu Setup";
 
     private const string PAUSE_NAME = "PauseCanvas";

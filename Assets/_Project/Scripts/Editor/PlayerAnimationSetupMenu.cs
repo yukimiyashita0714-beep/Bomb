@@ -24,7 +24,6 @@ public static class PlayerAnimationSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Player Animation";
     private const string DIALOG_TITLE = "Player Animation Setup";
 
     private const string MODEL_FOLDER = "Assets/_Project/Models/Player";
@@ -88,7 +87,7 @@ public static class PlayerAnimationSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Player Animation")] を戻す。</summary>
     private static void Setup()
     {
         StringBuilder report = new StringBuilder();

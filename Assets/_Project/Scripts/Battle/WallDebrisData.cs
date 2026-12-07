@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// アセットの壁が壊れたときに飛び散る破片の調整値。全部の壁で同じアセットを共有する。
-/// 破片の形 (メッシュ) は Bomb/Setup/Wall Debris で作ったものを並べておき、1個ずつランダムに選ぶ。
+/// 破片の形 (メッシュ) は Bomb/Map/Asset/Wall Debris で作ったものを並べておき、1個ずつランダムに選ぶ。
 /// 飛ばし方は、分割済みのブロックがグレネードで飛ぶとき (Rigidbody.AddExplosionForce) に近づけてある。
 /// </summary>
 [CreateAssetMenu(fileName = "SO_WallDebrisData", menuName = "Bomb/Wall Debris Data")]

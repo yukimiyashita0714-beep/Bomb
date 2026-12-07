@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 /// <remarks>
 /// 時間を止めた後もフェードできるように、時間は Time.unscaledDeltaTime で数える。
-/// シーンへの配置は Bomb/Setup/Game Over UI メニューで自動で行える。
+/// シーンへの配置は Bomb/UI/Game Over UI メニューで自動で行える。
 /// </remarks>
 [DisallowMultipleComponent]
 public class GameOverUI : MonoBehaviour

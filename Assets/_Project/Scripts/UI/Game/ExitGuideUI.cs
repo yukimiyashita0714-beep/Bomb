@@ -9,7 +9,7 @@ using UnityEngine;
 /// 一緒に出口までの距離も出す。爆発したら (BombEvent.OnExplosion) 消す。
 ///
 /// 設置後はターゲットのマーカーを隠して、帰り道に迷わないよう出口だけを目立たせる。
-/// シーンへの配置は Bomb/Setup/Escape Exit メニューで自動で行える。
+/// シーンへの配置は Bomb/UI/Escape Exit メニューで自動で行える。
 /// </summary>
 [DisallowMultipleComponent]
 public class ExitGuideUI : MonoBehaviour
