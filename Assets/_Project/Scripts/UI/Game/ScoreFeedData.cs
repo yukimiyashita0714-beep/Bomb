@@ -57,6 +57,19 @@ public class ScoreFeedData : ScriptableObject
     [SerializeField, Min(0.01f), Tooltip("ふくらんでから元の大きさに戻るまでの秒数")]
     private float _subTargetPopSeconds = 0.25f;
 
+    [Header("Score")]
+    [SerializeField, Tooltip("今のスコアの前に出す文字")]
+    private string _scoreLabel = "SCORE";
+
+    [SerializeField, Min(0.01f), Tooltip("点が入ったとき、スコアの数字が増えきるまでの秒数")]
+    private float _scoreCountUpSeconds = 0.4f;
+
+    [SerializeField, Min(1f), Tooltip("点が入った瞬間にスコアの数字がふくらむ大きさ")]
+    private float _scorePulseScale = 1.15f;
+
+    [SerializeField, Min(0.01f), Tooltip("ふくらんでから元の大きさに戻るまでの秒数")]
+    private float _scorePulseSeconds = 0.25f;
+
     [Header("Fallback Points")]
     [SerializeField, Min(0), Tooltip("ResultScreenData が見つからないときの敵 1 体の点")]
     private int _fallbackEnemyPoints = 300;
@@ -82,6 +95,10 @@ public class ScoreFeedData : ScriptableObject
     public Color SubTargetColor => _subTargetColor;
     public float SubTargetPopScale => _subTargetPopScale;
     public float SubTargetPopSeconds => _subTargetPopSeconds;
+    public string ScoreLabel => _scoreLabel;
+    public float ScoreCountUpSeconds => _scoreCountUpSeconds;
+    public float ScorePulseScale => _scorePulseScale;
+    public float ScorePulseSeconds => _scorePulseSeconds;
     public int FallbackEnemyPoints => _fallbackEnemyPoints;
     public int FallbackSubTargetPoints => _fallbackSubTargetPoints;
 }
