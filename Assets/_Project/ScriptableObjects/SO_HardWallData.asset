@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 876dff58a09b27b47a773c65d498966d, type: 3}
   m_Name: SO_HardWallData
   m_EditorClassIdentifier: Assembly-CSharp::HardWallData
-  _hitsToBreak: 3
+  _hitsToBreak: 5
+  _detonatesGrenadesOnContact: 1
   _intactColor: {r: 0.35, g: 0.38, b: 0.42, a: 1}
   _crackedColor: {r: 0.9, g: 0.25, b: 0.15, a: 1}
   _hitFlashColor: {r: 2, g: 0.6, b: 0.2, a: 1}
