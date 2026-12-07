@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンに、左上のスコア通知（ScoreFeedUI）をメニュー1回で組むエディタ拡張。
-/// Bomb/UI/Score Feed : ScoreFeedCanvas と通知の見本を作り、SO_ScoreFeedData と SO_ResultScreenData をつなぐ。
+/// Bomb/UI/Score Feed : ScoreFeedCanvas に今のスコアの枠と通知の見本を作り、SO_ScoreFeedData と SO_ResultScreenData をつなぐ。
 /// 見た目は HP・タイマーと同じ SF のホログラム風（紺の背景、細い枠、左の太い印）。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
@@ -34,8 +34,12 @@ public static class ScoreFeedSetupMenu
 
     private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
-    /// <summary>画面の左上の角から、通知の並びの左上までのずれ。</summary>
-    private static readonly Vector2 ContainerPosition = new Vector2(40f, -40f);
+    /// <summary>画面の左上の角から、今のスコアの枠の左上までのずれ。</summary>
+    private static readonly Vector2 ScorePanelPosition = new Vector2(40f, -40f);
+    private static readonly Vector2 ScorePanelSize = new Vector2(400f, 60f);
+
+    /// <summary>画面の左上の角から、通知の並びの左上までのずれ。スコアの枠のすぐ下。</summary>
+    private static readonly Vector2 ContainerPosition = new Vector2(40f, -110f);
     private static readonly Vector2 ItemSize = new Vector2(400f, 50f);
 
     /// <summary>HUD（HudSetupMenu）と同じ紺の背景。</summary>
@@ -57,8 +61,12 @@ public static class ScoreFeedSetupMenu
 
         RemoveOld();
 
+        ScoreFeedData data = LoadOrCreateData();
+
         GameObject canvas = CreateCanvas();
         ScoreFeedUI feedUI = canvas.AddComponent<ScoreFeedUI>();
+
+        TMP_Text scoreText = CreateScorePanel(canvas.transform, data);
 
         RectTransform container = CreateRect("Container", canvas.transform);
         container.anchorMin = new Vector2(0f, 1f);
@@ -70,10 +78,11 @@ public static class ScoreFeedSetupMenu
         ScoreFeedItem template = CreateTemplate(container);
 
         SerializedObject serialized = new SerializedObject(feedUI);
-        serialized.FindProperty("_data").objectReferenceValue = LoadOrCreateData();
+        serialized.FindProperty("_data").objectReferenceValue = data;
         serialized.FindProperty("_scoreData").objectReferenceValue = FindResultScreenData();
         serialized.FindProperty("_container").objectReferenceValue = container;
         serialized.FindProperty("_template").objectReferenceValue = template;
+        serialized.FindProperty("_scoreText").objectReferenceValue = scoreText;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         template.gameObject.SetActive(false);
@@ -88,10 +97,53 @@ public static class ScoreFeedSetupMenu
 
         EditorUtility.DisplayDialog(
             DIALOG_TITLE,
-            "左上のスコア通知を作った。敵を倒すかサブターゲットに爆弾を付けると出る。\n" +
+            "左上に今のスコアと、点が入ったときの通知を作った。敵を倒すかサブターゲットに爆弾を付けると出る。\n" +
+            "残り時間ボーナスとクリアボーナスは脱出したときに決まるので、ゲーム中のスコアには入らない。\n" +
             "件数・消えるまでの秒数・色は SO_ScoreFeedData で変えられる。点数はリザルトと同じ SO_ResultScreenData の値。\n" +
             "シーンを保存してほしい。" + warning,
             "OK");
+    }
+
+    /// <summary>今のスコアを出す枠を作り、数字の文字を返す。</summary>
+    private static TMP_Text CreateScorePanel(Transform parent, ScoreFeedData data)
+    {
+        RectTransform root = CreateRect("ScorePanel", parent);
+        root.anchorMin = new Vector2(0f, 1f);
+        root.anchorMax = new Vector2(0f, 1f);
+        root.pivot = new Vector2(0f, 1f);
+        root.anchoredPosition = ScorePanelPosition;
+        root.sizeDelta = ScorePanelSize;
+
+        Image back = CreateImage("Back", root, PanelColor);
+        Stretch(back.rectTransform);
+
+        Image top = CreateImage("BorderTop", root, BorderColor);
+        PlaceEdge(top.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, BORDER_THICKNESS));
+
+        Image bottom = CreateImage("BorderBottom", root, BorderColor);
+        PlaceEdge(bottom.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, BORDER_THICKNESS));
+
+        Image right = CreateImage("BorderRight", root, BorderColor);
+        PlaceEdge(right.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(BORDER_THICKNESS, 0f));
+
+        Image spine = CreateImage("Spine", root, AccentColor);
+        PlaceEdge(spine.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(SPINE_THICKNESS, 0f));
+
+        TMP_Text label = CreateText("LabelText", root, data.ScoreLabel, 22f, AccentColor, TextAlignmentOptions.Left);
+        Stretch(label.rectTransform);
+        label.margin = new Vector4(22f, 0f, 0f, 0f);
+        label.characterSpacing = 6f;
+
+        // ふくらむときに右の端を基準にしたいので、数字は右寄せの枠に入れて右端を支点にする
+        TMP_Text value = CreateText("ScoreText", root, "0", 36f, LabelColor, TextAlignmentOptions.Right);
+        RectTransform valueRect = value.rectTransform;
+        valueRect.anchorMin = new Vector2(1f, 0f);
+        valueRect.anchorMax = new Vector2(1f, 1f);
+        valueRect.pivot = new Vector2(1f, 0.5f);
+        valueRect.anchoredPosition = new Vector2(-18f, 0f);
+        valueRect.sizeDelta = new Vector2(260f, 0f);
+
+        return value;
     }
 
     /// <summary>通知 1 件分の見本を作る。ScoreFeedUI がこれを複製して使う。</summary>

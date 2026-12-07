@@ -1,14 +1,17 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
 /// ゲーム中に点が入るたびに、画面の左上に「ENEMY DOWN +300」のような通知を出す。
+/// 通知の上には今のスコア（敵とサブターゲットの点の合計）を出し、点が入ると数字が増えていく。
 /// 新しい通知は一番上に出て、古いものは下へ押し出される。決まった数を超えるか、決まった秒数がたつと消える。
 /// </summary>
 /// <remarks>
 /// 見た目はシーンにある見本（_template）を複製して作る。見本は Bomb/UI/Score Feed のメニューで作る。
 /// 点数はリザルトと同じ ResultScreenData から読むので、点数を変えるときは SO_ResultScreenData だけ直せばよい。
 /// ポーズ中（Time.timeScale = 0）は通知も止まる。
+/// 残り時間ボーナスとクリアボーナスは脱出したときに決まるので、ここのスコアには入らない。
 /// </remarks>
 public class ScoreFeedUI : MonoBehaviour
 {
@@ -28,6 +31,9 @@ public class ScoreFeedUI : MonoBehaviour
     [SerializeField, Tooltip("複製して使う通知の見本。ふだんは非表示にしておく")]
     private ScoreFeedItem _template;
 
+    [SerializeField, Tooltip("今のスコアの数字")]
+    private TMP_Text _scoreText;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -37,6 +43,21 @@ public class ScoreFeedUI : MonoBehaviour
 
     /// <summary>押し出されて消えている途中の通知。並びには数えない。</summary>
     private readonly List<Entry> _leavingEntries = new List<Entry>();
+
+    /// <summary>今のスコア（本当の値）。</summary>
+    private int _score;
+
+    /// <summary>画面に出しているスコア。_score に向かって増えていく。</summary>
+    private float _shownScore;
+
+    /// <summary>数字を増やし始めたときに出していた値。</summary>
+    private float _countFromScore;
+
+    /// <summary>数字を増やし始めてからの秒数。</summary>
+    private float _countAge;
+
+    /// <summary>数字がふくらみ始めてからの秒数。</summary>
+    private float _pulseAge = float.MaxValue;
 
     /// <summary>1 件分の通知の状態。</summary>
     private class Entry
@@ -52,6 +73,13 @@ public class ScoreFeedUI : MonoBehaviour
     }
 
     // ==========================================
+    // Properties
+    // ==========================================
+
+    /// <summary>今のスコア（敵とサブターゲットの点の合計）。</summary>
+    public int Score => _score;
+
+    // ==========================================
     // Unity Messages
     // ==========================================
 
@@ -61,6 +89,8 @@ public class ScoreFeedUI : MonoBehaviour
         {
             _template.gameObject.SetActive(false);
         }
+
+        UpdateScoreText();
     }
 
     private void OnEnable()
@@ -84,6 +114,7 @@ public class ScoreFeedUI : MonoBehaviour
 
         UpdateEntries(deltaTime);
         UpdateLeavingEntries(deltaTime);
+        UpdateScore(deltaTime);
     }
 
     // ==========================================
@@ -103,6 +134,7 @@ public class ScoreFeedUI : MonoBehaviour
         string label = isSubTarget ? _data.SubTargetLabel : _data.EnemyLabel;
         Color color = isSubTarget ? _data.SubTargetColor : _data.EnemyColor;
         int points = GetPoints(kind);
+        AddScore(points);
 
         ScoreFeedItem item = Instantiate(_template, _container);
         item.gameObject.SetActive(true);
@@ -131,6 +163,52 @@ public class ScoreFeedUI : MonoBehaviour
     private void HandleScored(ScoreKind kind)
     {
         Show(kind);
+    }
+
+    /// <summary>スコアを足して、数字が増える動きを始める。</summary>
+    private void AddScore(int points)
+    {
+        _score += points;
+        _countFromScore = _shownScore;
+        _countAge = 0f;
+        _pulseAge = 0f;
+    }
+
+    /// <summary>出しているスコアを本当の値に近づけ、ふくらみを戻す。</summary>
+    private void UpdateScore(float deltaTime)
+    {
+        if (_scoreText == null)
+        {
+            return;
+        }
+
+        if (_shownScore < _score)
+        {
+            _countAge += deltaTime;
+            float t = Mathf.Clamp01(_countAge / _data.ScoreCountUpSeconds);
+            float eased = 1f - (1f - t) * (1f - t);
+            _shownScore = Mathf.Lerp(_countFromScore, _score, eased);
+
+            if (t >= 1f)
+            {
+                _shownScore = _score;
+            }
+
+            UpdateScoreText();
+        }
+
+        _pulseAge += deltaTime;
+        float pulse = Mathf.Clamp01(_pulseAge / _data.ScorePulseSeconds);
+        float scale = Mathf.Lerp(_data.ScorePulseScale, 1f, 1f - (1f - pulse) * (1f - pulse));
+        _scoreText.rectTransform.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    private void UpdateScoreText()
+    {
+        if (_scoreText != null)
+        {
+            _scoreText.text = Mathf.RoundToInt(_shownScore).ToString("N0");
+        }
     }
 
     /// <summary>リザルトと同じ点数を返す。設定が無ければ予備の値。</summary>
