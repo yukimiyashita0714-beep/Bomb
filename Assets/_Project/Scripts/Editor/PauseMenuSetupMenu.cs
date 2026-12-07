@@ -13,6 +13,8 @@ using UnityEngine.UI;
 /// 開いているシーンにポーズメニューをメニュー1回で組むエディタ拡張。
 /// Bomb/UI/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・TimerUI・カメラ入力とつなぐ。
 /// 見た目は白と水色の「グリッチ」風（細い線、砂嵐、色ずれした PAUSED、ときどき画面がずれる）。
+/// 後ろのゲーム画面は真っ黒な背景で隠し、SF の画面のような格子・走査線・四隅の枠（SfFrame）を重ねる。
+/// SfFrame を非アクティブにすると、ただの黒い板になる。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
 public static class PauseMenuSetupMenu
@@ -37,6 +39,14 @@ public static class PauseMenuSetupMenu
     private const float LINE_THICKNESS = 2f;
     private const int GLITCH_BAR_COUNT = 6;
 
+    /// <summary>四隅の枠を画面の端からどれだけ内側に置くか（UI のピクセル）。</summary>
+    private const float FRAME_MARGIN = 36f;
+    private const float CORNER_LENGTH = 120f;
+    private const float CORNER_THICKNESS = 4f;
+
+    /// <summary>角の枠と上下の線のすき間（UI のピクセル）。</summary>
+    private const float EDGE_GAP = 16f;
+
     /// <summary>ポーズ中に止めたいカメラ入力の型名。Cinemachine 2 / 3 のどちらでも拾えるよう名前で探す。</summary>
     private static readonly string[] CameraInputTypeNames =
     {
@@ -50,7 +60,10 @@ public static class PauseMenuSetupMenu
 
     private static readonly Color AccentColor = new Color(0.25f, 0.9f, 1f, 1f);
     private static readonly Color GhostBlueColor = new Color(0.15f, 0.45f, 1f, 0.75f);
-    private static readonly Color BackgroundColor = new Color(0.03f, 0.01f, 0.04f, 0.86f);
+    // 砂嵐の後ろにゲーム画面が透けないよう、不透明（100%）にしている
+    private static readonly Color BackgroundColor = new Color(0.03f, 0.01f, 0.04f, 1f);
+    private static readonly Color GridColor = new Color(0.25f, 0.9f, 1f, 0.07f);
+    private static readonly Color ScanlineColor = new Color(0f, 0f, 0f, 0.45f);
     // ボタンや情報パネルの下に敷く黒い背景。ノイズが透けて文字が読みにくくならないよう 75% にしている
     private static readonly Color PanelBackColor = new Color(0f, 0f, 0f, 0.75f);
     private static readonly Color ButtonNormalColor = PanelBackColor;
@@ -86,11 +99,16 @@ public static class PauseMenuSetupMenu
         CanvasGroup canvasGroup = canvas.AddComponent<CanvasGroup>();
         PauseMenuUI pauseMenuUI = canvas.AddComponent<PauseMenuUI>();
 
-        Stretch(CreateImage("Background", canvas.transform, BackgroundColor).rectTransform);
-        RawImage noise = CreateNoise(canvas.transform);
+        // 閉じるときにブラウン管のようにまとめてつぶす画面全体
+        RectTransform screen = (RectTransform)CreateUIObject("Screen", canvas.transform).transform;
+        Stretch(screen);
+
+        Stretch(CreateImage("Background", screen, BackgroundColor).rectTransform);
+        RawImage noise = CreateNoise(screen);
+        CreateSfFrame(screen, out RawImage grid, out RawImage scanlines);
 
         // グリッチでまとめて横にずらす中身
-        GameObject contentObject = CreateUIObject("Content", canvas.transform);
+        GameObject contentObject = CreateUIObject("Content", screen);
         RectTransform content = (RectTransform)contentObject.transform;
         Stretch(content);
 
@@ -130,7 +148,15 @@ public static class PauseMenuSetupMenu
         serialized.FindProperty("_timerUI").objectReferenceValue =
             Object.FindFirstObjectByType<TimerUI>(FindObjectsInactive.Include);
         SetObjectArray(serialized.FindProperty("_disableWhilePaused"), FindCameraInputs());
+        // いちばん手前に置く、閉じるときに白く光らせる板（ふだんは透明）
+        Image powerOffFlash = CreateImage("PowerOffFlash", screen, new Color(1f, 1f, 1f, 0f));
+        Stretch(powerOffFlash.rectTransform);
+
         serialized.FindProperty("_noise").objectReferenceValue = noise;
+        serialized.FindProperty("_screenRoot").objectReferenceValue = screen;
+        serialized.FindProperty("_powerOffFlash").objectReferenceValue = powerOffFlash;
+        serialized.FindProperty("_gridOverlay").objectReferenceValue = grid;
+        serialized.FindProperty("_scanlineOverlay").objectReferenceValue = scanlines;
         serialized.FindProperty("_contentRoot").objectReferenceValue = content;
         serialized.FindProperty("_sidePanel").objectReferenceValue = sidePanel;
         serialized.FindProperty("_infoPanel").objectReferenceValue = infoGroup;
@@ -349,6 +375,66 @@ public static class PauseMenuSetupMenu
         noise.raycastTarget = false;
         Stretch(noise.rectTransform);
         return noise;
+    }
+
+    /// <summary>
+    /// SF の画面のような飾り（うすい格子・走査線・四隅の水色の角・上下の細い線・NO SIGNAL の文字）をまとめて置く。
+    /// 格子と走査線の絵は PauseMenuUI が再生時に作る。グリッチではずらさないよう、Content の外に置く。
+    /// </summary>
+    private static void CreateSfFrame(Transform parent, out RawImage grid, out RawImage scanlines)
+    {
+        RectTransform frame = (RectTransform)CreateUIObject("SfFrame", parent).transform;
+        Stretch(frame);
+
+        grid = CreateRawImage("Grid", frame, GridColor);
+        scanlines = CreateRawImage("Scanlines", frame, ScanlineColor);
+
+        CreateCorner("CornerTopLeft", frame, new Vector2(0f, 1f));
+        CreateCorner("CornerTopRight", frame, new Vector2(1f, 1f));
+        CreateCorner("CornerBottomLeft", frame, new Vector2(0f, 0f));
+        CreateCorner("CornerBottomRight", frame, new Vector2(1f, 0f));
+
+        CreateEdgeLine("EdgeTop", frame, 1f);
+        CreateEdgeLine("EdgeBottom", frame, 0f);
+
+        TMP_Text signal = CreateText("SignalText", frame, "REC  CH-07  //  NO SIGNAL", 20f, AccentColor, TextAlignmentOptions.Right);
+        Place(signal.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-(FRAME_MARGIN + 24f), -(FRAME_MARGIN + 30f)), new Vector2(600f, 40f));
+    }
+
+    /// <summary>corner（(0,1) なら左上）の角に、L 字の水色の枠を置く。</summary>
+    private static void CreateCorner(string name, Transform parent, Vector2 corner)
+    {
+        // 角から画面の内側へ向かう向き
+        Vector2 inward = new Vector2(corner.x < 0.5f ? 1f : -1f, corner.y < 0.5f ? 1f : -1f);
+        Vector2 position = inward * FRAME_MARGIN;
+
+        Image horizontal = CreateImage(name + "Horizontal", parent, AccentColor);
+        Place(horizontal.rectTransform, corner, corner, position, new Vector2(CORNER_LENGTH, CORNER_THICKNESS));
+
+        Image vertical = CreateImage(name + "Vertical", parent, AccentColor);
+        Place(vertical.rectTransform, corner, corner, position, new Vector2(CORNER_THICKNESS, CORNER_LENGTH));
+    }
+
+    /// <summary>左右の角のあいだに細い白線を引く。anchorY が 1 なら上、0 なら下。</summary>
+    private static void CreateEdgeLine(string name, Transform parent, float anchorY)
+    {
+        Image line = CreateImage(name, parent, LineColor);
+        RectTransform rect = line.rectTransform;
+        rect.anchorMin = new Vector2(0f, anchorY);
+        rect.anchorMax = new Vector2(1f, anchorY);
+        rect.pivot = new Vector2(0.5f, anchorY);
+        rect.anchoredPosition = new Vector2(0f, anchorY > 0.5f ? -FRAME_MARGIN : FRAME_MARGIN);
+        rect.sizeDelta = new Vector2(-2f * (FRAME_MARGIN + CORNER_LENGTH + EDGE_GAP), LINE_THICKNESS);
+    }
+
+    private static RawImage CreateRawImage(string name, Transform parent, Color color)
+    {
+        GameObject imageObject = CreateUIObject(name, parent);
+        RawImage image = imageObject.AddComponent<RawImage>();
+        image.color = color;
+        image.raycastTarget = false;
+        Stretch(image.rectTransform);
+        return image;
     }
 
     /// <summary>前回までに作ったポーズメニューを消す。</summary>
