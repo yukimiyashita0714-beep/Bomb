@@ -39,7 +39,7 @@ public class GameOverUI : MonoBehaviour
     [SerializeField, Tooltip("SF 報告書風のリザルト画面。設定されていれば、この画面の代わりにこちらを出す")]
     private ResultScreenView _screenView;
 
-    [SerializeField, Tooltip("壊したブロック数・サブターゲット数を読む。未設定ならシーンから探す")]
+    [SerializeField, Tooltip("サブターゲット数を読む。未設定ならシーンから探す")]
     private ResultUI _resultUI;
 
     [Header("Behaviour")]
@@ -287,11 +287,13 @@ public class GameOverUI : MonoBehaviour
         {
             IsCleared = false,
             Reason = _reason,
-            DestroyedBlocks = _resultUI != null ? _resultUI.DestroyBlockCount : 0,
+            EnemyKills = EnemyKillCounter.Count,
             SubTargets = _resultUI != null ? _resultUI.SubTargetCount : 0,
             SubTargetMax = _resultUI != null ? _resultUI.SubTargetMaxCount : 0,
-            ElapsedSeconds = _timer != null ? _timer.ElapsedSeconds : 0f,
-            RemainingSeconds = 0f,
+
+            // 失敗したときは残り時間ボーナスを付けない
+            PlantRemainingSeconds = 0f,
+            EscapeRemainingSeconds = 0f,
         };
     }
 

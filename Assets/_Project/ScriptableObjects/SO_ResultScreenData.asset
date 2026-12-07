@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 111f2bcfaa005c34b9d2f2c3028b2ccf, type: 3}
   m_Name: SO_ResultScreenData
   m_EditorClassIdentifier: Assembly-CSharp::ResultScreenData
-  _pointsPerBlock: 10
-  _pointsPerSubTarget: 1000
-  _pointsPerRemainingSecond: 20
+  _pointsPerSubTarget: 3000
+  _pointsPerEnemy: 300
+  _pointsPerPlantSecond: 20
+  _pointsPerEscapeSecond: 20
   _clearBonus: 3000
-  _rankSScore: 10000
-  _rankAScore: 7000
-  _rankBScore: 4000
+  _rankSScore: 14000
+  _rankAScore: 10000
+  _rankBScore: 6000
   _delayAfterExplosionSeconds: 1
   _maxWaitAfterEscapeSeconds: 5
   _backgroundFadeSeconds: 0.35

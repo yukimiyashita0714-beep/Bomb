@@ -41,7 +41,7 @@ public class ResultUI : MonoBehaviour
     [SerializeField, Tooltip("SF 報告書風のリザルト画面。設定されていれば、古い Animator の画面の代わりにこちらを出す")]
     private ResultScreenView _screenView;
 
-    [SerializeField, Tooltip("かかった時間と残り時間を読むタイマー。未設定ならシーンから探す")]
+    [SerializeField, Tooltip("設置と脱出の残り時間を読むタイマー。未設定ならシーンから探す")]
     private TimerUI _timer;
 
     // ==========================================
@@ -63,6 +63,12 @@ public class ResultUI : MonoBehaviour
 
     /// <summary>リザルト画面を出す準備を始めたら true。二重に出さないため。</summary>
     private bool _isResultStarted = false;
+
+    /// <summary>脱出した瞬間の設置フェーズの残り時間（秒）。リザルトの残り時間ボーナスに使う。</summary>
+    private float _plantRemainingSeconds;
+
+    /// <summary>脱出した瞬間の脱出フェーズの残り時間（秒）。リザルトの残り時間ボーナスに使う。</summary>
+    private float _escapeRemainingSeconds;
 
     // ==========================================
     // Properties
@@ -218,6 +224,7 @@ public class ResultUI : MonoBehaviour
             }
 
             _isResultStarted = true;
+            CaptureRemainingSeconds();
             StartCoroutine(ShowScreenAfterExplosionRoutine());
             return;
         }
@@ -259,11 +266,6 @@ public class ResultUI : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(delaySeconds);
 
-        if (_timer == null)
-        {
-            _timer = FindAnyObjectByType<TimerUI>();
-        }
-
         StopPlayerInput();
         SetCursorLocked(false);
 
@@ -271,12 +273,27 @@ public class ResultUI : MonoBehaviour
         {
             IsCleared = true,
             Reason = string.Empty,
-            DestroyedBlocks = _destroyBlockCount,
+            EnemyKills = EnemyKillCounter.Count,
             SubTargets = _subTargetCount,
             SubTargetMax = GetSubTargetMaxCount(),
-            ElapsedSeconds = _timer != null ? _timer.ElapsedSeconds : 0f,
-            RemainingSeconds = _timer != null ? _timer.RemainingSeconds : 0f,
+            PlantRemainingSeconds = _plantRemainingSeconds,
+            EscapeRemainingSeconds = _escapeRemainingSeconds,
         });
+    }
+
+    /// <summary>
+    /// 脱出した瞬間の 2 つの残り時間を覚えておく。
+    /// 爆発の演出を待っている間もタイマーが進むことがあるので、リザルトを出すときではなくここで読む。
+    /// </summary>
+    private void CaptureRemainingSeconds()
+    {
+        if (_timer == null)
+        {
+            _timer = FindAnyObjectByType<TimerUI>();
+        }
+
+        _plantRemainingSeconds = _timer != null ? _timer.PlantRemainingSeconds : 0f;
+        _escapeRemainingSeconds = _timer != null ? _timer.EscapeRemainingSeconds : 0f;
     }
 
     /// <summary>シーンにあるメインの MainTarget。無ければ null。</summary>

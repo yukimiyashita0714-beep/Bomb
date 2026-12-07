@@ -9,8 +9,8 @@ public struct ResultScreenInfo
     /// <summary>失敗した理由（DOWN! / TIME UP! など）。クリアなら空でよい。</summary>
     public string Reason;
 
-    /// <summary>壊したブロックの数。</summary>
-    public int DestroyedBlocks;
+    /// <summary>倒した敵の数。</summary>
+    public int EnemyKills;
 
     /// <summary>爆弾を付けたサブターゲットの数。</summary>
     public int SubTargets;
@@ -18,9 +18,9 @@ public struct ResultScreenInfo
     /// <summary>シーンにあるサブターゲットの数。</summary>
     public int SubTargetMax;
 
-    /// <summary>始まってからかかった時間（秒）。</summary>
-    public float ElapsedSeconds;
+    /// <summary>設置フェーズ（メインに爆弾を付けるまで）の残り時間（秒）。失敗なら 0 でよい。</summary>
+    public float PlantRemainingSeconds;
 
-    /// <summary>メインに爆弾を付けたときに残っていた制限時間（秒）。スコアに使う。</summary>
-    public float RemainingSeconds;
+    /// <summary>脱出フェーズ（爆弾を付けてから出口に着くまで）の残り時間（秒）。失敗なら 0 でよい。</summary>
+    public float EscapeRemainingSeconds;
 }

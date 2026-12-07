@@ -8,9 +8,12 @@ using UnityEngine.UI;
 
 /// <summary>
 /// SF の作戦報告書風リザルト画面の見た目と演出。クリア（MISSION COMPLETE）と失敗（MISSION FAILED）の両方で使う。
-/// Play() を呼ぶと、背景 → 見出しの線 → 見出し → 報告書の文字 → 戦果のカウントアップ → ランクのハンコ → ボタン の順に出す。
+/// Play() を呼ぶと、背景 → 見出しの線 → 見出し → 報告書の文字 → スコアの内訳 → ランクのハンコ → ボタン の順に出す。
 /// </summary>
 /// <remarks>
+/// 内訳は「設置の残り時間 / 脱出の残り時間 / 敵 / サブターゲット / クリアボーナス」を 1 行ずつ出し、
+/// 行の点がカウントアップするのと同時に、下の合計スコアにも足していく。
+/// サブターゲットは一番大事な点なので、壊せたら金色に光らせ、1 つも壊せなかったら赤くして揺らす。
 /// ゲームオーバー中は Time.timeScale が 0 なので、時間はすべて Time.unscaledDeltaTime で数える。
 /// 演出中にボタン・クリック・キーを押すと最後まで飛ばす。
 /// シーンへの配置は Bomb/UI/Result Screen メニューで自動で行える。
@@ -53,10 +56,27 @@ public class ResultScreenView : MonoBehaviour
     [Header("Stats")]
     [SerializeField] private RectTransform _statsPanel;
     [SerializeField] private CanvasGroup _statsGroup;
-    [SerializeField] private TMP_Text _blocksValue;
-    [SerializeField] private TMP_Text _subTargetsValue;
-    [SerializeField] private TMP_Text _timeValue;
-    [SerializeField] private TMP_Text _scoreValue;
+
+    [SerializeField, Tooltip("設置フェーズ（爆弾を付けるまで）の残り時間ボーナスの行")]
+    private ResultStatRow _plantRow;
+
+    [SerializeField, Tooltip("脱出フェーズ（爆弾を付けてから出口まで）の残り時間ボーナスの行")]
+    private ResultStatRow _escapeRow;
+
+    [SerializeField, Tooltip("倒した敵の行")]
+    private ResultStatRow _enemyRow;
+
+    [SerializeField, Tooltip("サブターゲットの行。一番大事なので目立たせる")]
+    private ResultStatRow _subTargetRow;
+
+    [SerializeField, Tooltip("クリアボーナスの行")]
+    private ResultStatRow _clearBonusRow;
+
+    [SerializeField, Tooltip("サブターゲットの行の後ろに敷く帯。壊せたら金色、0 個なら赤にする")]
+    private Image _subTargetHighlight;
+
+    [SerializeField, Tooltip("合計スコアの数字")]
+    private TMP_Text _scoreValue;
 
     [Header("Rank")]
     [SerializeField] private RectTransform _rankRoot;
@@ -106,10 +126,14 @@ public class ResultScreenView : MonoBehaviour
     private const float DIMMED_ACCENT_ALPHA = 0.35f;
     private const float EASE_BACK_OVERSHOOT = 1.70158f;
     private const float MISS_SHAKE_WAVES = 5f;
+    private const float HIGHLIGHT_ALPHA = 0.18f;
+    private const float EMPTY_ROW_ALPHA = 0.4f;
+    private const string EMPTY_FORMULA = "---";
 
     private Vector2 _contentBasePosition;
     private Vector2 _panelBasePosition;
-    private Vector2 _subTargetsBasePosition;
+    private Vector2 _subTargetPointsBasePosition;
+    private int _shownScore;
     private Texture2D _scanlineTexture;
     private bool _isPlaying;
     private bool _isSkipping;
@@ -144,9 +168,9 @@ public class ResultScreenView : MonoBehaviour
             _panelBasePosition = _statsPanel.anchoredPosition;
         }
 
-        if (_subTargetsValue != null)
+        if (_subTargetRow != null && _subTargetRow.Points != null)
         {
-            _subTargetsBasePosition = _subTargetsValue.rectTransform.anchoredPosition;
+            _subTargetPointsBasePosition = _subTargetRow.Points.rectTransform.anchoredPosition;
         }
 
         CreateScanlineTexture();
@@ -215,8 +239,8 @@ public class ResultScreenView : MonoBehaviour
         _isPlaying = true;
         _isSkipping = false;
 
-        int score = _data.CalculateScore(info.DestroyedBlocks, info.SubTargets, info.RemainingSeconds, info.IsCleared);
-        string rank = _data.GetRank(score);
+        ResultScoreBreakdown breakdown = _data.CalculateScore(info);
+        string rank = _data.GetRank(breakdown.Total);
         Color accent = info.IsCleared ? _data.CompleteColor : _data.FailedColor;
 
         PrepareForPlay(info, accent);
@@ -249,7 +273,7 @@ public class ResultScreenView : MonoBehaviour
             yield return TypeRoutine(_reasonText);
         }
 
-        // 4. 戦果パネルが下から滑り込む
+        // 4. 内訳パネルが下から滑り込む
         yield return TweenRoutine(_data.PanelInSeconds, t =>
         {
             float eased = EaseOutCubic(t);
@@ -257,19 +281,24 @@ public class ResultScreenView : MonoBehaviour
             _statsGroup.alpha = t;
         });
 
-        // 5. 数字を順番にカウントアップ
-        yield return CountUpRoutine(_blocksValue, info.DestroyedBlocks, FormatNumber);
-        yield return WaitRoutine(_data.StatIntervalSeconds);
-        yield return CountUpRoutine(_subTargetsValue, info.SubTargets, value => FormatSubTargets(value, info.SubTargetMax));
+        // 5. 内訳を 1 行ずつ出し、点を合計スコアに足していく
+        yield return RowRoutine(_plantRow, FormatTimeFormula(breakdown.PlantSeconds, _data.PointsPerPlantSecond, info.IsCleared), breakdown.PlantPoints, info.IsCleared);
+        yield return RowRoutine(_escapeRow, FormatTimeFormula(breakdown.EscapeSeconds, _data.PointsPerEscapeSecond, info.IsCleared), breakdown.EscapePoints, info.IsCleared);
+        yield return RowRoutine(_enemyRow, $"{info.EnemyKills} KILLS  x {FormatNumber(_data.PointsPerEnemy)}", breakdown.EnemyPoints, true);
+        yield return RowRoutine(_subTargetRow, $"{info.SubTargets} / {info.SubTargetMax}  x {FormatNumber(_data.PointsPerSubTarget)}", breakdown.SubTargetPoints, true);
 
         if (info.SubTargetMax > 0 && info.SubTargets <= 0)
         {
-            yield return MissRoutine(_subTargetsValue, _subTargetsBasePosition);
+            SetHighlightColor(_data.MissColor);
+            yield return MissRoutine(_subTargetRow.Points, _subTargetPointsBasePosition);
         }
-        yield return WaitRoutine(_data.StatIntervalSeconds);
-        yield return CountUpRoutine(_timeValue, Mathf.FloorToInt(info.ElapsedSeconds), FormatTime);
-        yield return WaitRoutine(_data.StatIntervalSeconds);
-        yield return CountUpRoutine(_scoreValue, score, FormatNumber);
+        else if (info.SubTargets > 0)
+        {
+            SetHighlightColor(_data.SubTargetColor);
+            yield return SubTargetPopRoutine(_subTargetRow.Points);
+        }
+
+        yield return RowRoutine(_clearBonusRow, info.IsCleared ? "MISSION CLEAR" : EMPTY_FORMULA, breakdown.ClearBonus, info.IsCleared);
 
         // 6. ランクのハンコ（クリアのときだけ）
         if (info.IsCleared)
@@ -308,13 +337,19 @@ public class ResultScreenView : MonoBehaviour
         _reasonText.maxVisibleCharacters = 0;
         _titleText.alpha = 0f;
 
-        _blocksValue.text = FormatNumber(0);
-        _subTargetsValue.text = FormatSubTargets(0, info.SubTargetMax);
-        _subTargetsValue.color = Color.white;
-        _subTargetsValue.rectTransform.anchoredPosition = _subTargetsBasePosition;
-        _subTargetsValue.rectTransform.localScale = Vector3.one;
-        ClearGlow(_subTargetsValue);
-        _timeValue.text = FormatTime(0);
+        ResetRow(_plantRow);
+        ResetRow(_escapeRow);
+        ResetRow(_enemyRow);
+        ResetRow(_subTargetRow);
+        ResetRow(_clearBonusRow);
+
+        if (_subTargetRow != null && _subTargetRow.Points != null)
+        {
+            _subTargetRow.Points.rectTransform.anchoredPosition = _subTargetPointsBasePosition;
+        }
+
+        SetHighlightColor(Color.clear);
+        _shownScore = 0;
         _scoreValue.text = FormatNumber(0);
 
         SetScaleX(_lineTop, 0f);
@@ -344,6 +379,88 @@ public class ResultScreenView : MonoBehaviour
         }
 
         OnFinished?.Invoke();
+    }
+
+    /// <summary>
+    /// 内訳の 1 行を出す。行がフェードインしてから、行の点を 0 から数え上げ、同じだけ合計スコアにも足していく。
+    /// </summary>
+    /// <param name="isActive">false なら点が入らない行として薄く出す（失敗したときの残り時間など）。</param>
+    private IEnumerator RowRoutine(ResultStatRow row, string formula, int points, bool isActive)
+    {
+        if (row == null)
+        {
+            yield break;
+        }
+
+        row.Formula.text = formula;
+        row.Points.text = FormatPoints(0);
+
+        float targetAlpha = isActive ? 1f : EMPTY_ROW_ALPHA;
+        yield return TweenRoutine(_data.RowInSeconds, t => row.Group.alpha = t * targetAlpha);
+
+        if (points > 0)
+        {
+            int scoreFrom = _shownScore;
+            yield return CountUpRoutine(points, value =>
+            {
+                row.Points.text = FormatPoints(value);
+                _scoreValue.text = FormatNumber(scoreFrom + value);
+            });
+            _shownScore = scoreFrom + points;
+        }
+
+        yield return WaitRoutine(_data.StatIntervalSeconds);
+    }
+
+    /// <summary>サブターゲットの点を金色に光らせて、ポンとふくらませる。</summary>
+    private IEnumerator SubTargetPopRoutine(TMP_Text text)
+    {
+        RectTransform rect = text.rectTransform;
+        text.color = _data.SubTargetColor;
+        ApplyGlow(text, _data.SubTargetColor);
+        SEEvents.PlayOneShot(_stampSE);
+
+        yield return TweenRoutine(_data.SubTargetPopSeconds, t =>
+        {
+            rect.localScale = Vector3.one * Mathf.Lerp(_data.SubTargetPopScale, 1f, EaseOutCubic(t));
+        });
+
+        rect.localScale = Vector3.one;
+    }
+
+    /// <summary>行を最初の状態（透明・0 点・白い文字）に戻す。</summary>
+    private static void ResetRow(ResultStatRow row)
+    {
+        if (row == null)
+        {
+            return;
+        }
+
+        if (row.Group != null)
+        {
+            row.Group.alpha = 0f;
+        }
+
+        if (row.Formula != null)
+        {
+            row.Formula.text = EMPTY_FORMULA;
+        }
+
+        if (row.Points != null)
+        {
+            row.Points.text = FormatPoints(0);
+            row.Points.color = Color.white;
+            row.Points.rectTransform.localScale = Vector3.one;
+            ClearGlow(row.Points);
+        }
+    }
+
+    private void SetHighlightColor(Color color)
+    {
+        if (_subTargetHighlight != null)
+        {
+            _subTargetHighlight.color = new Color(color.r, color.g, color.b, color.a > 0f ? HIGHLIGHT_ALPHA : 0f);
+        }
     }
 
     private IEnumerator StampRankRoutine(string rank)
@@ -439,8 +556,8 @@ public class ResultScreenView : MonoBehaviour
         text.maxVisibleCharacters = total;
     }
 
-    /// <summary>数字を 0 から目標までカウントアップし、変わるたびに一定間隔で効果音を鳴らす。</summary>
-    private IEnumerator CountUpRoutine(TMP_Text text, int target, Func<int, string> format)
+    /// <summary>0 から目標までカウントアップし、変わるたびに apply に値を渡す。一定間隔で効果音を鳴らす。</summary>
+    private IEnumerator CountUpRoutine(int target, Action<int> apply)
     {
         int shown = -1;
         float lastTickTime = float.NegativeInfinity;
@@ -455,7 +572,7 @@ public class ResultScreenView : MonoBehaviour
             }
 
             shown = value;
-            text.text = format(value);
+            apply(value);
 
             if (Time.unscaledTime - lastTickTime >= _data.CountTickIntervalSeconds)
             {
@@ -631,14 +748,20 @@ public class ResultScreenView : MonoBehaviour
         return value.ToString("N0");
     }
 
-    private static string FormatSubTargets(int value, int max)
+    private static string FormatPoints(int value)
     {
-        return $"{value} / {max}";
+        return $"+{value:N0}";
     }
 
     private static string FormatTime(int totalSeconds)
     {
         return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+    }
+
+    /// <summary>「TIME LEFT 01:23  x 20」の形にする。点が入らないときは「---」。</summary>
+    private static string FormatTimeFormula(int seconds, int pointsPerSecond, bool isActive)
+    {
+        return isActive ? $"TIME LEFT {FormatTime(seconds)}  x {pointsPerSecond:N0}" : EMPTY_FORMULA;
     }
 
     private static float EaseOutCubic(float t)
@@ -652,5 +775,23 @@ public class ResultScreenView : MonoBehaviour
         float shifted = t - 1f;
         return 1f + (EASE_BACK_OVERSHOOT + 1f) * shifted * shifted * shifted
             + EASE_BACK_OVERSHOOT * shifted * shifted;
+    }
+
+    // ==========================================
+    // Nested Types
+    // ==========================================
+
+    /// <summary>内訳の 1 行（ラベルは固定なので持たず、式と点だけ書き換える）。</summary>
+    [Serializable]
+    private class ResultStatRow
+    {
+        [Tooltip("行ごとフェードさせる")]
+        public CanvasGroup Group;
+
+        [Tooltip("「TIME LEFT 01:23  x 20」のような式")]
+        public TMP_Text Formula;
+
+        [Tooltip("「+1,660」のような、この行の点")]
+        public TMP_Text Points;
     }
 }

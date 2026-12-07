@@ -51,7 +51,9 @@ public static class PauseMenuSetupMenu
     private static readonly Color AccentColor = new Color(0.25f, 0.9f, 1f, 1f);
     private static readonly Color GhostBlueColor = new Color(0.15f, 0.45f, 1f, 0.75f);
     private static readonly Color BackgroundColor = new Color(0.03f, 0.01f, 0.04f, 0.86f);
-    private static readonly Color ButtonNormalColor = new Color(1f, 1f, 1f, 0.05f);
+    // ボタンや情報パネルの下に敷く黒い背景。ノイズが透けて文字が読みにくくならないよう 75% にしている
+    private static readonly Color PanelBackColor = new Color(0f, 0f, 0f, 0.75f);
+    private static readonly Color ButtonNormalColor = PanelBackColor;
     private static readonly Color LineColor = new Color(1f, 1f, 1f, 0.45f);
     private static readonly Color SubTextColor = new Color(0.78f, 0.76f, 0.82f, 1f);
     private static readonly Color ValueColor = new Color(0.96f, 0.95f, 0.98f, 1f);
@@ -273,7 +275,7 @@ public static class PauseMenuSetupMenu
         RectTransform panel = (RectTransform)CreateUIObject("InfoPanel", parent).transform;
         Place(panel, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-140f, 120f), InfoPanelSize);
 
-        Image back = CreateImage("Back", panel, new Color(1f, 1f, 1f, 0.03f));
+        Image back = CreateImage("Back", panel, PanelBackColor);
         Stretch(back.rectTransform);
 
         CreateOutline(panel, InfoPanelSize);
