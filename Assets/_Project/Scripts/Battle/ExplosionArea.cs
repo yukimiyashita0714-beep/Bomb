@@ -60,6 +60,30 @@ namespace Bomb.Battle
             _bombEvent.OnExplosion -= HandleExplosion;
         }
 
+        private void OnTriggerEnter(Collider other)
+        {
+            var playerDamageReciever = other.gameObject.GetComponent<PlayerDamageReceiver>();
+
+            if (playerDamageReciever == null)
+            {
+                return;
+            }
+
+            playerDamageReciever.SetInvincible(true);
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            var playerDamageReciever = other.gameObject.GetComponent<PlayerDamageReceiver>();
+
+            if (playerDamageReciever == null)
+            {
+                return;
+            }
+
+            playerDamageReciever.SetInvincible(false);
+        }
+
         // ==========================================
         // Public Methods
         // ==========================================
