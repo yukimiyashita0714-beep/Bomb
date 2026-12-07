@@ -87,6 +87,12 @@ public class TimerUI : MonoBehaviour
     /// <summary>制限時間の残り（秒）。爆弾を付けた後は付けた瞬間の値で止まる。リザルトのスコアに使う。</summary>
     public float RemainingSeconds => _limitTimer;
 
+    /// <summary>設置フェーズ（爆弾を付けるまで）の残り時間（秒）。爆弾を付けた後は付けた瞬間の値で止まる。</summary>
+    public float PlantRemainingSeconds => _limitTimer;
+
+    /// <summary>脱出フェーズ（爆弾を付けてから出口まで）の残り時間（秒）。爆弾を付ける前は脱出の制限時間そのもの。</summary>
+    public float EscapeRemainingSeconds => _bombLimitTimer;
+
     // ==========================================
     // Events
     // ==========================================
@@ -303,9 +309,10 @@ public class TimerUI : MonoBehaviour
         _prevBombLimitTimer = _bombLimitTimer;
         _bombLimitTimer = Mathf.Max(0f, _bombLimitTimer - Time.deltaTime);
 
-        foreach (var timerEvent in _timerEvents)
+        // 脱出中は脱出用の通知 (OnBombTenSecond など) を送る
+        foreach (var timerEvent in _bombTimerEvents)
         {
-            if (_limitTimer <= timerEvent.Key && timerEvent.Key < _prevLimitTimer)
+            if (_bombLimitTimer <= timerEvent.Key && timerEvent.Key < _prevBombLimitTimer)
             {
                 timerEvent.Value?.Invoke();
             }
