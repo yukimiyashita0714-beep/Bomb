@@ -72,6 +72,12 @@ public class WallDebrisSpawner : MonoBehaviour
 
             meshRenderers.Add(renderers[i]);
 
+            // ひび割れの模様は壁と一緒に隠すが、破片の色には使わない (破片が黒い模様の板にならないように)。
+            if (renderers[i].GetComponent<WallCrackDecal>() != null)
+            {
+                continue;
+            }
+
             Material[] materials = renderers[i].sharedMaterials;
 
             for (int j = 0; j < materials.Length; j++)
