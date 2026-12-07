@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// <remarks>
 /// ゲームオーバー中は Time.timeScale が 0 なので、時間はすべて Time.unscaledDeltaTime で数える。
 /// 演出中にボタン・クリック・キーを押すと最後まで飛ばす。
-/// シーンへの配置は Bomb/Setup/Result Screen メニューで自動で行える。
+/// シーンへの配置は Bomb/UI/Result Screen メニューで自動で行える。
 /// </remarks>
 [DisallowMultipleComponent]
 public class ResultScreenView : MonoBehaviour

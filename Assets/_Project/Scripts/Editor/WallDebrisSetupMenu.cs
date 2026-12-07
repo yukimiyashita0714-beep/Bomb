@@ -17,8 +17,7 @@ public static class WallDebrisSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_ROOT = "Bomb/Setup/Wall Debris/";
-    private const string MENU_PATH_MAP = MENU_ROOT + "Add To P_TestScene_asset";
+    private const string MENU_ROOT = "Bomb/Map/Asset/Wall Debris/";
     private const string MENU_PATH_SELECTED = MENU_ROOT + "Add To Selected Prefab";
     private const string MENU_PATH_REGENERATE = MENU_ROOT + "Regenerate Debris Meshes";
     private const string DIALOG_TITLE = "Wall Debris Setup";
@@ -68,7 +67,7 @@ public static class WallDebrisSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH_MAP)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Map/Asset/Wall Debris/Add To P_TestScene_asset")] を戻す。</summary>
     private static void AddToMapPrefab()
     {
         Run(MAP_PREFAB_PATH);

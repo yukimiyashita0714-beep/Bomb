@@ -27,7 +27,7 @@ public class TimerUI : MonoBehaviour
     [SerializeField, Tooltip("時間切れの場合のGameOverディレイ")]
     private float _gameOverDelay;
 
-    [Header("Look (SF 風の HUD 用。Bomb/Setup/HUD (HP & Timer) で設定される。空なら今まで通り)")]
+    [Header("Look (SF 風の HUD 用。Bomb/UI/HUD (HP & Timer) で設定される。空なら今まで通り)")]
     [SerializeField, Tooltip("オンにすると、残りが少ないときや爆弾を付けた後に数字を警告色にする")]
     private bool _useWarningColor;
 

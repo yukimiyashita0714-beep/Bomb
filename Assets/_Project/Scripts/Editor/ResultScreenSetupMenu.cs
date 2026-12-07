@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンに SF 報告書風のリザルト画面（クリア / 失敗）をメニュー 1 回で組むエディタ拡張。
-/// Bomb/Setup/Result Screen : MissionCompleteCanvas と MissionFailedCanvas を作り、ResultUI・GameOverUI とつなぐ。
+/// Bomb/UI/Result Screen : MissionCompleteCanvas と MissionFailedCanvas を作り、ResultUI・GameOverUI とつなぐ。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
 public static class ResultScreenSetupMenu
@@ -20,7 +20,7 @@ public static class ResultScreenSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Result Screen";
+    private const string MENU_PATH = "Bomb/UI/Result Screen";
     private const string DIALOG_TITLE = "Result Screen Setup";
 
     private const string COMPLETE_CANVAS_NAME = "MissionCompleteCanvas";

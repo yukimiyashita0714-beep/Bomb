@@ -14,8 +14,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// タイトル画面とゲームオーバー画面をメニュー1回で組むエディタ拡張。
-/// Bomb/Setup/Title Scene : Sc_Title シーンを新しく作り、Build Settings の先頭に登録する。
-/// Bomb/Setup/Game Over UI : 開いているシーンにゲームオーバー画面を作り、TimerUI とつなぐ。
+/// (メニューは外した) Title Scene : Sc_Title シーンを新しく作り、Build Settings の先頭に登録する。
+/// Bomb/UI/Game Over UI : 開いているシーンにゲームオーバー画面を作り、TimerUI とつなぐ。
 /// 見た目は仮のものなので、作った後に色や文字を自由に変えてよい。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
@@ -25,8 +25,7 @@ public static class ScreenSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string TITLE_MENU_PATH = "Bomb/Setup/Title Scene";
-    private const string GAME_OVER_MENU_PATH = "Bomb/Setup/Game Over UI";
+    private const string GAME_OVER_MENU_PATH = "Bomb/UI/Game Over UI";
 
     private const string TITLE_SCENE_PATH = "Assets/_Project/Scenes/Sc_Title.unity";
     private const string GAME_SCENE_PATH = "Assets/_Project/Scenes/Sc_Main.unity";
@@ -52,7 +51,7 @@ public static class ScreenSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(TITLE_MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Title Scene")] を戻す。</summary>
     private static void SetupTitleScene()
     {
         // 開いているシーンを閉じるので、未保存の変更があれば先に聞く

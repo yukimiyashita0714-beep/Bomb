@@ -17,7 +17,7 @@ public static class EnemyPhaseSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Enemy Phase Switcher";
+    private const string MENU_PATH = "Bomb/Enemy/Enemy Phase Switcher";
     private const string DIALOG_TITLE = "Enemy Phase Switcher Setup";
 
     // ==========================================

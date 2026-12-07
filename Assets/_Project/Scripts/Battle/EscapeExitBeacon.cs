@@ -7,7 +7,7 @@ namespace Bomb.Battle
     /// 出口 (ExplosionArea) に立てる光の柱。
     /// メインターゲットに爆弾を付けたら (BombEvent.OnPlant) 出して、遠くからでも出口が分かるようにする。
     /// 爆発したら (BombEvent.OnExplosion) 消す。
-    /// シーンへの配置は Bomb/Setup/Escape Exit メニューで自動で行える。
+    /// シーンへの配置は Bomb/UI/Escape Exit メニューで自動で行える。
     /// </summary>
     [DisallowMultipleComponent]
     public class EscapeExitBeacon : MonoBehaviour

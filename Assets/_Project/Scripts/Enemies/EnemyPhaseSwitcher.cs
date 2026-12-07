@@ -178,7 +178,7 @@ public class EnemyPhaseSwitcher : MonoBehaviour
             SceneManager.MoveGameObjectToScene(host, scene);
         }
 
-        Debug.LogWarning($"[{nameof(EnemyPhaseSwitcher)}] シーン {scene.name} に付いていないため自動で付けた。メニュー Bomb/Setup/Enemy Phase Switcher で付けて保存しておくとよい。", host);
+        Debug.LogWarning($"[{nameof(EnemyPhaseSwitcher)}] シーン {scene.name} に付いていないため自動で付けた。メニュー Bomb/Enemy/Enemy Phase Switcher で付けて保存しておくとよい。", host);
         host.AddComponent<EnemyPhaseSwitcher>();
     }
 

@@ -17,7 +17,7 @@ public static class TrapFloorMarkerSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Gimmicks/Add Trap Floor Markers";
+    private const string MENU_PATH = "Bomb/Gimmick/Add Trap Floor Markers";
     private const string DIALOG_TITLE = "Trap Floor Markers";
 
     private const string LOCKDOWN_PREFAB_PATH = "Assets/_Project/Prefabs/Gimmicks/P_Gimmick_Lockdown.prefab";

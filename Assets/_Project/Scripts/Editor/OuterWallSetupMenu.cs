@@ -17,7 +17,6 @@ public static class OuterWallSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Outer Wall";
     private const string DIALOG_TITLE = "Outer Wall Setup";
     private const string MAP_PREFAB_PATH = "Assets/_Project/Prefabs/P_TestMap 1.prefab";
 
@@ -31,7 +30,7 @@ public static class OuterWallSetupMenu
     // Private Methods
     // ==========================================
 
-    [MenuItem(MENU_PATH)]
+    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Outer Wall")] を戻す。</summary>
     private static void Setup()
     {
         int outerWallLayer = LayerMask.NameToLayer(OUTER_WALL_LAYER_NAME);

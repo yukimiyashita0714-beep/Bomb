@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンのメニューボタンに、選択中の強調（通常色を暗く・選択中を拡大）を付けるエディタ拡張。
-/// Bomb/Setup/Apply Button Highlight : UI を作り直さずに、今あるボタンだけを書き換える。
+/// Bomb/UI/Apply Button Highlight : UI を作り直さずに、今あるボタンだけを書き換える。
 /// 選択色がアクセントのオレンジ（#FF8C26）のボタンだけを対象にする。
 /// </summary>
 public static class ButtonHighlightSetupMenu
@@ -16,7 +16,7 @@ public static class ButtonHighlightSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Apply Button Highlight";
+    private const string MENU_PATH = "Bomb/UI/Apply Button Highlight";
     private const string DIALOG_TITLE = "Button Highlight Setup";
 
     /// <summary>色が同じとみなす差（シーンには 0.55 / 0.15 のように丸めて入っているため）。</summary>

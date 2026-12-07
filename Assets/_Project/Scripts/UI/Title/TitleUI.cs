@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 /// <remarks>
 /// タイトル画面ではボタンを押せるように、CursorLocker を止めてカーソルを出しておく。
-/// シーンごとの作成は Bomb/Setup/Title Scene メニューで自動で行える。
+/// シーンごとの作成は ScreenSetupMenu.SetupTitleScene で自動で行える (今はメニューを外してある)。
 /// </remarks>
 [DisallowMultipleComponent]
 public class TitleUI : MonoBehaviour

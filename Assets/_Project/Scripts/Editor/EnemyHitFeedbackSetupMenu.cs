@@ -18,7 +18,7 @@ public static class EnemyHitFeedbackSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Enemy Hit Feedback";
+    private const string MENU_PATH = "Bomb/Enemy/Enemy Hit Feedback";
     private const string DIALOG_TITLE = "Enemy Hit Feedback Setup";
 
     private const string DATA_PATH = "Assets/_Project/ScriptableObjects/SO_EnemyHitFeedbackData.asset";
@@ -144,7 +144,7 @@ public static class EnemyHitFeedbackSetupMenu
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(ENEMY_PREFAB_PATH) == null)
         {
-            Debug.LogError($"[{nameof(EnemyHitFeedbackSetupMenu)}] {ENEMY_PREFAB_PATH} が無い。先に Bomb/Setup/Enemy を実行する。");
+            Debug.LogError($"[{nameof(EnemyHitFeedbackSetupMenu)}] {ENEMY_PREFAB_PATH} が無い。先に EnemySetupMenu で敵のプレハブを作る (メニューは外してあるので、必要なら MenuItem を戻す)。");
             return false;
         }
 

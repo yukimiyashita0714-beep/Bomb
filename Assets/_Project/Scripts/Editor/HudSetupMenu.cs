@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンの HP 表示（HpUI）とタイマー（TimerUI）を、リザルト画面と同じ SF のホログラム風に着せ替えるエディタ拡張。
-/// Bomb/Setup/HUD (HP &amp; Timer) : 既存のオブジェクトは消さずに色・フォント・位置を整え、枠や目盛りを足す。
+/// Bomb/UI/HUD (HP &amp; Timer) : 既存のオブジェクトは消さずに色・フォント・位置を整え、枠や目盛りを足す。
 /// </summary>
 /// <remarks>
 /// アニメーション（AC_HpBar / AC_Timer）が名前で動かしているオブジェクトは名前を変えない。
@@ -20,7 +20,7 @@ public static class HudSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/HUD (HP & Timer)";
+    private const string MENU_PATH = "Bomb/UI/HUD (HP & Timer)";
     private const string DIALOG_TITLE = "HUD Setup";
 
     private const string DECOR_PREFIX = "Hud";

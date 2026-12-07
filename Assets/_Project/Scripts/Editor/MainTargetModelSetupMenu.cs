@@ -17,7 +17,7 @@ public static class MainTargetModelSetupMenu
     // Private Fields
     // ==========================================
 
-    private const string MENU_PATH = "Bomb/Setup/Main Target Model";
+    private const string MENU_PATH = "Bomb/Target/Main Target Model";
     private const string DIALOG_TITLE = "Main Target Model Setup";
     private const string MODEL_PATH = "Assets/_Project/Models/MainTarget.fbx";
     private const string MODEL_CHILD_NAME = "MainTargetModel";

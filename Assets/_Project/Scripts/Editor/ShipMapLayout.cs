@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 船マップ (案3「壁をぶち抜いてリアクターへ」) の配置データ。<see cref="ShipMapBuilder"/> がこれを読んで組み立てる。
 /// 座標はワールドの m (x = 東、z = 北、y = 高さ)。1マス 8m、部屋は 16m 四方。
-/// 数字を直して Bomb/Setup/Ship Map/Build をもう一度実行すれば、マップとシーンが作り直される。
+/// 数字を直して ShipMapBuilder.BuildAll (今はメニューを外してある) をもう一度実行すれば、マップとシーンが作り直される。
 /// </summary>
 public static class ShipMapLayout
 {
