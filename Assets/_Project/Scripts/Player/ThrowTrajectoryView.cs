@@ -56,11 +56,22 @@ public class ThrowTrajectoryView : MonoBehaviour
     private bool _showWhileIdleInFixedMode = true;
 
     [Header("Color")]
-    [SerializeField, Tooltip("チャージ 0 のときの線の色")]
-    private Color _emptyColor = new Color(0.72f, 0.74f, 0.75f, 0.5f);
+    [SerializeField, Tooltip("チャージを始めたときの線の色 (黄緑)。ChargeGaugeUI の Charge Start Color とそろえる")]
+    private Color _chargeStartColor = new Color(0.6f, 1f, 0.2f, 1f);
 
-    [SerializeField, Tooltip("チャージ最大のときの線の色")]
-    private Color _fullColor = new Color(0.69f, 0.93f, 0.33f, 0.95f);
+    [SerializeField, Tooltip("チャージが半分のときの線の色 (水色)。ChargeGaugeUI の Charging Color とそろえる")]
+    private Color _chargingColor = new Color(0.25f, 0.9f, 1f, 1f);
+
+    [SerializeField, Tooltip("チャージ最大のときの線の色 (青)。ChargeGaugeUI の Full Charge Color とそろえる")]
+    private Color _fullChargeColor = new Color(0.2f, 0.5f, 1f, 1f);
+
+    [SerializeField, Tooltip("チャージ 0 のときの線の不透明度。溜まるほど Full Charge Alpha に近づく")]
+    [Range(0f, 1f)]
+    private float _emptyAlpha = 0.5f;
+
+    [SerializeField, Tooltip("チャージ最大のときの線の不透明度")]
+    [Range(0f, 1f)]
+    private float _fullChargeAlpha = 0.95f;
 
     // ==========================================
     // Private Fields
@@ -273,8 +284,25 @@ public class ThrowTrajectoryView : MonoBehaviour
     private Color CalculateColor()
     {
         // Fixed モードはチャージの概念が無いので、常に満タン扱いの色で描く。
-        float ratio = _thrower.Mode == ThrowMode.Charge ? _thrower.ChargeRatio : 1f;
-        return Color.Lerp(_emptyColor, _fullColor, ratio);
+        float ratio = _thrower.Mode == ThrowMode.Charge ? Mathf.Clamp01(_thrower.ChargeRatio) : 1f;
+
+        Color color = GetChargeColor(ratio);
+        color.a = Mathf.Lerp(_emptyAlpha, _fullChargeAlpha, ratio);
+        return color;
+    }
+
+    /// <summary>
+    /// チャージ量に合わせた色。前半で黄緑 → 水色、後半で水色 → 満タンの青へ、だんだん変える。
+    /// チャージゲージ (ChargeGaugeUI) と同じ変わり方にして、線とゲージで色の意味をそろえる。
+    /// </summary>
+    private Color GetChargeColor(float ratio)
+    {
+        if (ratio < 0.5f)
+        {
+            return Color.Lerp(_chargeStartColor, _chargingColor, ratio * 2f);
+        }
+
+        return Color.Lerp(_chargingColor, _fullChargeColor, (ratio - 0.5f) * 2f);
     }
 
     private void ApplyLineColor(Color color)

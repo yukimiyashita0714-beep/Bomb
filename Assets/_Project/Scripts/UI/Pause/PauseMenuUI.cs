@@ -13,11 +13,13 @@ using UnityEngine.UI;
 /// 開いている間は時間と操作を止め、「RESUME」「RETRY」「TITLE」を選べるようにする。
 /// 見た目は白と水色の「グリッチ」風。開くと画面がノイズでずれ、PAUSED の文字がバラバラの記号から正しい文字に変わる。
 /// 開いている間も、ときどき短く画面がずれる。
+/// 後ろのゲーム画面は真っ黒な背景で隠し、その上に SF の画面のような格子・走査線・四隅の枠を重ねる。
 /// </summary>
 /// <remarks>
 /// 時間を止めても入力は読めるので、このコンポーネント自身は Time.timeScale に頼らず動く。演出の時間も Time.unscaledDeltaTime で数える。
 /// 表示の切り替えは CanvasGroup で行い、GameObject は有効のままにしておく（無効にすると Esc を受け取れなくなるため）。
-/// 演出の途中でもボタンは押せる。閉じるときは演出なしですぐ消す。
+/// 演出の途中でもボタンは押せる。閉じるときは、昔のブラウン管テレビの電源を切ったように
+/// 縦につぶれて白い横線になり、横に縮んで点になって消える。消え終わってからゲームが動き出す。
 /// シーンへの配置は Bomb/UI/Pause Menu メニューで自動で行える。
 /// </remarks>
 [DisallowMultipleComponent]
@@ -75,6 +77,35 @@ public class PauseMenuUI : MonoBehaviour
 
     [SerializeField, Tooltip("上から順に1つずつ滑り込ませるボタン")]
     private RectTransform[] _buttonItems;
+
+    [Header("Look (SF の枠)")]
+    [SerializeField, Tooltip("背景に敷くうすい格子。格子の絵は PauseMenuUI が作って画面いっぱいに並べる")]
+    private RawImage _gridOverlay;
+
+    [SerializeField, Tooltip("ブラウン管のような横じま（走査線）。絵は PauseMenuUI が作って画面いっぱいに並べる")]
+    private RawImage _scanlineOverlay;
+
+    [SerializeField, Range(16f, 256f), Tooltip("格子 1 マスの大きさ（UI のピクセル）")]
+    private float _gridCellSize = 64f;
+
+    [SerializeField, Range(2f, 16f), Tooltip("走査線の間隔（UI のピクセル）")]
+    private float _scanlineSpacing = 4f;
+
+    [Header("Close (ブラウン管の電源オフ)")]
+    [SerializeField, Tooltip("閉じるときにつぶす画面全体（背景も含む）。未設定なら演出なしですぐ消す")]
+    private RectTransform _screenRoot;
+
+    [SerializeField, Tooltip("つぶれていくときに白く光らせる板")]
+    private Graphic _powerOffFlash;
+
+    [SerializeField, Range(0.02f, 1f), Tooltip("縦につぶれて白い横線になるまでの時間")]
+    private float _squeezeSeconds = 0.12f;
+
+    [SerializeField, Range(0.02f, 1f), Tooltip("横線が横に縮んで点になって消えるまでの時間")]
+    private float _shrinkSeconds = 0.14f;
+
+    [SerializeField, Range(1f, 20f), Tooltip("つぶれたときの横線の太さ（UI のピクセル）")]
+    private float _lineThickness = 4f;
 
     [Header("Animation (秒。すべて実時間)")]
     [SerializeField, Range(0.02f, 1f), Tooltip("背景が暗くなるまでの時間")]
@@ -145,6 +176,8 @@ public class PauseMenuUI : MonoBehaviour
     private const int NOISE_HEIGHT = 90;
     private const float GHOST_GLITCH_SCALE = 5f;
     private const float GLITCH_BAR_CHANCE = 0.35f;
+    private const int GRID_TEXTURE_SIZE = 64;
+    private const int SCANLINE_TEXTURE_HEIGHT = 4;
 
     /// <summary>デコード中に出すバラバラの記号。</summary>
     private const string SCRAMBLE_CHARACTERS = "!<>-_\\/[]{}=+*^?#$%&01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -156,10 +189,15 @@ public class PauseMenuUI : MonoBehaviour
 
     private bool _isLoading;
 
+    /// <summary>閉じる演出の最中なら true。この間も時間は止めたまま。</summary>
+    private bool _isClosing;
+
     private Coroutine _resumeRoutine;
     private Coroutine _openRoutine;
     private Texture2D _noiseTexture;
     private Color _noiseBaseColor;
+    private Texture2D _gridTexture;
+    private Texture2D _scanlineTexture;
     private Vector2 _contentBasePosition;
     private Vector2[] _ghostBasePositions;
     private string _titleWord;
@@ -234,6 +272,7 @@ public class PauseMenuUI : MonoBehaviour
         CacheGhosts();
         CacheButtons();
         CreateNoiseTexture();
+        CreateOverlayTextures();
     }
 
     private void OnEnable()
@@ -278,7 +317,7 @@ public class PauseMenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_isPaused)
+        if (_isPaused || _isClosing)
         {
             Time.timeScale = 1f;
         }
@@ -286,6 +325,16 @@ public class PauseMenuUI : MonoBehaviour
         if (_noiseTexture != null)
         {
             Destroy(_noiseTexture);
+        }
+
+        if (_gridTexture != null)
+        {
+            Destroy(_gridTexture);
+        }
+
+        if (_scanlineTexture != null)
+        {
+            Destroy(_scanlineTexture);
         }
     }
 
@@ -324,7 +373,7 @@ public class PauseMenuUI : MonoBehaviour
         OnPaused?.Invoke();
     }
 
-    /// <summary>ポーズメニューを閉じてゲームに戻る。</summary>
+    /// <summary>ポーズメニューを閉じてゲームに戻る。ブラウン管が消える演出が終わってから時間と操作を戻す。</summary>
     public void Resume()
     {
         if (!_isPaused || _isLoading)
@@ -333,20 +382,22 @@ public class PauseMenuUI : MonoBehaviour
         }
 
         _isPaused = false;
-        Time.timeScale = 1f;
         StopOpenRoutine();
         EndGlitch();
-        SetVisible(false);
+
+        // 演出の間にボタンを押せないようにする
+        _canvasGroup.interactable = false;
+        _canvasGroup.blocksRaycasts = false;
 
         if (EventSystem.current != null)
         {
             EventSystem.current.SetSelectedGameObject(null);
         }
 
-        _resumeRoutine = StartCoroutine(ResumeRoutine());
         BgmEvents.SetDucked(false);
 
-        OnResumed?.Invoke();
+        _isClosing = true;
+        StartCoroutine(CloseRoutine());
     }
 
     /// <summary>「RETRY」ボタン用。今のシーンを最初からやり直す。</summary>
@@ -367,7 +418,7 @@ public class PauseMenuUI : MonoBehaviour
 
     private bool CanPause()
     {
-        if (_isPaused || _isLocked || _isLoading)
+        if (_isPaused || _isClosing || _isLocked || _isLoading)
         {
             return false;
         }
@@ -421,6 +472,8 @@ public class PauseMenuUI : MonoBehaviour
         SetSidePanelProgress(0f);
         SetInfoProgress(0f);
         SetTitle(string.Empty);
+        ResetPowerOff();
+        FitOverlayTiling();
         _nextIdleGlitchTimer = NextIdleGlitchInterval();
 
         for (int i = 0; i < _buttonItems.Length; i++)
@@ -550,6 +603,67 @@ public class PauseMenuUI : MonoBehaviour
         Color color = _standbyLamp.color;
         color.a = Mathf.PingPong(Time.unscaledTime * LAMP_BLINK_SPEED, 1f) > 0.5f ? 1f : 0.2f;
         _standbyLamp.color = color;
+    }
+
+    /// <summary>
+    /// 閉じるときの演出。昔のブラウン管テレビの電源を切ったように、
+    /// 白く光りながら縦につぶれて横線になり、横に縮んで点になって消える。消え終わってから時間を動かす。
+    /// </summary>
+    private IEnumerator CloseRoutine()
+    {
+        if (_screenRoot != null)
+        {
+            // 横線の太さを、画面の高さに対する割合に直す
+            float height = Mathf.Max(1f, _screenRoot.rect.height);
+            float lineScale = Mathf.Clamp01(_lineThickness / height);
+
+            // 1. 白く光りながら、縦につぶれて横線になる
+            yield return TweenRoutine(_squeezeSeconds, t =>
+            {
+                float eased = EaseInCubic(t);
+                _screenRoot.localScale = new Vector3(1f, Mathf.Lerp(1f, lineScale, eased), 1f);
+                SetPowerOffFlash(t);
+            });
+
+            // 2. 横線が横に縮んで点になり、消える
+            yield return TweenRoutine(_shrinkSeconds, t =>
+            {
+                float eased = EaseInCubic(t);
+                _screenRoot.localScale = new Vector3(Mathf.Lerp(1f, 0f, eased), lineScale, 1f);
+                _canvasGroup.alpha = 1f - Mathf.Clamp01((t - 0.7f) / 0.3f);
+            });
+        }
+
+        SetVisible(false);
+        ResetPowerOff();
+        _isClosing = false;
+
+        Time.timeScale = 1f;
+        _resumeRoutine = StartCoroutine(ResumeRoutine());
+        OnResumed?.Invoke();
+    }
+
+    /// <summary>閉じる演出でつぶした画面と白い光を元に戻す。</summary>
+    private void ResetPowerOff()
+    {
+        if (_screenRoot != null)
+        {
+            _screenRoot.localScale = Vector3.one;
+        }
+
+        SetPowerOffFlash(0f);
+    }
+
+    private void SetPowerOffFlash(float alpha)
+    {
+        if (_powerOffFlash == null)
+        {
+            return;
+        }
+
+        Color color = _powerOffFlash.color;
+        color.a = alpha;
+        _powerOffFlash.color = color;
     }
 
     /// <summary>
@@ -913,6 +1027,71 @@ public class PauseMenuUI : MonoBehaviour
         _noiseBaseColor = _noise.color;
     }
 
+    // ------------------------------------------
+    // SF の枠（格子と走査線）
+    // ------------------------------------------
+
+    /// <summary>格子と走査線の絵を作って貼る。どちらも未設定なら何もしない。</summary>
+    private void CreateOverlayTextures()
+    {
+        if (_gridOverlay != null)
+        {
+            // 格子は縮んでも線が消えないよう、少しぼかして描く
+            _gridTexture = CreateLineTexture(GRID_TEXTURE_SIZE, GRID_TEXTURE_SIZE, true, FilterMode.Bilinear);
+            _gridOverlay.texture = _gridTexture;
+        }
+
+        if (_scanlineOverlay != null)
+        {
+            _scanlineTexture = CreateLineTexture(1, SCANLINE_TEXTURE_HEIGHT, false, FilterMode.Point);
+            _scanlineOverlay.texture = _scanlineTexture;
+        }
+    }
+
+    /// <summary>
+    /// 下の辺に 1 ピクセルの横線を引いた絵を作る。hasVerticalLine が true なら左の辺にも縦線を引く。
+    /// 色は白なので、実際の色と濃さは RawImage の Color で決める。
+    /// </summary>
+    private static Texture2D CreateLineTexture(int width, int height, bool hasVerticalLine, FilterMode filterMode)
+    {
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = filterMode,
+        };
+
+        Color[] pixels = new Color[width * height];
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                bool isLine = y == 0 || (hasVerticalLine && x == 0);
+                pixels[y * width + x] = isLine ? Color.white : Color.clear;
+            }
+        }
+
+        texture.SetPixels(pixels);
+        texture.Apply();
+        return texture;
+    }
+
+    /// <summary>画面の大きさに合わせて、格子と走査線をくり返す回数を決める。</summary>
+    private void FitOverlayTiling()
+    {
+        if (_gridOverlay != null)
+        {
+            Rect rect = _gridOverlay.rectTransform.rect;
+            _gridOverlay.uvRect = new Rect(0f, 0f, rect.width / _gridCellSize, rect.height / _gridCellSize);
+        }
+
+        if (_scanlineOverlay != null)
+        {
+            Rect rect = _scanlineOverlay.rectTransform.rect;
+            _scanlineOverlay.uvRect = new Rect(0f, 0f, 1f, rect.height / _scanlineSpacing);
+        }
+    }
+
     /// <summary>色ずれ用の文字の元の位置を覚えておく。</summary>
     private void CacheGhosts()
     {
@@ -953,6 +1132,11 @@ public class PauseMenuUI : MonoBehaviour
     {
         int total = Mathf.Max(0, Mathf.FloorToInt(seconds));
         return $"{total / 60:00}:{total % 60:00}";
+    }
+
+    private static float EaseInCubic(float t)
+    {
+        return t * t * t;
     }
 
     private static float EaseOutCubic(float t)

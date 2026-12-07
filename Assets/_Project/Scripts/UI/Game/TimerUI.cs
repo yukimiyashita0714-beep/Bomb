@@ -309,9 +309,10 @@ public class TimerUI : MonoBehaviour
         _prevBombLimitTimer = _bombLimitTimer;
         _bombLimitTimer = Mathf.Max(0f, _bombLimitTimer - Time.deltaTime);
 
-        foreach (var timerEvent in _timerEvents)
+        // 脱出中は脱出用の通知 (OnBombTenSecond など) を送る
+        foreach (var timerEvent in _bombTimerEvents)
         {
-            if (_limitTimer <= timerEvent.Key && timerEvent.Key < _prevLimitTimer)
+            if (_bombLimitTimer <= timerEvent.Key && timerEvent.Key < _prevBombLimitTimer)
             {
                 timerEvent.Value?.Invoke();
             }

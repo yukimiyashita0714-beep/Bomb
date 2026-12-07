@@ -130,6 +130,7 @@ public class ResultUI : MonoBehaviour
     public void AddSubTargetCount()
     {
         _subTargetCount++;
+        ScoreEvents.Raise(ScoreKind.SubTarget);
         UpdateSubTargetText();
     }
 

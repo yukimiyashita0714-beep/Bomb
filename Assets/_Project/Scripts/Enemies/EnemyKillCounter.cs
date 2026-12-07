@@ -32,6 +32,7 @@ public static class EnemyKillCounter
     public static void Add()
     {
         _count++;
+        ScoreEvents.Raise(ScoreKind.Enemy);
     }
 
     // ==========================================
