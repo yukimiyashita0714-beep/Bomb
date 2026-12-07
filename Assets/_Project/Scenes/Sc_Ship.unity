@@ -19286,7 +19286,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1322445621861659359, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.5
+      value: 8.25
       objectReference: {fileID: 0}
     - target: {fileID: 1322445621861659359, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: m_LocalPosition.z
@@ -22081,6 +22081,7 @@ MonoBehaviour:
   _camera: {fileID: 1621635032}
   _fadeInDuration: 0.2
   _fadeOutDuration: 0.5
+  _chargeStartColor: {r: 0.6, g: 1, b: 0.2, a: 1}
   _chargingColor: {r: 0.25, g: 0.9, b: 1, a: 1}
   _fullChargeColor: {r: 0.2, g: 0.5, b: 1, a: 1}
   _cooldownColor: {r: 0.25, g: 0.9, b: 1, a: 0.35}
@@ -67495,7 +67496,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1322445621861659359, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.5
+      value: 8.25
       objectReference: {fileID: 0}
     - target: {fileID: 1322445621861659359, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: m_LocalPosition.z
@@ -67527,6 +67528,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1322445621861659359, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2400828148688444843, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6215573975977431142, guid: f69003645c8e3644084a7a1336fbdbfa, type: 3}
