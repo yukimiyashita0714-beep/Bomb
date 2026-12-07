@@ -87,6 +87,12 @@ public class TimerUI : MonoBehaviour
     /// <summary>制限時間の残り（秒）。爆弾を付けた後は付けた瞬間の値で止まる。リザルトのスコアに使う。</summary>
     public float RemainingSeconds => _limitTimer;
 
+    /// <summary>設置フェーズ（爆弾を付けるまで）の残り時間（秒）。爆弾を付けた後は付けた瞬間の値で止まる。</summary>
+    public float PlantRemainingSeconds => _limitTimer;
+
+    /// <summary>脱出フェーズ（爆弾を付けてから出口まで）の残り時間（秒）。爆弾を付ける前は脱出の制限時間そのもの。</summary>
+    public float EscapeRemainingSeconds => _bombLimitTimer;
+
     // ==========================================
     // Events
     // ==========================================

@@ -33,14 +33,21 @@ public static class ResultScreenSetupMenu
     /// <summary>ゲームオーバー画面（100）とポーズ（90）より前に出す。</summary>
     private const int SORTING_ORDER = 120;
 
-    private const float STAT_CELL_WIDTH = 325f;
+    private const float ROW_HEIGHT = 48f;
+    private const float ROW_TOP_Y = 128f;
+    private const float ROW_LABEL_X = -620f;
+    private const float ROW_FORMULA_X = -170f;
+    private const float ROW_POINTS_X = 620f;
+    private const float ROW_FONT_SIZE = 30f;
+    private const float SUB_TARGET_FONT_SIZE = 36f;
+    private const float SCORE_Y = -130f;
     private const float BORDER_THICKNESS = 3f;
     private const float CORNER_LENGTH = 70f;
 
     private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
-    private static readonly Vector2 StatsPanelPosition = new Vector2(-170f, -90f);
-    private static readonly Vector2 StatsPanelSize = new Vector2(1300f, 240f);
-    private static readonly Vector2 RankPosition = new Vector2(650f, -90f);
+    private static readonly Vector2 StatsPanelPosition = new Vector2(-170f, -95f);
+    private static readonly Vector2 StatsPanelSize = new Vector2(1300f, 330f);
+    private static readonly Vector2 RankPosition = new Vector2(650f, -95f);
     private static readonly Vector2 RankSize = new Vector2(300f, 300f);
     private static readonly Vector2 ButtonSize = new Vector2(380f, 84f);
 
@@ -182,13 +189,26 @@ public static class ResultScreenSetupMenu
         TMP_Text reason = CreateText("ReasonText", content, "CAUSE : ---", 40f, accent,
             new Vector2(0f, 100f), new Vector2(1400f, 60f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), true);
 
-        // 戦果パネル
+        // スコアの内訳パネル（1 行ずつ出して、下の合計に足していく）
         RectTransform statsPanel = CreatePanel("StatsPanel", content, StatsPanelPosition, StatsPanelSize, accent);
         CanvasGroup statsGroup = statsPanel.gameObject.AddComponent<CanvasGroup>();
-        TMP_Text blocks = CreateStatCell(statsPanel, 0, "DESTROYED BLOCKS", accent);
-        TMP_Text subTargets = CreateStatCell(statsPanel, 1, "SUB TARGETS", accent);
-        TMP_Text time = CreateStatCell(statsPanel, 2, "MISSION TIME", accent);
-        TMP_Text score = CreateStatCell(statsPanel, 3, "SCORE", accent);
+
+        // サブターゲットの行の後ろの帯。色は ResultScreenView が演出中に決める
+        Image subTargetHighlight = CreateImage("SubTargetHighlight", statsPanel,
+            new Vector2(0f, GetRowY(3)), new Vector2(StatsPanelSize.x - 20f, ROW_HEIGHT + 4f), Color.clear);
+
+        RowParts plantRow = CreateRow(statsPanel, 0, "PLANT PHASE", accent, ROW_FONT_SIZE);
+        RowParts escapeRow = CreateRow(statsPanel, 1, "ESCAPE PHASE", accent, ROW_FONT_SIZE);
+        RowParts enemyRow = CreateRow(statsPanel, 2, "ENEMIES", accent, ROW_FONT_SIZE);
+        RowParts subTargetRow = CreateRow(statsPanel, 3, "SUB TARGETS", accent, SUB_TARGET_FONT_SIZE);
+        RowParts clearBonusRow = CreateRow(statsPanel, 4, "CLEAR BONUS", accent, ROW_FONT_SIZE);
+
+        CreateBar("ScoreLine", statsPanel, new Vector2(0f, GetRowY(4) - ROW_HEIGHT * 0.5f - 6f),
+            new Vector2(StatsPanelSize.x - 40f, 2f), WithAlpha(accent, 0.6f));
+        CreateText("ScoreLabel", statsPanel, "TOTAL SCORE", 34f, accent,
+            new Vector2(ROW_LABEL_X, SCORE_Y), new Vector2(500f, 60f), TextAlignmentOptions.Left, new Vector2(0f, 0.5f), true);
+        TMP_Text score = CreateText("ScoreValue", statsPanel, "0", 60f, ValueColor,
+            new Vector2(ROW_POINTS_X, SCORE_Y), new Vector2(600f, 64f), TextAlignmentOptions.Right, new Vector2(1f, 0.5f), false);
 
         // ランク
         RectTransform rankRoot = CreatePanel("Rank", content, RankPosition, RankSize, accent);
@@ -231,9 +251,12 @@ public static class ResultScreenSetupMenu
         serialized.FindProperty("_reasonText").objectReferenceValue = reason;
         serialized.FindProperty("_statsPanel").objectReferenceValue = statsPanel;
         serialized.FindProperty("_statsGroup").objectReferenceValue = statsGroup;
-        serialized.FindProperty("_blocksValue").objectReferenceValue = blocks;
-        serialized.FindProperty("_subTargetsValue").objectReferenceValue = subTargets;
-        serialized.FindProperty("_timeValue").objectReferenceValue = time;
+        SetRow(serialized.FindProperty("_plantRow"), plantRow);
+        SetRow(serialized.FindProperty("_escapeRow"), escapeRow);
+        SetRow(serialized.FindProperty("_enemyRow"), enemyRow);
+        SetRow(serialized.FindProperty("_subTargetRow"), subTargetRow);
+        SetRow(serialized.FindProperty("_clearBonusRow"), clearBonusRow);
+        serialized.FindProperty("_subTargetHighlight").objectReferenceValue = subTargetHighlight;
         serialized.FindProperty("_scoreValue").objectReferenceValue = score;
         serialized.FindProperty("_rankRoot").objectReferenceValue = rankRoot;
         serialized.FindProperty("_rankGroup").objectReferenceValue = rankGroup;
@@ -255,20 +278,36 @@ public static class ResultScreenSetupMenu
         return view;
     }
 
-    private static TMP_Text CreateStatCell(RectTransform panel, int index, string label, Color accent)
+    /// <summary>内訳の 1 行（ラベル・式・点）を作る。行ごとフェードできるよう CanvasGroup を付ける。</summary>
+    private static RowParts CreateRow(RectTransform panel, int index, string label, Color accent, float fontSize)
     {
-        float x = (index - 1.5f) * STAT_CELL_WIDTH;
+        string baseName = label.Replace(" ", string.Empty);
+        RectTransform row = CreateRect(baseName + "Row", panel, new Vector2(0f, GetRowY(index)), new Vector2(StatsPanelSize.x, ROW_HEIGHT));
+        CanvasGroup group = row.gameObject.AddComponent<CanvasGroup>();
 
-        if (index > 0)
-        {
-            CreateBar("Divider" + index, panel, new Vector2(x - STAT_CELL_WIDTH * 0.5f, 0f), new Vector2(2f, 170f), WithAlpha(accent, 0.4f));
-        }
+        CreateText(baseName + "Label", row, label, fontSize, WithAlpha(accent, 0.9f),
+            new Vector2(ROW_LABEL_X, 0f), new Vector2(420f, ROW_HEIGHT), TextAlignmentOptions.Left, new Vector2(0f, 0.5f), true);
 
-        CreateText(label.Replace(" ", string.Empty) + "Label", panel, label, 26f, WithAlpha(accent, 0.85f),
-            new Vector2(x, 62f), new Vector2(STAT_CELL_WIDTH - 20f, 40f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), true);
+        TMP_Text formula = CreateText(baseName + "Formula", row, "---", fontSize, ValueColor,
+            new Vector2(ROW_FORMULA_X, 0f), new Vector2(520f, ROW_HEIGHT), TextAlignmentOptions.Left, new Vector2(0f, 0.5f), false);
 
-        return CreateText(label.Replace(" ", string.Empty) + "Value", panel, "0", 68f, ValueColor,
-            new Vector2(x, -20f), new Vector2(STAT_CELL_WIDTH - 20f, 100f), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), false);
+        TMP_Text points = CreateText(baseName + "Points", row, "+0", fontSize + 4f, ValueColor,
+            new Vector2(ROW_POINTS_X, 0f), new Vector2(320f, ROW_HEIGHT), TextAlignmentOptions.Right, new Vector2(1f, 0.5f), false);
+
+        // 演出中に点をふくらませるので、真ん中ではなく右端を軸にして、右に揃ったままふくらむようにする
+        return new RowParts { Group = group, Formula = formula, Points = points };
+    }
+
+    private static float GetRowY(int index)
+    {
+        return ROW_TOP_Y - index * ROW_HEIGHT;
+    }
+
+    private static void SetRow(SerializedProperty property, RowParts parts)
+    {
+        property.FindPropertyRelative("Group").objectReferenceValue = parts.Group;
+        property.FindPropertyRelative("Formula").objectReferenceValue = parts.Formula;
+        property.FindPropertyRelative("Points").objectReferenceValue = parts.Points;
     }
 
     /// <summary>半透明の板と、色付きの枠線で囲んだパネルを作る。</summary>
@@ -490,5 +529,17 @@ public static class ResultScreenSetupMenu
     private static Color WithAlpha(Color color, float alpha)
     {
         return new Color(color.r, color.g, color.b, alpha);
+    }
+
+    // ==========================================
+    // Nested Types
+    // ==========================================
+
+    /// <summary>CreateRow で作った 1 行ぶんの部品。</summary>
+    private struct RowParts
+    {
+        public CanvasGroup Group;
+        public TMP_Text Formula;
+        public TMP_Text Points;
     }
 }

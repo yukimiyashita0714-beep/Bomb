@@ -7,7 +7,8 @@ using UnityEngine;
 /// 船マップ (P_Map_Ship) の壊せる壁の見た目を整えるエディタ拡張。
 /// ・1. 色を戻す: マップを作ったときに水色へ寄せた「_Breakable」のマテリアルを、元の色を少しすすけさせた「_Worn」のマテリアルに差し替える。
 ///   UI が水色なので、壁は元の色に戻し、水色は床の配管 (ShipGuidePipeBuilder) に任せる。外壁・柱の暗い鉄色 (_Solid) はそのまま。
-/// ・2. ひび割れ: 壊せる壁の板の約半分に、ひび割れ模様の板を両面に貼る。模様は壁の子なので、壁が割れると一緒に消え、復活すると一緒に戻る。
+/// ・2. ひび割れ: 壊せる壁の板の約15%に、板いっぱいの大きなひびを両面に入れ、まわりに小さなひびを散らす (少しとなりの板まで広がる)。
+///   模様はその板の子なので、板が割れると一緒に消え、復活すると一緒に戻る。
 /// どちらもプレハブに対して行う (作り直さないので、プレハブで手で直した所は残る)。何度実行しても同じ結果になる。
 /// </summary>
 public static class ShipWallLookSetupMenu
@@ -45,21 +46,39 @@ public static class ShipWallLookSetupMenu
     /// <summary>すすけた色: 元のつやにかける割合 (つやを少し消す)。</summary>
     private const float WORN_SMOOTHNESS_RATIO = 0.6f;
 
-    /// <summary>ひび割れを付ける板の割合 (0〜1)。</summary>
-    private const float CRACK_CHANCE = 0.5f;
+    /// <summary>大きなひびを入れる板の割合 (0〜1)。</summary>
+    private const float CRACK_CHANCE = 0.15f;
 
-    /// <summary>ひび割れの大きさの下限・上限。板の短い辺に対する割合。</summary>
-    private const float MIN_CRACK_SIZE_RATIO = 0.45f;
-    private const float MAX_CRACK_SIZE_RATIO = 0.85f;
+    /// <summary>大きなひびの大きさ。板の縦横に対する割合 (板いっぱいに広げる)。</summary>
+    private const float BIG_CRACK_COVER_RATIO = 0.96f;
 
-    /// <summary>ひび割れの大きさの上限 (m)。大きい板でも模様が大きくなりすぎないようにする。</summary>
-    private const float MAX_CRACK_SIZE = 2.4f;
+    /// <summary>大きなひびのまわりに散らす小さなひびの数 (片面あたり、下限〜上限)。</summary>
+    private const int MIN_SMALL_CRACK_COUNT = 4;
+    private const int MAX_SMALL_CRACK_COUNT = 7;
+
+    /// <summary>小さなひびの大きさ。板の短い辺に対する割合 (下限〜上限)。</summary>
+    private const float MIN_SMALL_CRACK_RATIO = 0.22f;
+    private const float MAX_SMALL_CRACK_RATIO = 0.4f;
+
+    /// <summary>小さなひびの大きさの上限 (m)。</summary>
+    private const float MAX_SMALL_CRACK_SIZE = 1.2f;
+
+    /// <summary>
+    /// 小さなひびを置く距離。板の中心から板の端までを 1 としたときの範囲。
+    /// 1 を超えた分は板の外 (となりの板) に置くので、ひびが板からあふれて広がって見える。
+    /// </summary>
+    private const float MIN_SMALL_CRACK_SPREAD = 0.6f;
+    private const float MAX_SMALL_CRACK_SPREAD = 1.35f;
+
+    /// <summary>となりの板を探すとき、壁の面からのずれをどこまで同じ面とみなすか (m)。</summary>
+    private const float SAME_PLANE_TOLERANCE = 0.35f;
 
     /// <summary>ひび割れを壁の表面からどれだけ浮かせるか (m)。表面とちらつかないように少しだけ離す。</summary>
     private const float CRACK_SURFACE_OFFSET = 0.015f;
 
-    /// <summary>ひび割れの模様の種類の数。</summary>
-    private const int CRACK_VARIANT_COUNT = 3;
+    /// <summary>小さなひびと大きなひびの模様の種類の数。</summary>
+    private const int SMALL_CRACK_VARIANT_COUNT = 3;
+    private const int BIG_CRACK_VARIANT_COUNT = 2;
 
     private const int CRACK_TEXTURE_SIZE = 512;
     private const int RANDOM_SEED = 1207;
@@ -103,7 +122,7 @@ public static class ShipWallLookSetupMenu
     public static void AddCracksToBreakableWalls()
     {
         StringBuilder report = new StringBuilder();
-        Material[] crackMaterials = GetOrCreateCrackMaterials(report);
+        GetOrCreateCrackMaterials(out Material[] bigMaterials, out Material[] smallMaterials, report);
         GameObject root = PrefabUtility.LoadPrefabContents(MAP_PREFAB_PATH);
 
         try
@@ -119,28 +138,39 @@ public static class ShipWallLookSetupMenu
 
             int removed = RemoveCracks(root);
             System.Random random = new System.Random(RANDOM_SEED);
-            DestructibleBlock[] blocks = group.GetComponentsInChildren<DestructibleBlock>(true);
-            int crackedCount = 0;
+            List<Panel> panels = new List<Panel>();
 
-            foreach (DestructibleBlock block in blocks)
+            foreach (DestructibleBlock block in group.GetComponentsInChildren<DestructibleBlock>(true))
             {
-                // 半分くらいの板にだけ付ける。乱数は板ごとに同じ順で引くので、何度実行しても同じ板に付く。
-                bool isCracked = random.NextDouble() < CRACK_CHANCE;
-                double sideA = random.NextDouble();
-                double sideB = random.NextDouble();
+                if (TryGetPanelShape(block, out PanelShape shape))
+                {
+                    panels.Add(new Panel(block, shape));
+                }
+            }
 
-                if (!isCracked || !TryGetPanelShape(block, out PanelShape shape))
+            int crackedCount = 0;
+            int smallCount = 0;
+
+            foreach (Panel panel in panels)
+            {
+                // 15% くらいの板にだけ付ける。乱数は板ごとに同じ順で引くので、何度実行しても同じ板に付く。
+                if (random.NextDouble() >= CRACK_CHANCE)
                 {
                     continue;
                 }
 
-                AddCrack(block, shape, 1f, random, crackMaterials, sideA);
-                AddCrack(block, shape, -1f, random, crackMaterials, sideB);
+                // 壁は両側の部屋から見えるので、両面に付ける (模様の向きや小さなひびの散り方は面ごとに変える)。
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    AddBigCrack(panel, side, random, bigMaterials);
+                    smallCount += AddSmallCracks(panel, panels, side, random, smallMaterials);
+                }
+
                 crackedCount++;
             }
 
             PrefabUtility.SaveAsPrefabAsset(root, MAP_PREFAB_PATH);
-            report.Insert(0, $"・壊せる壁の板 {blocks.Length} 枚のうち {crackedCount} 枚の両面に、ひび割れを付けた (前の分 {removed} 枚は外して付け直した)。\n");
+            report.Insert(0, $"・壊せる壁の板 {panels.Count} 枚のうち {crackedCount} 枚の両面に、板いっぱいの大きなひびを入れ、まわりに小さなひびを {smallCount} 枚散らした (前の分 {removed} 枚は外して付け直した)。\n");
         }
         finally
         {
@@ -355,21 +385,129 @@ public static class ShipWallLookSetupMenu
         return true;
     }
 
-    /// <summary>板の片面 (side が 1 なら法線の向き、-1 なら反対) に、ひび割れの板を1枚貼る。</summary>
-    private static void AddCrack(DestructibleBlock block, PanelShape shape, float side, System.Random random, Material[] materials, double variantRoll)
+    /// <summary>ひびを入れる板 (壊せる壁1枚) と、その形。</summary>
+    private readonly struct Panel
     {
-        float shortSide = Mathf.Min(shape.Width, shape.Height);
-        float size = Mathf.Min(MAX_CRACK_SIZE, shortSide * Mathf.Lerp(MIN_CRACK_SIZE_RATIO, MAX_CRACK_SIZE_RATIO, (float)random.NextDouble()));
-        float alongRange = Mathf.Max(0f, (shape.Width - size) * 0.5f) * 0.8f;
-        float upRange = Mathf.Max(0f, (shape.Height - size) * 0.5f) * 0.8f;
-        float alongOffset = Mathf.Lerp(-alongRange, alongRange, (float)random.NextDouble());
-        float upOffset = Mathf.Lerp(-upRange, upRange, (float)random.NextDouble());
-        int quarterTurns = random.Next(4);
+        public readonly DestructibleBlock Block;
+        public readonly PanelShape Shape;
 
+        public Panel(DestructibleBlock block, PanelShape shape)
+        {
+            Block = block;
+            Shape = shape;
+        }
+    }
+
+    /// <summary>板の片面 (side が 1 なら法線の向き、-1 なら反対) に、板いっぱいの大きなひびを1枚貼る。</summary>
+    private static void AddBigCrack(Panel panel, float side, System.Random random, Material[] materials)
+    {
+        PanelShape shape = panel.Shape;
+        Vector2 size = new Vector2(shape.Width, shape.Height) * BIG_CRACK_COVER_RATIO;
+
+        // 板は横長・縦長なので、模様は 0° か 180° だけ回して、縦横の伸び方をそろえる。
+        int quarterTurns = random.Next(2) * 2;
+        Material material = materials[random.Next(materials.Length)];
         Vector3 outward = shape.Normal * side;
-        Vector3 center = shape.Bounds.center + shape.Along * alongOffset + Vector3.up * upOffset;
-        Vector3 surface = FindSurface(block, center, outward, shape.HalfThickness);
+        Vector3 surface = FindOutermostSurface(panel.Block, shape, shape.Bounds.center, outward, size);
 
+        CreateCrack(panel.Block, surface, outward, size, quarterTurns, material);
+    }
+
+    /// <summary>
+    /// 大きなひびのまわりに、小さなひびを散らす。板の端の近くから、少し外 (となりの板) まで広げる。
+    /// となりの板に置いたひびは、となりの板の子にする (となりが割れたら一緒に消えるように)。戻り値は置いた数。
+    /// </summary>
+    private static int AddSmallCracks(Panel panel, List<Panel> panels, float side, System.Random random, Material[] materials)
+    {
+        PanelShape shape = panel.Shape;
+        int count = random.Next(MIN_SMALL_CRACK_COUNT, MAX_SMALL_CRACK_COUNT + 1);
+        float shortSide = Mathf.Min(shape.Width, shape.Height);
+        Vector3 outward = shape.Normal * side;
+        int placed = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (i + (float)random.NextDouble() * 0.8f) / count * Mathf.PI * 2f;
+            float spread = Mathf.Lerp(MIN_SMALL_CRACK_SPREAD, MAX_SMALL_CRACK_SPREAD, (float)random.NextDouble());
+            float size = Mathf.Min(MAX_SMALL_CRACK_SIZE, shortSide * Mathf.Lerp(MIN_SMALL_CRACK_RATIO, MAX_SMALL_CRACK_RATIO, (float)random.NextDouble()));
+            int quarterTurns = random.Next(4);
+            Material material = materials[random.Next(materials.Length)];
+
+            Vector3 point = shape.Bounds.center
+                + shape.Along * (Mathf.Cos(angle) * shape.Width * 0.5f * spread)
+                + Vector3.up * (Mathf.Sin(angle) * shape.Height * 0.5f * spread);
+
+            if (!TryFindHost(panel, panels, point, out Panel host))
+            {
+                continue;
+            }
+
+            // 置く板からはみ出さないように、中心を板の内側へ寄せる。
+            Vector3 center = ClampInside(host.Shape, point, size);
+            Vector3 surface = FindOutermostSurface(host.Block, host.Shape, center, outward, new Vector2(size, size));
+            CreateCrack(host.Block, surface, outward, new Vector2(size, size), quarterTurns, material);
+            placed++;
+        }
+
+        return placed;
+    }
+
+    /// <summary>point を含む板を探す。自分の板か、同じ面に並んでいるとなりの板。どちらでもなければ false (壁の外なので置かない)。</summary>
+    private static bool TryFindHost(Panel self, List<Panel> panels, Vector3 point, out Panel host)
+    {
+        if (IsOnPanel(self.Shape, point))
+        {
+            host = self;
+            return true;
+        }
+
+        float plane = Vector3.Dot(self.Shape.Bounds.center, self.Shape.Normal);
+
+        foreach (Panel other in panels)
+        {
+            if (other.Block == self.Block || other.Shape.Normal != self.Shape.Normal)
+            {
+                continue;
+            }
+
+            if (Mathf.Abs(Vector3.Dot(other.Shape.Bounds.center, other.Shape.Normal) - plane) > SAME_PLANE_TOLERANCE)
+            {
+                continue;
+            }
+
+            if (IsOnPanel(other.Shape, point))
+            {
+                host = other;
+                return true;
+            }
+        }
+
+        host = default;
+        return false;
+    }
+
+    /// <summary>point が板の面 (横と高さの範囲) の中にあれば true。厚みの向きは見ない。</summary>
+    private static bool IsOnPanel(PanelShape shape, Vector3 point)
+    {
+        Vector3 local = point - shape.Bounds.center;
+        return Mathf.Abs(Vector3.Dot(local, shape.Along)) <= shape.Width * 0.5f
+            && Mathf.Abs(local.y) <= shape.Height * 0.5f;
+    }
+
+    /// <summary>大きさ size のひびが板からはみ出さないように、中心を板の内側へ寄せる。</summary>
+    private static Vector3 ClampInside(PanelShape shape, Vector3 point, float size)
+    {
+        Vector3 local = point - shape.Bounds.center;
+        float alongLimit = Mathf.Max(0f, (shape.Width - size) * 0.5f);
+        float upLimit = Mathf.Max(0f, (shape.Height - size) * 0.5f);
+        float along = Mathf.Clamp(Vector3.Dot(local, shape.Along), -alongLimit, alongLimit);
+        float up = Mathf.Clamp(local.y, -upLimit, upLimit);
+        return shape.Bounds.center + shape.Along * along + Vector3.up * up;
+    }
+
+    /// <summary>ひびの板を1枚作り、block の子にする。surface は壁の表面の点、outward は表の向き、size はワールドでの横・縦 (m)。</summary>
+    private static void CreateCrack(DestructibleBlock block, Vector3 surface, Vector3 outward, Vector2 size, int quarterTurns, Material material)
+    {
         GameObject crack = GameObject.CreatePrimitive(PrimitiveType.Quad);
         crack.name = CRACK_OBJECT_NAME;
         Object.DestroyImmediate(crack.GetComponent<Collider>());
@@ -377,47 +515,70 @@ public static class ShipWallLookSetupMenu
 
         // Quad は -Z 側から見える。表を外 (outward) に向けるため、+Z を壁の中へ向ける。
         Quaternion worldRotation = Quaternion.LookRotation(-outward, Vector3.up) * Quaternion.Euler(0f, 0f, quarterTurns * 90f);
+        bool isSideways = quarterTurns % 2 == 1;
+        Vector3 worldSize = isSideways ? new Vector3(size.y, size.x, 1f) : new Vector3(size.x, size.y, 1f);
         Transform parent = block.transform;
 
         crack.transform.SetParent(parent, false);
         crack.transform.position = surface + outward * CRACK_SURFACE_OFFSET;
         crack.transform.rotation = worldRotation;
-        crack.transform.localScale = GetLocalScale(crack.transform, parent, new Vector3(size, size, 1f));
+        crack.transform.localScale = GetLocalScale(crack.transform, parent, worldSize);
         crack.layer = block.gameObject.layer;
         GameObjectUtility.SetStaticEditorFlags(crack, 0);
 
         MeshRenderer renderer = crack.GetComponent<MeshRenderer>();
-        int variant = Mathf.Clamp((int)(variantRoll * materials.Length), 0, materials.Length - 1);
-        renderer.sharedMaterial = materials[variant];
+        renderer.sharedMaterial = material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     /// <summary>
-    /// 壁の表面の位置を探す。壁の当たり判定へ外から光線を当て、当たればそこ、当たらなければ見た目の箱の面を使う。
-    /// 板の表面には凹凸があるので、箱の面だと模様が浮いて見えることがある。
+    /// ひびを貼る面の位置を探す。ひびの真ん中と四隅の近くへ外から光線を当て、一番手前 (外側) で当たった所を使う。
+    /// 板の表面には凹凸があるので、一番手前に合わせると、ひびが凹凸に埋もれない。
+    /// 当たり判定に1つも当たらなければ、見た目の箱の面を使う。
     /// </summary>
-    private static Vector3 FindSurface(DestructibleBlock block, Vector3 center, Vector3 outward, float halfThickness)
+    private static Vector3 FindOutermostSurface(DestructibleBlock block, PanelShape shape, Vector3 center, Vector3 outward, Vector2 size)
     {
-        Vector3 boxFace = center + outward * halfThickness;
-        Ray ray = new Ray(center + outward * (halfThickness + 1f), -outward);
-        float bestDistance = float.MaxValue;
-        Vector3 best = boxFace;
-
-        foreach (Collider collider in block.GetComponentsInChildren<Collider>(false))
+        Collider[] colliders = block.GetComponentsInChildren<Collider>(false);
+        float rayLength = shape.HalfThickness * 2f + 1f;
+        float halfAlong = size.x * 0.4f;
+        float halfUp = size.y * 0.4f;
+        Vector3[] samples =
         {
-            if (!collider.enabled || collider.isTrigger)
-            {
-                continue;
-            }
+            center,
+            center + shape.Along * halfAlong + Vector3.up * halfUp,
+            center - shape.Along * halfAlong + Vector3.up * halfUp,
+            center + shape.Along * halfAlong - Vector3.up * halfUp,
+            center - shape.Along * halfAlong - Vector3.up * halfUp,
+        };
 
-            if (collider.Raycast(ray, out RaycastHit hit, halfThickness * 2f + 1f) && hit.distance < bestDistance)
+        float planeCenter = Vector3.Dot(shape.Bounds.center, outward);
+        float bestHeight = float.MinValue;
+
+        foreach (Vector3 sample in samples)
+        {
+            Ray ray = new Ray(sample + outward * (shape.HalfThickness + 1f - Vector3.Dot(sample - shape.Bounds.center, outward)), -outward);
+
+            foreach (Collider collider in colliders)
             {
-                bestDistance = hit.distance;
-                best = hit.point;
+                if (!collider.enabled || collider.isTrigger)
+                {
+                    continue;
+                }
+
+                if (collider.Raycast(ray, out RaycastHit hit, rayLength))
+                {
+                    bestHeight = Mathf.Max(bestHeight, Vector3.Dot(hit.point, outward) - planeCenter);
+                }
             }
         }
 
-        return best;
+        if (bestHeight == float.MinValue)
+        {
+            bestHeight = shape.HalfThickness;
+        }
+
+        // center を壁の面の高さ (bestHeight) まで出す。
+        return center + outward * (bestHeight - Vector3.Dot(center - shape.Bounds.center, outward));
     }
 
     /// <summary>
@@ -476,87 +637,128 @@ public static class ShipWallLookSetupMenu
     // Crack Assets
     // ------------------------------------------
 
-    private static Material[] GetOrCreateCrackMaterials(StringBuilder report)
+    private static void GetOrCreateCrackMaterials(out Material[] bigMaterials, out Material[] smallMaterials, StringBuilder report)
     {
         EnsureFolder(CRACK_MATERIAL_FOLDER);
         EnsureFolder(CRACK_TEXTURE_FOLDER);
 
-        Material[] materials = new Material[CRACK_VARIANT_COUNT];
+        smallMaterials = new Material[SMALL_CRACK_VARIANT_COUNT];
 
-        for (int i = 0; i < CRACK_VARIANT_COUNT; i++)
+        for (int i = 0; i < SMALL_CRACK_VARIANT_COUNT; i++)
         {
             string number = (i + 1).ToString("00");
-            Texture2D texture = GetOrCreateCrackTexture($"{CRACK_TEXTURE_FOLDER}/T_Wall_Crack_{number}.asset", RANDOM_SEED + i * 31, report);
-            materials[i] = GetOrCreateCrackMaterial($"{CRACK_MATERIAL_FOLDER}/M_Wall_Crack_{number}.mat", texture, report);
+            Texture2D texture = GetOrCreateCrackTexture($"{CRACK_TEXTURE_FOLDER}/T_Wall_Crack_{number}.asset", RANDOM_SEED + i * 31, false, report);
+            smallMaterials[i] = GetOrCreateCrackMaterial($"{CRACK_MATERIAL_FOLDER}/M_Wall_Crack_{number}.mat", texture, report);
+        }
+
+        bigMaterials = new Material[BIG_CRACK_VARIANT_COUNT];
+
+        for (int i = 0; i < BIG_CRACK_VARIANT_COUNT; i++)
+        {
+            string number = (i + 1).ToString("00");
+            Texture2D texture = GetOrCreateCrackTexture($"{CRACK_TEXTURE_FOLDER}/T_Wall_Crack_Big_{number}.asset", RANDOM_SEED + 500 + i * 47, true, report);
+            bigMaterials[i] = GetOrCreateCrackMaterial($"{CRACK_MATERIAL_FOLDER}/M_Wall_Crack_Big_{number}.mat", texture, report);
         }
 
         AssetDatabase.SaveAssets();
-        return materials;
     }
 
     /// <summary>
     /// ひび割れの模様を描いたテクスチャ。真ん中の当たった跡から、太い割れ目が枝分かれしながら外へ伸びる。
     /// 割れ目以外は透明 (アルファ 0)。マテリアルのアルファの切り抜きで模様だけが見える。
     /// </summary>
-    private static Texture2D GetOrCreateCrackTexture(string path, int seed, StringBuilder report)
+    /// <param name="isBig">true なら板いっぱいの大きなひび (割れ目が板の端まで届く)。</param>
+    private static Texture2D GetOrCreateCrackTexture(string path, int seed, bool isBig, StringBuilder report)
     {
-        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-
-        if (texture != null)
-        {
-            return texture;
-        }
-
         int size = CRACK_TEXTURE_SIZE;
         Color32[] pixels = new Color32[size * size];
         System.Random random = new System.Random(seed);
         Vector2 center = new Vector2(size * 0.5f, size * 0.5f);
 
-        // 当たった跡 (真ん中の小さなくぼみ)。
-        StampDisc(pixels, size, center, size * 0.025f);
+        // 大きなひびは当たった跡を真ん中から少しずらし、割れ目を端まで届かせる。
+        if (isBig)
+        {
+            center += new Vector2(((float)random.NextDouble() - 0.5f) * size * 0.2f, ((float)random.NextDouble() - 0.5f) * size * 0.2f);
+        }
 
-        int branchCount = 5 + random.Next(3);
+        // 当たった跡 (真ん中の小さなくぼみ)。
+        StampDisc(pixels, size, center, size * (isBig ? 0.03f : 0.025f));
+
+        // 細い線をたくさんではなく、太い割れ目を数本だけ伸ばす。
+        int branchCount = isBig ? 4 + random.Next(2) : 3 + random.Next(2);
+        float width = size * (isBig ? 0.016f : 0.02f);
 
         for (int i = 0; i < branchCount; i++)
         {
             float angle = (i + (float)random.NextDouble() * 0.6f) / branchCount * Mathf.PI * 2f;
-            DrawCrackBranch(pixels, size, center, angle, size * 0.011f, size * (0.3f + (float)random.NextDouble() * 0.17f), random, 0);
+            float length = isBig
+                ? size * (0.45f + (float)random.NextDouble() * 0.17f)
+                : size * (0.28f + (float)random.NextDouble() * 0.14f);
+            DrawCrackBranch(pixels, size, center, angle, width, length, random, 0, 0.05);
         }
 
-        texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
+        // 前に作ったテクスチャがあれば、模様だけ描き直す (マテリアルからのつながりはそのまま)。
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        bool isNew = texture == null || !texture.isReadable || texture.width != size || texture.height != size || texture.format != TextureFormat.RGBA32;
+
+        if (isNew)
         {
-            name = System.IO.Path.GetFileNameWithoutExtension(path),
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Trilinear,
-        };
+            if (texture != null)
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
+
+            texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = System.IO.Path.GetFileNameWithoutExtension(path),
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+            };
+        }
+
         texture.SetPixels32(pixels);
         texture.Apply(true);
 
-        AssetDatabase.CreateAsset(texture, path);
-        report.AppendLine($"・{path} を作った。");
+        if (isNew)
+        {
+            AssetDatabase.CreateAsset(texture, path);
+            report.AppendLine($"・{path} を作った。");
+        }
+        else
+        {
+            EditorUtility.SetDirty(texture);
+            report.AppendLine($"・{path} の模様を描き直した。");
+        }
+
         return texture;
     }
 
-    /// <summary>割れ目を1本、少しずつ向きを変えながら伸ばす。途中で細い枝を出す。</summary>
-    private static void DrawCrackBranch(Color32[] pixels, int size, Vector2 start, float angle, float width, float length, System.Random random, int depth)
+    /// <summary>
+    /// 割れ目を1本伸ばす。1区間ごとに長さと向きをばらつかせてギザギザにし、先へ行くほど細くする。
+    /// ときどき細い枝を1段だけ出す。
+    /// </summary>
+    private static void DrawCrackBranch(Color32[] pixels, int size, Vector2 start, float angle, float width, float length, System.Random random, int depth, double branchChance)
     {
         Vector2 point = start;
         float travelled = 0f;
-        float step = size * 0.012f;
+        float baseAngle = angle;
 
         while (travelled < length)
         {
-            angle += ((float)random.NextDouble() - 0.5f) * 0.7f;
-            Vector2 next = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * step;
+            float step = size * (0.03f + (float)random.NextDouble() * 0.035f);
+            float segmentAngle = baseAngle + ((float)random.NextDouble() - 0.5f) * 1f;
+            baseAngle += ((float)random.NextDouble() - 0.5f) * 0.25f;
+
+            Vector2 next = point + new Vector2(Mathf.Cos(segmentAngle), Mathf.Sin(segmentAngle)) * step;
             float progress = travelled / length;
-            float radius = Mathf.Max(size * 0.0025f, width * (1f - progress * 0.8f));
+            float radius = Mathf.Max(size * 0.003f, width * (1f - progress * 0.85f));
 
             DrawLine(pixels, size, point, next, radius);
 
-            if (depth < 2 && random.NextDouble() < 0.12)
+            if (depth < 1 && random.NextDouble() < branchChance)
             {
                 float side = random.NextDouble() < 0.5 ? -1f : 1f;
-                DrawCrackBranch(pixels, size, next, angle + side * (0.5f + (float)random.NextDouble() * 0.6f), radius * 0.7f, (length - travelled) * 0.5f, random, depth + 1);
+                DrawCrackBranch(pixels, size, next, baseAngle + side * (0.6f + (float)random.NextDouble() * 0.5f), radius * 0.65f, (length - travelled) * 0.45f, random, depth + 1, branchChance);
             }
 
             point = next;

@@ -104,6 +104,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private void Die()
     {
         _isDead = true;
+        EnemyKillCounter.Add();
         OnDied?.Invoke();
     }
 
