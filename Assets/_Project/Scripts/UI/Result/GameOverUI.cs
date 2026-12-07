@@ -1,3 +1,4 @@
+using Bomb.Core;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -115,7 +116,7 @@ public class GameOverUI : MonoBehaviour
         if (_timer != null)
         {
             _timer.OnTimeUp += HandleTimeUp;
-            _timer.OnBombTimeUp += HandleBombTimeUp;
+
         }
 
         if (_hpUI != null)
@@ -183,6 +184,18 @@ public class GameOverUI : MonoBehaviour
     public void OnBackToTitle()
     {
         LoadScene(_titleSceneName, false);
+    }
+
+    public void SetGameOver(bool set)
+    {
+        if (set)
+        {
+            _timer.OnBombTimeUp += HandleBombTimeUp;
+        }
+        else
+        {
+            _timer.OnBombTimeUp -= HandleBombTimeUp;
+        }
     }
 
     // ==========================================
