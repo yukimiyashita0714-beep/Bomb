@@ -172,6 +172,7 @@ public class ItemRecovery : MonoBehaviour
 
         if (GetItem)
         {
+            PlayerEffect();
             ItemEffect();
             Destroy(gameObject);
         }
@@ -180,6 +181,18 @@ public class ItemRecovery : MonoBehaviour
     private void ChangeState(ItemState state)
     {
         _state = state;
+    }
+
+    private void PlayerEffect()
+    {
+        switch (_itemKind)
+        {
+            case ItemKind.Recovery:
+
+                _player?.GetComponentInChildren<PlayerEffect>().Play((PlayerEffect.Particle)_itemKind);
+
+                break;
+        }
     }
 
     private void ItemEffect()
