@@ -81,7 +81,16 @@ public class TitleUI : MonoBehaviour
             return;
         }
 
-        _fadeOutUI.StartFadeOut(StartGame);
+        FadeOutUI fadeOutUI = GetFadeOutUI();
+
+        // フェードが見つからないときは、押しても何も起きない状態にしないよう直接読み込む
+        if (fadeOutUI == null)
+        {
+            StartCoroutine(StartGame());
+            return;
+        }
+
+        fadeOutUI.StartFadeOut(StartGame);
     }
 
     /// <summary>「QUIT」ボタン用。ゲームを終える。エディタでは再生を止める。</summary>
@@ -112,6 +121,22 @@ public class TitleUI : MonoBehaviour
         operation.allowSceneActivation = true;
 
         yield return operation;
+    }
+
+    /// <summary>
+    /// 使うフェードを返す。
+    /// FadeOutUI は DontDestroyOnLoad で残り続けるので、2回目にタイトルへ戻ると
+    /// このシーンに置いた方は FadeOutUI 側の Awake で消される。
+    /// そのため、残っている方 (FadeOutUI.Instance) を優先して使う。
+    /// </summary>
+    private FadeOutUI GetFadeOutUI()
+    {
+        if (FadeOutUI.Instance != null)
+        {
+            return FadeOutUI.Instance;
+        }
+
+        return _fadeOutUI;
     }
 
     /// <summary>

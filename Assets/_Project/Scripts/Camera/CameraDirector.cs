@@ -111,8 +111,11 @@ public class CameraDirector : MonoBehaviour
             _fadeOutUI = FindFirstObjectByType<FadeOutUI>();
         }
 
-        //フェードアウトが終わったら始める
-        yield return new WaitUntil(() => !_fadeOutUI.Fade);
+        // タイトルを通らずに直接再生したときはフェードが無いので、待たずに始める
+        if (_fadeOutUI != null)
+        {
+            yield return new WaitUntil(() => _fadeOutUI == null || !_fadeOutUI.Fade);
+        }
 
         _animator.SetInteger("Stage", (int)_stage);
         _animator.SetTrigger("MainTarget");
