@@ -1,11 +1,13 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 投擲のチャージ量とクールタイムをリング状のゲージで表示する。
-/// 下地のグレーは常に出し、その上に黄緑を Radial360 で重ねるので、
-/// 「緑が出ている＝チャージ中」が一目で分かる。
-/// 投擲キーを押している間だけ、アルファをフェードさせて出し入れする。
+/// 投擲のチャージ量とクールタイムを、SF のホログラム風リングで表示する。
+/// 下地のリングは常に薄く出し、その上に Radial360 で塗りを重ねるので、
+/// 「明るく光っている区切り＝溜まった分」が一目で分かる。
+/// チャージ中は黄緑 → 水色 → 強い青とだんだん色が変わりながら真ん中に % を出し、満タンで MAX が脈打ち、クールタイム中は RELOAD を出す。
+/// チャージ中とクールタイム中だけ、アルファをフェードさせて出し入れする。
 /// </summary>
 [RequireComponent(typeof(CanvasGroup))]
 [DisallowMultipleComponent]
@@ -19,11 +21,17 @@ public class ChargeGaugeUI : MonoBehaviour
     [SerializeField, Tooltip("表示対象の投擲コンポーネント")]
     private PlayerThrower _thrower;
 
-    [SerializeField, Tooltip("下地のリング（グレー）")]
+    [SerializeField, Tooltip("下地のリング（区切り入り）")]
     private Image _background;
 
-    [SerializeField, Tooltip("上に重ねるリング（黄緑）。Image Type は Filled / Radial360")]
+    [SerializeField, Tooltip("上に重ねるリング（区切り入り）。Image Type は Filled / Radial360")]
     private Image _fill;
+
+    [SerializeField, Tooltip("真ん中に出す文字。未設定なら文字は出さない")]
+    private TMP_Text _label;
+
+    [SerializeField, Tooltip("状態に合わせて色を変える飾り（外枠のリングや四隅の L 字など）。空でもよい")]
+    private Graphic[] _accentGraphics;
 
     [Header("Follow")]
     [SerializeField, Tooltip("プレイヤーに追従させる。切るとその場に固定される")]
@@ -45,20 +53,39 @@ public class ChargeGaugeUI : MonoBehaviour
     private float _fadeOutDuration = 0.5f;
 
     [Header("Colors")]
-    [SerializeField, Tooltip("チャージ中の色")]
-    private Color _chargingColor = Color.white;
+    [SerializeField, Tooltip("チャージを始めたときの色。溜まるほど 水色 → 満タンの青 に近づく")]
+    private Color _chargeStartColor = new Color(0.6f, 1f, 0.2f, 1f);
 
-    [SerializeField, Tooltip("チャージが満タンになったときの色")]
-    private Color _fullChargeColor = new Color(1f, 0.95f, 0.3f);
+    [SerializeField, Tooltip("チャージが半分のときの色。HUD のホログラム色とそろえる")]
+    private Color _chargingColor = new Color(0.25f, 0.9f, 1f, 1f);
+
+    [SerializeField, Tooltip("チャージが満タンになったときの色。赤だと「ダメ」に見えるので、水色を強めた青にする")]
+    private Color _fullChargeColor = new Color(0.2f, 0.5f, 1f, 1f);
 
     [SerializeField, Tooltip("クールタイムの回復表示に使う色。チャージと区別できるよう薄くする")]
-    private Color _cooldownColor = new Color(1f, 1f, 1f, 0.25f);
+    private Color _cooldownColor = new Color(0.25f, 0.9f, 1f, 0.35f);
 
     [SerializeField, Tooltip("待機中の下地の色")]
-    private Color _idleBackgroundColor = new Color(1f, 1f, 1f, 0.8f);
+    private Color _idleBackgroundColor = new Color(0.25f, 0.9f, 1f, 0.12f);
 
     [SerializeField, Tooltip("チャージ中・クールタイム中の下地の色")]
-    private Color _activeBackgroundColor = Color.white;
+    private Color _activeBackgroundColor = new Color(0.25f, 0.9f, 1f, 0.22f);
+
+    [Header("Label")]
+    [SerializeField, Tooltip("満タンのときに出す文字")]
+    private string _fullChargeText = "MAX";
+
+    [SerializeField, Tooltip("クールタイム中に出す文字")]
+    private string _cooldownText = "RELOAD";
+
+    [Header("Full Charge")]
+    [SerializeField, Tooltip("満タンのときに脈打つ速さ (1 秒あたりの回数)")]
+    [Range(0f, 10f)]
+    private float _fullChargeBlinkRate = 2.5f;
+
+    [SerializeField, Tooltip("脈打ちで一番暗くなったときの明るさ。1 で脈打たない。下げすぎると警告の点滅に見える")]
+    [Range(0f, 1f)]
+    private float _fullChargeBlinkMin = 0.75f;
 
     [Header("Scale")]
     [SerializeField, Tooltip("チャージ最大のときのゲージの大きさ。1 で拡大しない")]
@@ -74,6 +101,11 @@ public class ChargeGaugeUI : MonoBehaviour
 
     private RectTransform _rectTransform;
     private CanvasGroup _canvasGroup;
+
+    /// <summary>今の状態の色。点滅はこの色の明るさを上下させる。</summary>
+    private Color _stateColor;
+
+    private bool _isFullCharge;
 
     // ==========================================
     // Unity Messages
@@ -137,6 +169,7 @@ public class ChargeGaugeUI : MonoBehaviour
         }
 
         UpdateFade();
+        UpdateFullChargeBlink();
     }
 
     // ==========================================
@@ -152,9 +185,12 @@ public class ChargeGaugeUI : MonoBehaviour
             return;
         }
 
+        _isFullCharge = ratio >= FULL_CHARGE_THRESHOLD;
+
         _fill.fillAmount = ratio;
-        _fill.color = ratio >= FULL_CHARGE_THRESHOLD ? _fullChargeColor : _chargingColor;
         _background.color = _activeBackgroundColor;
+        ApplyStateColor(GetChargeColor(ratio));
+        SetLabel(_isFullCharge ? _fullChargeText : $"{Mathf.FloorToInt(ratio * 100f)}%");
 
         // 溜まるほどゲージ自体を大きくする。色の変化だけより「溜めている」が伝わる。
         _rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, _fullChargeScale, ratio);
@@ -174,21 +210,105 @@ public class ChargeGaugeUI : MonoBehaviour
             return;
         }
 
+        _isFullCharge = false;
+
         // 残り時間ではなく「回復した分」を満たしていく。満ちたら投げられる、と読める。
         _fill.fillAmount = 1f - ratio;
-        _fill.color = _cooldownColor;
         _background.color = _activeBackgroundColor;
+        ApplyStateColor(_cooldownColor);
+        SetLabel(_cooldownText);
         _rectTransform.localScale = Vector3.one;
     }
 
     private void ShowIdle()
     {
+        _isFullCharge = false;
+
         _fill.fillAmount = 0f;
         _background.color = _idleBackgroundColor;
+        ApplyStateColor(_chargeStartColor);
+        SetLabel(string.Empty);
         _rectTransform.localScale = Vector3.one;
     }
 
-    /// <summary>投擲キーを押している間と、クールタイム中は表示する。</summary>
+    /// <summary>
+    /// チャージ量に合わせた色。前半で黄緑 → 水色、後半で水色 → 満タンの青へ、だんだん変える。
+    /// 途中で急に色が切り替わらないので、溜まっていく感じが伝わる。
+    /// </summary>
+    private Color GetChargeColor(float ratio)
+    {
+        if (ratio < 0.5f)
+        {
+            return Color.Lerp(_chargeStartColor, _chargingColor, ratio * 2f);
+        }
+
+        return Color.Lerp(_chargingColor, _fullChargeColor, (ratio - 0.5f) * 2f);
+    }
+
+    /// <summary>塗り・文字・飾りを同じ色にそろえる。</summary>
+    private void ApplyStateColor(Color color)
+    {
+        _stateColor = color;
+        SetStateGraphicsColor(color);
+    }
+
+    private void SetStateGraphicsColor(Color color)
+    {
+        _fill.color = color;
+
+        if (_label != null)
+        {
+            // 文字は薄いと読めないので、クールタイムの薄い色でもしっかり出す。
+            _label.color = new Color(color.r, color.g, color.b, 1f);
+        }
+
+        if (_accentGraphics == null)
+        {
+            return;
+        }
+
+        foreach (Graphic graphic in _accentGraphics)
+        {
+            if (graphic == null)
+            {
+                continue;
+            }
+
+            // 飾りごとの濃さ（アルファ）は残し、色だけ差し替える。
+            graphic.color = new Color(color.r, color.g, color.b, graphic.color.a);
+        }
+    }
+
+    private void SetLabel(string text)
+    {
+        if (_label != null)
+        {
+            _label.text = text;
+        }
+    }
+
+    /// <summary>満タンの間だけ、色の明るさをゆっくり上下させて「今離せば最大威力」を知らせる。</summary>
+    private void UpdateFullChargeBlink()
+    {
+        if (!_isFullCharge)
+        {
+            return;
+        }
+
+        // 0〜1 を行き来させる。unscaledTime なのでヒットストップ中も点滅は止まらない。
+        float wave = (Mathf.Sin(Time.unscaledTime * _fullChargeBlinkRate * Mathf.PI * 2f) + 1f) * 0.5f;
+        float brightness = Mathf.Lerp(_fullChargeBlinkMin, 1f, wave);
+
+        Color color = new Color(
+            _stateColor.r * brightness,
+            _stateColor.g * brightness,
+            _stateColor.b * brightness,
+            _stateColor.a);
+
+        SetStateGraphicsColor(color);
+    }
+
+    /// <summary>チャージ中と、クールタイム中は表示する。</summary>
     private bool ShouldShow()
     {
         // クールタイム中は押していなくても出す。待ち時間が見えないと次を投げる判断ができない。
@@ -197,9 +317,9 @@ public class ChargeGaugeUI : MonoBehaviour
             return true;
         }
 
-        // 押しっぱなし判定はキー入力から取る。クールタイム中は IsCharging が立たないため、
-        // それだけではクールタイム明けを待っている間を見せられない。
-        return _thrower.IsThrowHeld || _thrower.IsCharging;
+        // キーを押しているかどうかでは判定しない。クールタイム中から押しっぱなしにすると、
+        // 明けてもチャージは始まらない（押し直しが要る）ので、空のリングが出たまま残ってしまう。
+        return _thrower.IsCharging;
     }
 
     private void UpdateFade()
