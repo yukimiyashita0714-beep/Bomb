@@ -15,6 +15,8 @@ namespace Bomb.Battle
         // ==========================================
 
         [SerializeField] private BombEvent _bombEvent;
+        [SerializeField] private ResultUI _resultUI;
+        [SerializeField] private GameOverUI _gameOverUI;
 
         // ==========================================
         // Private Fields
@@ -69,6 +71,8 @@ namespace Bomb.Battle
                 return;
             }
 
+            _resultUI.SetClear(true);
+            _gameOverUI.SetGameOver(false);
             playerDamageReciever.SetInvincible(true);
         }
 
@@ -81,6 +85,8 @@ namespace Bomb.Battle
                 return;
             }
 
+            _resultUI.SetClear(false);
+            _gameOverUI.SetGameOver(true);
             playerDamageReciever.SetInvincible(false);
         }
 

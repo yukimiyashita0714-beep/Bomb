@@ -97,8 +97,6 @@ public class ResultUI : MonoBehaviour
             Debug.LogWarning("BombEventをアタッチして～");
             return;
         }
-
-        _bombEvent.OnEscape += Result;
     }
 
     private void OnDisable()
@@ -144,6 +142,18 @@ public class ResultUI : MonoBehaviour
     {
         _destroyBlockCount--;
         _destroyBlockText.text = $"Destroy Block Count : {_destroyBlockCount}";
+    }
+
+    public void SetClear(bool set)
+    {
+        if (set)
+        {
+            _bombEvent.OnEscape += Result;
+        }
+        else
+        {
+            _bombEvent.OnEscape -= Result;
+        }
     }
 
     // ==========================================
