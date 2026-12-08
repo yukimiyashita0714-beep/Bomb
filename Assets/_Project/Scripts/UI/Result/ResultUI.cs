@@ -108,6 +108,11 @@ public class ResultUI : MonoBehaviour
         }
 
         _bombEvent.OnEscape -= Result;
+
+        if (_timer != null)
+        {
+            _timer.OnBombTimeUp -= Result;
+        }
     }
 
     // ==========================================
@@ -144,15 +149,35 @@ public class ResultUI : MonoBehaviour
         _destroyBlockText.text = $"Destroy Block Count : {_destroyBlockCount}";
     }
 
+    /// <summary>
+    /// 出口の中にいるかを切り替える。中にいる間は、起爆したときに加えて、
+    /// 脱出の時間が切れたときもクリアのリザルトを出す。
+    /// </summary>
     public void SetClear(bool set)
     {
-        if (set)
+        if (_timer == null)
         {
-            _bombEvent.OnEscape += Result;
+            _timer = FindAnyObjectByType<TimerUI>();
         }
-        else
+
+        // 出入りをくり返しても二重に登録されないよう、いったん外してから付け直す
+        _bombEvent.OnEscape -= Result;
+
+        if (_timer != null)
         {
-            _bombEvent.OnEscape -= Result;
+            _timer.OnBombTimeUp -= Result;
+        }
+
+        if (!set)
+        {
+            return;
+        }
+
+        _bombEvent.OnEscape += Result;
+
+        if (_timer != null)
+        {
+            _timer.OnBombTimeUp += Result;
         }
     }
 

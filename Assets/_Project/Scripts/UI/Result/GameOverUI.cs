@@ -117,6 +117,8 @@ public class GameOverUI : MonoBehaviour
         {
             _timer.OnTimeUp += HandleTimeUp;
 
+            // 出口に入る前に脱出の時間が切れたときも失敗画面を出せるよう、最初から受け取っておく
+            _timer.OnBombTimeUp += HandleBombTimeUp;
         }
 
         if (_hpUI != null)
@@ -186,15 +188,22 @@ public class GameOverUI : MonoBehaviour
         LoadScene(_titleSceneName, false);
     }
 
+    /// <summary>
+    /// 脱出の時間切れでゲームオーバーにするかを切り替える。出口の中にいる間は false にする。
+    /// </summary>
     public void SetGameOver(bool set)
     {
+        if (_timer == null)
+        {
+            return;
+        }
+
+        // 二重に登録して 2 回呼ばれないよう、いったん外してから付け直す
+        _timer.OnBombTimeUp -= HandleBombTimeUp;
+
         if (set)
         {
             _timer.OnBombTimeUp += HandleBombTimeUp;
-        }
-        else
-        {
-            _timer.OnBombTimeUp -= HandleBombTimeUp;
         }
     }
 
