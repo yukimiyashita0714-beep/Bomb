@@ -39,6 +39,25 @@ namespace Bomb.Battle
         // Unity Messages
         // ==========================================
 
+        private void Awake()
+        {
+            // シーンを作り直したときなどに参照が外れていても動くよう、未設定ならシーンから探す
+            if (_resultUI == null)
+            {
+                _resultUI = FindAnyObjectByType<ResultUI>();
+            }
+
+            if (_gameOverUI == null)
+            {
+                _gameOverUI = FindAnyObjectByType<GameOverUI>();
+            }
+
+            if (_resultUI == null || _gameOverUI == null)
+            {
+                Debug.LogWarning($"[{nameof(ExplosionArea)}] ResultUI か GameOverUI がシーンに無いため、リザルトが出ない。", this);
+            }
+        }
+
         private void OnEnable()
         {
             if (_bombEvent == null)
@@ -71,8 +90,15 @@ namespace Bomb.Battle
                 return;
             }
 
-            _resultUI.SetClear(true);
-            _gameOverUI.SetGameOver(false);
+            if (_resultUI != null)
+            {
+                _resultUI.SetClear(true);
+            }
+
+            if (_gameOverUI != null)
+            {
+                _gameOverUI.SetGameOver(false);
+            }
             playerDamageReciever.SetInvincible(true);
         }
 
@@ -85,8 +111,15 @@ namespace Bomb.Battle
                 return;
             }
 
-            _resultUI.SetClear(false);
-            _gameOverUI.SetGameOver(true);
+            if (_resultUI != null)
+            {
+                _resultUI.SetClear(false);
+            }
+
+            if (_gameOverUI != null)
+            {
+                _gameOverUI.SetGameOver(true);
+            }
             playerDamageReciever.SetInvincible(false);
         }
 
@@ -108,6 +141,22 @@ namespace Bomb.Battle
             {
                 Debug.LogWarning("BombEventをアタッチして～");
                 return;
+            }
+
+            // 起爆できるのは出口のそばにいるときだけなので、出口の当たり判定 (OnTriggerEnter) が
+            // 取れていなくても、ここでクリアのリザルトを受け取れるようにしておく
+            if (_resultUI != null)
+            {
+                _resultUI.SetClear(true);
+            }
+            else
+            {
+                Debug.LogWarning($"[{nameof(ExplosionArea)}] ResultUI が無いため、クリアのリザルトが出ない。", this);
+            }
+
+            if (_gameOverUI != null)
+            {
+                _gameOverUI.SetGameOver(false);
             }
 
             // 先に脱出成功を知らせてから爆発させる。
