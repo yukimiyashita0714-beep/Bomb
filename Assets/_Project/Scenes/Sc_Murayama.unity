@@ -12716,11 +12716,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 56844134498714862, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6
+      value: -1.3
       objectReference: {fileID: 0}
     - target: {fileID: 56844134498714862, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 114
+      value: 135.8
       objectReference: {fileID: 0}
     - target: {fileID: 56844134498714862, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -12754,6 +12754,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainTarget (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 2959847781112074760, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 8696903476123416031, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
+      propertyPath: _player
+      value: 
+      objectReference: {fileID: 37586606}
+    - target: {fileID: 8696903476123416031, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
+      propertyPath: _mainTarget
+      value: 
+      objectReference: {fileID: 1753285497}
     - target: {fileID: 9059675422293025729, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
       propertyPath: _resultUI
       value: 
@@ -14456,16 +14468,23 @@ MonoBehaviour:
   _thrower: {fileID: 37586608}
   _background: {fileID: 1804251985}
   _fill: {fileID: 887629823}
+  _label: {fileID: 0}
+  _accentGraphics: []
   _followTarget: 1
   _localOffset: {x: -0.7, y: 1, z: -0.3}
   _camera: {fileID: 1329420853}
   _fadeInDuration: 0.2
   _fadeOutDuration: 0.5
+  _chargeStartColor: {r: 0.6, g: 1, b: 0.2, a: 1}
   _chargingColor: {r: 1, g: 1, b: 1, a: 1}
   _fullChargeColor: {r: 1, g: 0.95, b: 0.3, a: 1}
   _cooldownColor: {r: 1, g: 1, b: 1, a: 0.25}
   _idleBackgroundColor: {r: 1, g: 1, b: 1, a: 0.8}
   _activeBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  _fullChargeText: MAX
+  _cooldownText: RELOAD
+  _fullChargeBlinkRate: 2.5
+  _fullChargeBlinkMin: 0.75
   _fullChargeScale: 1.25
 --- !u!1 &997881271
 GameObject:
@@ -22944,8 +22963,8 @@ MonoBehaviour:
   _animator: {fileID: 1506476263}
   _bombEvent: {fileID: 1246406064}
   _timerText: {fileID: 1051154763}
-  _limitTime: 180
-  _bombLimitTime: 40
+  _limitTime: 999
+  _bombLimitTime: 999
   _gameOverDelay: 2
   _useWarningColor: 1
   _normalTextColor: {r: 1, g: 1, b: 1, a: 1}
@@ -23788,6 +23807,15 @@ MonoBehaviour:
   - {fileID: 1481320467}
   - {fileID: 1114593780}
   - {fileID: 1571016777}
+  _gridOverlay: {fileID: 0}
+  _scanlineOverlay: {fileID: 0}
+  _gridCellSize: 64
+  _scanlineSpacing: 4
+  _screenRoot: {fileID: 0}
+  _powerOffFlash: {fileID: 0}
+  _squeezeSeconds: 0.12
+  _shrinkSeconds: 0.14
+  _lineThickness: 4
   _fadeInSeconds: 0.12
   _panelInSeconds: 0.22
   _decodeSeconds: 0.45
@@ -25005,9 +25033,27 @@ MonoBehaviour:
   _reasonText: {fileID: 2078976210}
   _statsPanel: {fileID: 1943213512}
   _statsGroup: {fileID: 1943213509}
-  _blocksValue: {fileID: 563540259}
-  _subTargetsValue: {fileID: 2134451018}
-  _timeValue: {fileID: 596715832}
+  _plantRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _escapeRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _enemyRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _subTargetRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _clearBonusRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _subTargetHighlight: {fileID: 0}
   _scoreValue: {fileID: 32141220}
   _rankRoot: {fileID: 473905979}
   _rankGroup: {fileID: 473905976}
@@ -25736,6 +25782,17 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1753285497 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9059675422293025729, guid: 1e2df35c5d6b4534c8f502e52e4ff9c6, type: 3}
+  m_PrefabInstance: {fileID: 840027194}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49140066adb351e40a7f2d66113463ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.MainTarget
 --- !u!1 &1767017754
 GameObject:
   m_ObjectHideFlags: 0
@@ -28580,6 +28637,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.ExplosionArea
   _bombEvent: {fileID: 1246406064}
+  _resultUI: {fileID: 637614638}
+  _gameOverUI: {fileID: 1741314929}
 --- !u!114 &1993552100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28592,7 +28651,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5cd720748a55d14197d0db613470cfb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.EscapeExitBeacon
-  _bombEvent: {fileID: 0}
+  _bombEvent: {fileID: 1246406064}
   _visualRoot: {fileID: 1100899505}
   _pillar: {fileID: 1592182048}
   _light: {fileID: 903930372}
@@ -29174,9 +29233,27 @@ MonoBehaviour:
   _reasonText: {fileID: 900183027}
   _statsPanel: {fileID: 526582620}
   _statsGroup: {fileID: 526582617}
-  _blocksValue: {fileID: 6263381}
-  _subTargetsValue: {fileID: 1069732400}
-  _timeValue: {fileID: 1398549937}
+  _plantRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _escapeRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _enemyRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _subTargetRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _clearBonusRow:
+    Group: {fileID: 0}
+    Formula: {fileID: 0}
+    Points: {fileID: 0}
+  _subTargetHighlight: {fileID: 0}
   _scoreValue: {fileID: 804657846}
   _rankRoot: {fileID: 997881275}
   _rankGroup: {fileID: 997881272}
