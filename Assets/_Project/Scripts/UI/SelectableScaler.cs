@@ -84,6 +84,7 @@ namespace Bomb.UI
         public void OnSelect(BaseEventData eventData)
         {
             SetSelected(true);
+            SEEvents.PlayOneShot(SEType.UISelect);
         }
 
         /// <summary>選択が外れたら元の大きさに戻す。</summary>

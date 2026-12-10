@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Bomb.UI;
 
 /// <summary>
 /// SEEvents を購読して効果音を鳴らす。シーンの === SYSTEMS === の下に1つだけ置く。
@@ -82,6 +86,10 @@ public class SEManager : MonoBehaviour
 
     private float _sfxVolume;
 
+    private readonly List<Button> _uiButtons = new List<Button>();
+
+    private GameObject _lastSelectedObject;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -122,12 +130,33 @@ public class SEManager : MonoBehaviour
         SEEvents.OnOneShotRequested += HandleOneShot;
         SEEvents.OnLoopStartRequested += HandleStartLoop;
         SEEvents.OnLoopStopRequested += HandleStopLoop;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
     private void Start()
     {
         // AudioMixer.SetFloat は Awake で呼ぶと反映されないことがあるので Start で入れる。
         ApplySfxVolume();
+        RegisterSceneButtons();
+    }
+
+    private void Update()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        GameObject selectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+        if (selectedObject == _lastSelectedObject)
+        {
+            return;
+        }
+
+        _lastSelectedObject = selectedObject;
+        if (selectedObject != null
+            && !selectedObject.TryGetComponent<SelectableScaler>(out _)
+            && selectedObject.TryGetComponent(out Selectable selectable)
+            && selectable.IsInteractable())
+        {
+            SEEvents.PlayOneShot(SEType.UISelect);
+        }
     }
 
     private void OnDestroy()
@@ -142,6 +171,8 @@ public class SEManager : MonoBehaviour
         SEEvents.OnOneShotRequested -= HandleOneShot;
         SEEvents.OnLoopStartRequested -= HandleStartLoop;
         SEEvents.OnLoopStopRequested -= HandleStopLoop;
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        UnregisterSceneButtons();
 
         // 発生源の子にしたループは自分と一緒に消えないので、ここで消す。
         StopAllLoops();
@@ -177,6 +208,46 @@ public class SEManager : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RegisterSceneButtons();
+        _lastSelectedObject = null;
+    }
+
+    private void RegisterSceneButtons()
+    {
+        UnregisterSceneButtons();
+        Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Button button in buttons)
+        {
+            if (button == null)
+            {
+                continue;
+            }
+
+            button.onClick.AddListener(PlayUIConfirm);
+            _uiButtons.Add(button);
+        }
+    }
+
+    private void UnregisterSceneButtons()
+    {
+        foreach (Button button in _uiButtons)
+        {
+            if (button != null)
+            {
+                button.onClick.RemoveListener(PlayUIConfirm);
+            }
+        }
+
+        _uiButtons.Clear();
+    }
+
+    private void PlayUIConfirm()
+    {
+        SEEvents.PlayOneShot(SEType.UIConfirm);
+    }
 
     private void HandleOneShot(SEType type, bool is3D, Vector3 position, float volume)
     {

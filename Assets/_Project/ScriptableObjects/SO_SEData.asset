@@ -27,6 +27,28 @@ MonoBehaviour:
     _pitchMax: 1.05
     _maxSimultaneous: 4
     _outputOverride: {fileID: 0}
+  - _type: 14
+    _playMode: 0
+    _clips:
+    - _clip: {fileID: 8300000, guid: 98b37ccdd4b54df99c8c2e387132c7be, type: 3}
+      _startSeconds: 0
+      _delaySeconds: 0
+    _volume: 1
+    _pitchMin: 1
+    _pitchMax: 1
+    _maxSimultaneous: 4
+    _outputOverride: {fileID: 0}
+  - _type: 15
+    _playMode: 0
+    _clips:
+    - _clip: {fileID: 8300000, guid: 0440f669df4745549837faec274f960e, type: 3}
+      _startSeconds: 0
+      _delaySeconds: 0
+    _volume: 1
+    _pitchMin: 1
+    _pitchMax: 1
+    _maxSimultaneous: 4
+    _outputOverride: {fileID: 0}
   - _type: 4
     _playMode: 1
     _clips:
