@@ -1,3 +1,4 @@
+using Bomb.Battle;
 using Bomb.Core;
 using System.Collections;
 using TMPro;

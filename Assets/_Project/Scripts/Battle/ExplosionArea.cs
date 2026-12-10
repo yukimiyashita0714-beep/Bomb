@@ -14,6 +14,9 @@ namespace Bomb.Battle
         // Serialize Fields
         // ==========================================
 
+        [SerializeField] private CameraDirector _cameraDirector;
+
+        [SerializeField] private SubCameraScreen _subCameraScreen;
         [SerializeField] private BombEvent _bombEvent;
         [SerializeField] private ResultUI _resultUI;
         [SerializeField] private GameOverUI _gameOverUI;
@@ -34,6 +37,13 @@ namespace Bomb.Battle
         public bool IsInteractable => _isMainBombPlanted && 0 < _bombPlantCount;
 
         public InteractKind InteractKind => InteractKind.BombExplosion;
+
+        // ==========================================
+        // Event
+        // ==========================================
+
+        public event Action InPlayer;
+        public event Action OutPlayer;
 
         // ==========================================
         // Unity Messages
@@ -66,6 +76,11 @@ namespace Bomb.Battle
                 return;
             }
 
+            if (_cameraDirector == null)
+            {
+                _cameraDirector = FindAnyObjectByType<CameraDirector>();
+            }
+
             _bombEvent.OnPlant += HandlePlant;
             _bombEvent.OnExplosion += HandleExplosion;
         }
@@ -83,12 +98,21 @@ namespace Bomb.Battle
 
         private void OnTriggerEnter(Collider other)
         {
+            if (!_isMainBombPlanted)
+            {
+                return;
+            }
+
             var playerDamageReciever = other.gameObject.GetComponent<PlayerDamageReceiver>();
 
             if (playerDamageReciever == null)
             {
                 return;
             }
+
+            //êGÇÍÇΩå„
+
+            InPlayer?.Invoke();
 
             if (_resultUI != null)
             {
@@ -99,17 +123,37 @@ namespace Bomb.Battle
             {
                 _gameOverUI.SetGameOver(false);
             }
+
+            if (_cameraDirector != null)
+            {
+                _cameraDirector.OnExitCamera();
+            }
+
+            if (_subCameraScreen != null)
+            {
+                _subCameraScreen.EnableSubCamera();
+            }
+
             playerDamageReciever.SetInvincible(true);
         }
 
         private void OnTriggerExit(Collider other)
         {
+            if (!_isMainBombPlanted)
+            {
+                return;
+            }
+
             var playerDamageReciever = other.gameObject.GetComponent<PlayerDamageReceiver>();
 
             if (playerDamageReciever == null)
             {
                 return;
             }
+
+            //ó£ÇÍÇΩå„
+
+            OutPlayer?.Invoke();
 
             if (_resultUI != null)
             {
@@ -120,6 +164,17 @@ namespace Bomb.Battle
             {
                 _gameOverUI.SetGameOver(true);
             }
+
+            if (_cameraDirector != null)
+            {
+                _cameraDirector.OnMainCamera();
+            }
+
+            if (_subCameraScreen != null)
+            {
+                _subCameraScreen.DisableSubCamera();
+            }
+
             playerDamageReciever.SetInvincible(false);
         }
 

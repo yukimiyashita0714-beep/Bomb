@@ -155,6 +155,20 @@ public class CameraDirector : MonoBehaviour
     }
 
     // ==========================================
+    // Public Methods
+    // ==========================================
+
+    public void OnMainCamera()
+    {
+        _animator.SetTrigger("Main");
+    }
+
+    public void OnExitCamera()
+    {
+        _animator.SetTrigger("Exit");
+    }
+
+    // ==========================================
     // Animator
     // ==========================================
 
