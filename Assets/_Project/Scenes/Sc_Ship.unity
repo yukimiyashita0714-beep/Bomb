@@ -96825,7 +96825,7 @@ PrefabInstance:
     - target: {fileID: 107390997530308502, guid: db7f38b6f2eaaaa48a37b6926c9eeefe, type: 3}
       propertyPath: _cameraTransform
       value: 
-      objectReference: {fileID: 1621635028}
+      objectReference: {fileID: 214110748}
     - target: {fileID: 696694294117523230, guid: db7f38b6f2eaaaa48a37b6926c9eeefe, type: 3}
       propertyPath: m_Name
       value: Player
