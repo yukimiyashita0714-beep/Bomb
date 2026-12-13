@@ -24,4 +24,5 @@ public enum SEType
     UISelect = 14,
     UIConfirm = 15,
     ResultStampLow = 16,
+    ShutterSlam = 17,
 }

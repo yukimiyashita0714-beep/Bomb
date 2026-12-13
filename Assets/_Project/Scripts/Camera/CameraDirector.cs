@@ -9,6 +9,7 @@ public class CameraDirector : MonoBehaviour
     {
         MainScene,
         ShipScene,
+        TutorialScene,
     }
 
     // ==========================================
