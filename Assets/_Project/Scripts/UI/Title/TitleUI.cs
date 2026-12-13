@@ -4,7 +4,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// タイトル画面のボタン処理。「START」でゲームのシーンへ進み、「QUIT」でゲームを終える。
+/// タイトル画面のボタン処理。「START」でステージ選択を開き、選んだステージ (チュートリアル / Ship) のシーンへ進む。「QUIT」でゲームを終える。
+/// ステージ選択が組まれていない (Stage Select Root が空) ときは、「START」でそのまま Game Scene Name のシーンへ進む。
 /// </summary>
 /// <remarks>
 /// タイトル画面ではボタンを押せるように、CursorLocker を止めてカーソルを出しておく。
@@ -23,6 +24,16 @@ public class TitleUI : MonoBehaviour
 
     [SerializeField, Tooltip("フェードアウトを呼び出す")]
     private FadeOutUI _fadeOutUI;
+
+    [Header("Stage Select")]
+    [SerializeField, Tooltip("タイトルのボタン (START / QUIT) の親。ステージ選択を開いている間は隠す")]
+    private GameObject _titleButtonsRoot;
+
+    [SerializeField, Tooltip("ステージ選択の画面。最初は隠しておく。空なら「START」でそのままゲームへ進む")]
+    private GameObject _stageSelectRoot;
+
+    [SerializeField, Tooltip("ステージ選択を開いたときに最初に選ばれるボタン")]
+    private GameObject _firstStageButton;
 
     [Header("Behaviour")]
     [SerializeField, Tooltip("「START」ボタンで進むゲームのシーンの名前")]
@@ -53,6 +64,13 @@ public class TitleUI : MonoBehaviour
         Time.timeScale = 1f;
         SetCursorLocked(false);
 
+        // 最初はタイトルのボタンを出し、ステージ選択は隠しておく
+        if (_stageSelectRoot != null)
+        {
+            SetStageSelectVisible(false);
+            return;
+        }
+
         if (EventSystem.current != null)
         {
             EventSystem.current.SetSelectedGameObject(_firstSelectedButton);
@@ -62,6 +80,46 @@ public class TitleUI : MonoBehaviour
     // ==========================================
     // Public Methods
     // ==========================================
+
+    /// <summary>「START」ボタン用。ステージ選択を開く。ステージ選択が無ければ、そのままゲームへ進む。</summary>
+    public void OnOpenStageSelect()
+    {
+        if (_isLoading)
+        {
+            return;
+        }
+
+        if (_stageSelectRoot == null)
+        {
+            OnStartGame();
+            return;
+        }
+
+        SetStageSelectVisible(true);
+    }
+
+    /// <summary>ステージ選択の「BACK」ボタン用。タイトルのボタンに戻る。</summary>
+    public void OnCloseStageSelect()
+    {
+        if (_isLoading || _stageSelectRoot == null)
+        {
+            return;
+        }
+
+        SetStageSelectVisible(false);
+    }
+
+    /// <summary>ステージのボタン用。引数のシーン (Sc_tutorial / Sc_Ship など) へ進む。</summary>
+    public void OnStartStage(string sceneName)
+    {
+        if (_isLoading || string.IsNullOrEmpty(sceneName))
+        {
+            return;
+        }
+
+        _gameSceneName = sceneName;
+        OnStartGame();
+    }
 
     /// <summary> 「START」ボタン用。ゲームのシーンへ進む。ここでフェードアウトにStartGameメソッドを入れる </summary>
     public void OnStartGame()
@@ -106,6 +164,22 @@ public class TitleUI : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>ステージ選択とタイトルのボタンを切り替えて、出した方の最初のボタンを選ぶ。</summary>
+    private void SetStageSelectVisible(bool isVisible)
+    {
+        _stageSelectRoot.SetActive(isVisible);
+
+        if (_titleButtonsRoot != null)
+        {
+            _titleButtonsRoot.SetActive(!isVisible);
+        }
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(isVisible ? _firstStageButton : _firstSelectedButton);
+        }
+    }
 
     /// <summary>
     /// フェイドアウト中に呼び出す
