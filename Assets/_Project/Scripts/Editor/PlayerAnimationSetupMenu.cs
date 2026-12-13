@@ -77,6 +77,24 @@ public static class PlayerAnimationSetupMenu
     /// <summary>構えに入る・抜けるときに重ねる時間 (秒)。</summary>
     private const float AIM_TRANSITION_SECONDS = 0.1f;
 
+    /// <summary>
+    /// 本実装の fbx には、作り直す前の古い体 (骨の根元が hip) も一緒に入っていて、アニメーションが付かずTポーズのまま重なる。
+    /// この骨につながった部品は使わない。動く体の骨の根元は Hips。
+    /// </summary>
+    private const string UNUSED_SKELETON_ROOT_NAME = "hip";
+
+    /// <summary>
+    /// テクスチャ lambert1 側 (顔・髪・背中の装備など) で塗られている部品。
+    /// fbx のマテリアル分けとテクスチャの分け方が合っていないので、部品の名前で決める。
+    /// ここに無い部品は、fbx の取り込みでつないだマテリアル (lambert1 → M_Player_Lambert1、standardSurface1 → M_Player_Lambert2) のまま。
+    /// </summary>
+    private static readonly string[] LAMBERT1_PART_NAMES =
+    {
+        "Head", "HeadSet", "Eyes", "FaceHair", "Hair1", "Hair2", "Hair3", "Hair4", "KneeArmors",
+    };
+
+    private const string LAMBERT1_MATERIAL_PATH = "Assets/_Project/Materials/M_Player_Lambert1.mat";
+
     /// <summary>足元を決める部品の名前に含まれる言葉。</summary>
     private const string FOOT_PART_KEYWORD = "boot";
 
@@ -87,7 +105,8 @@ public static class PlayerAnimationSetupMenu
     // Private Methods
     // ==========================================
 
-    /// <summary>メニューは外した (一度きりの作業で実行済み・押すと作り直してしまう等のため)。必要なら [MenuItem("Bomb/Setup/Player Animation")] を戻す。</summary>
+    /// <summary>本実装モデルへの入れ替えで、構え前 (KamaeFront) を AC_Player につなぐためにメニューを戻した。実行が済んだらまた外してよい。</summary>
+    [MenuItem("Bomb/Setup/Player Animation")]
     private static void Setup()
     {
         StringBuilder report = new StringBuilder();
@@ -414,6 +433,8 @@ public static class PlayerAnimationSetupMenu
 
             FitModel(root, model, report);
             HideOldModel(rendererRoot, report);
+            HideUnusedParts(model, report);
+            AssignLambert1Parts(model, report);
 
             Animator animator = model.GetComponent<Animator>();
 
@@ -535,7 +556,7 @@ public static class PlayerAnimationSetupMenu
             // fbx には作業用の板 (pPlane など) が非表示で入っているので、見えている物だけで測る。
             foreach (SkinnedMeshRenderer skinned in temp.GetComponentsInChildren<SkinnedMeshRenderer>(false))
             {
-                if (!skinned.enabled || skinned.sharedMesh == null)
+                if (!skinned.enabled || skinned.sharedMesh == null || IsUnusedPart(skinned))
                 {
                     continue;
                 }
@@ -562,7 +583,8 @@ public static class PlayerAnimationSetupMenu
             {
                 if (filter.sharedMesh == null
                     || !filter.TryGetComponent(out MeshRenderer meshRenderer)
-                    || !meshRenderer.enabled)
+                    || !meshRenderer.enabled
+                    || IsUnusedPart(meshRenderer))
                 {
                     continue;
                 }
@@ -643,6 +665,94 @@ public static class PlayerAnimationSetupMenu
         }
 
         return topY > floorY;
+    }
+
+    /// <summary>
+    /// モデルの中の使わない部品 (古い体) の Renderer を切る。消さずに切るだけなので、Inspector で戻せる。
+    /// </summary>
+    private static void HideUnusedParts(Transform model, StringBuilder report)
+    {
+        int hiddenCount = 0;
+
+        foreach (Renderer partRenderer in model.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!partRenderer.enabled || !IsUnusedPart(partRenderer))
+            {
+                continue;
+            }
+
+            partRenderer.enabled = false;
+            hiddenCount++;
+        }
+
+        if (hiddenCount > 0)
+        {
+            report.AppendLine($"・アニメーションしない古い体の部品 {hiddenCount} 個を非表示にした。");
+        }
+    }
+
+    /// <summary>LAMBERT1_PART_NAMES の部品は、全部のマテリアル枠を M_Player_Lambert1 にする。</summary>
+    private static void AssignLambert1Parts(Transform model, StringBuilder report)
+    {
+        Material lambert1 = AssetDatabase.LoadAssetAtPath<Material>(LAMBERT1_MATERIAL_PATH);
+
+        if (lambert1 == null)
+        {
+            report.AppendLine($"・マテリアルが見つからない: {LAMBERT1_MATERIAL_PATH}");
+            return;
+        }
+
+        int assignedCount = 0;
+
+        foreach (SkinnedMeshRenderer skinned in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (IsUnusedPart(skinned) || System.Array.IndexOf(LAMBERT1_PART_NAMES, skinned.name) < 0)
+            {
+                continue;
+            }
+
+            Material[] materials = skinned.sharedMaterials;
+
+            for (int i = 0; i < materials.Length; i++)
+            {
+                materials[i] = lambert1;
+            }
+
+            skinned.sharedMaterials = materials;
+            assignedCount++;
+        }
+
+        report.AppendLine($"・顔や髪などの部品 {assignedCount} 個に M_Player_Lambert1 を付けた。");
+    }
+
+    /// <summary>
+    /// 使わない部品かどうか。
+    /// ・骨でつながった部品は、古い体の骨 (根元が hip) につながっていれば使わない。
+    /// ・骨につながっていない部品は、どれも古い体の残りなので使わない。
+    /// </summary>
+    private static bool IsUnusedPart(Renderer partRenderer)
+    {
+        if (partRenderer is not SkinnedMeshRenderer skinned)
+        {
+            return partRenderer is MeshRenderer;
+        }
+
+        Transform bone = skinned.rootBone;
+
+        if (bone == null && skinned.bones.Length > 0)
+        {
+            bone = skinned.bones[0];
+        }
+
+        for (Transform current = bone; current != null; current = current.parent)
+        {
+            if (current.name == UNUSED_SKELETON_ROOT_NAME)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>仮モデルは消さずに非表示にする。戻したいときに Inspector で有効にするだけで済むように。</summary>
