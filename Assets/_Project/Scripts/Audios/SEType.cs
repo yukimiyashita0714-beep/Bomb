@@ -23,4 +23,5 @@ public enum SEType
     ResultMiss = 13,
     UISelect = 14,
     UIConfirm = 15,
+    ResultStampLow = 16,
 }
