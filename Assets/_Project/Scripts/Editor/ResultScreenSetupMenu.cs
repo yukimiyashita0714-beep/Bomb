@@ -121,7 +121,7 @@ public static class ResultScreenSetupMenu
             DIALOG_TITLE,
             string.Join("\n", messages) + "\n\n" +
             "点数・ランク・演出の速さは SO_ResultScreenData で変えられる。\n" +
-            "効果音は SO_SEData の ResultOpen / ResultCount / ResultStamp に音を登録すると鳴る。\n" +
+            "効果音は SO_SEData の ResultOpen / ResultCount / ResultStamp / ResultStampLow / ResultMiss に音を登録すると鳴る。\n" +
             "確認は再生中に ResultUI / GameOverUI の右クリックメニュー（Result / GameOver）でできる。\n" +
             "シーンを保存してほしい。",
             "OK");

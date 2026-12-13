@@ -102,7 +102,11 @@ public class ResultScreenView : MonoBehaviour
     [Header("Sound")]
     [SerializeField] private SEType _openSE = SEType.ResultOpen;
     [SerializeField] private SEType _countSE = SEType.ResultCount;
-    [SerializeField] private SEType _stampSE = SEType.ResultStamp;
+    [SerializeField, Tooltip("サブターゲットが光るときと、ランクが A 以上のハンコの音")]
+    private SEType _stampSE = SEType.ResultStamp;
+
+    [SerializeField, Tooltip("ランクが B 以下のハンコの音")]
+    private SEType _stampLowSE = SEType.ResultStampLow;
 
     [SerializeField, Tooltip("サブターゲットを 1 つも壊せなかったときのブブー音")]
     private SEType _missSE = SEType.ResultMiss;
@@ -477,9 +481,15 @@ public class ResultScreenView : MonoBehaviour
             _rankGroup.alpha = t;
         });
 
-        SEEvents.PlayOneShot(_stampSE);
+        SEEvents.PlayOneShot(IsHighRank(rank) ? _stampSE : _stampLowSE);
         StartCoroutine(FlashRoutine());
         yield return ShakeRoutine();
+    }
+
+    /// <summary>A 以上のランクなら true。ハンコの音を切り替えるのに使う。</summary>
+    private static bool IsHighRank(string rank)
+    {
+        return rank == "S" || rank == "A";
     }
 
     /// <summary>数字を赤くして、ふくらませながら横にブルブル揺らし、ブブー音を鳴らす。</summary>
