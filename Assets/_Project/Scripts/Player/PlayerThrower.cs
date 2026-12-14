@@ -13,7 +13,7 @@ public enum ThrowMode
 }
 
 /// <summary>
-/// F キー（ゲームパッドは RT / R2）でグレネードを投げる。クールタイムとチャージの管理もここが持つ。
+/// マウスの左クリック（ゲームパッドは RT / R2）でグレネードを投げる。クールタイムとチャージの管理もここが持つ。
 /// グレネードの中身（信管・爆発）には触らず、Rigidbody に力を加えるところまでを担当する。
 /// </summary>
 [DisallowMultipleComponent]
@@ -43,7 +43,7 @@ public class PlayerThrower : MonoBehaviour
     private const float SPIN_RATIO = 0.3f;
 
     private const string THROW_ACTION_NAME = "Throw";
-    private const string KEY_THROW = "<Keyboard>/f";
+    private const string KEY_THROW = "<Mouse>/leftButton";
     private const string PAD_THROW = "<Gamepad>/rightTrigger";
 
     // NOTE: 投擲入力は ReceiveActions から外しているため、別の入力クラスに分けるまでここで持つ
@@ -54,6 +54,9 @@ public class PlayerThrower : MonoBehaviour
     private float _chargeTimer;
     private bool _isCharging;
     private float _projectileMass = 1f;
+
+    /// <summary>前のフレームの終わりにカーソルが固定されていたら true。固定し直すクリックで投げないために使う。</summary>
+    private bool _wasCursorLocked;
 
     // ==========================================
     // Properties
@@ -181,6 +184,7 @@ public class PlayerThrower : MonoBehaviour
     private void OnEnable()
     {
         _throwAction.Enable();
+        _wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
     }
 
     private void OnDisable()
@@ -207,6 +211,11 @@ public class PlayerThrower : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        _wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
+    }
+
     // ==========================================
     // Private Methods
     // ==========================================
@@ -224,7 +233,7 @@ public class PlayerThrower : MonoBehaviour
 
     private void UpdateFixedMode()
     {
-        if (!_throwAction.WasPressedThisFrame() || !CanThrow)
+        if (!WasThrowPressedThisFrame() || !CanThrow)
         {
             return;
         }
@@ -238,7 +247,7 @@ public class PlayerThrower : MonoBehaviour
         {
             // クールタイム中はチャージ自体を始めさせない。
             // 始められてしまうと、溜め終わった瞬間に飛ぶ挙動になって待ち時間が意味を失う。
-            if (_throwAction.WasPressedThisFrame() && CanThrow)
+            if (WasThrowPressedThisFrame() && CanThrow)
             {
                 _isCharging = true;
                 _chargeTimer = 0f;
@@ -265,6 +274,22 @@ public class PlayerThrower : MonoBehaviour
         OnChargeRatioChanged?.Invoke(0f);
 
         Throw(impulse, straightness);
+    }
+
+    /// <summary>
+    /// 投擲ボタンがこのフレームで押されたら true。
+    /// カーソルの固定が外れている間のクリックは、画面に戻るための操作（CursorLocker が固定し直す）なので投げない。
+    /// CursorLocker が同じフレームで先に固定し直すこともあるため、前のフレームの状態も見る。
+    /// </summary>
+    private bool WasThrowPressedThisFrame()
+    {
+        if (!_throwAction.WasPressedThisFrame())
+        {
+            return false;
+        }
+
+        bool isMouse = _throwAction.activeControl != null && _throwAction.activeControl.device is Mouse;
+        return !isMouse || (_wasCursorLocked && Cursor.lockState == CursorLockMode.Locked);
     }
 
     private void Throw(float impulse, float straightness)

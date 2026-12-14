@@ -53,7 +53,7 @@ namespace Bomb.Core
             { ButtonAction.Move,        new[] { "WASD",  "L Stick", "L Stick" } },
             { ButtonAction.Jump,        new[] { "Space", "A",       "×"       } },
             { ButtonAction.Interact,    new[] { "E",     "X",       "□"       } },
-            { ButtonAction.Throw,       new[] { "F",     "RT",      "R2"      } },
+            { ButtonAction.Throw,       new[] { "Click", "RT",      "R2"      } },
             { ButtonAction.Mute,        new[] { "M",     "RS",      "R3"      } },
             { ButtonAction.SwitchGuide, new[] { "R",     "View",    "Share"   } },
             { ButtonAction.Pause,       new[] { "Esc",   "Menu",    "Options" } },
