@@ -1,4 +1,5 @@
 using System;
+using Bomb.Core;
 using UnityEngine;
 
 /// <summary>
@@ -49,6 +50,8 @@ public class EnemyTurret : MonoBehaviour
     private const float WARNING_LINE_SKIN = 0.01f;
 
     private EnemyHealth _health;
+    private BombEvent _bombEvent;
+    private bool _isFrozen;
     private Transform _target;
     private Collider _targetCollider;
 
@@ -85,6 +88,7 @@ public class EnemyTurret : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<EnemyHealth>();
+        _bombEvent = FindAnyObjectByType<BombEvent>();
 
         if (_data == null || _muzzle == null || _bulletPrefab == null)
         {
@@ -113,6 +117,11 @@ public class EnemyTurret : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion += HandleExplosion;
+        }
+
         if (_health != null)
         {
             _health.OnDied += HandleDied;
@@ -122,6 +131,11 @@ public class EnemyTurret : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion -= HandleExplosion;
+        }
+
         if (_health != null)
         {
             _health.OnDied -= HandleDied;
@@ -133,7 +147,7 @@ public class EnemyTurret : MonoBehaviour
 
     private void Update()
     {
-        if (_state == State.Dead || _target == null)
+        if (_isFrozen || _state == State.Dead || _target == null)
         {
             return;
         }
@@ -172,8 +186,19 @@ public class EnemyTurret : MonoBehaviour
     }
 
     // ==========================================
+    // Public Methods
+    // ==========================================
+
+    // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>起爆後は予告線を消し、旋回と発射を止める。</summary>
+    private void HandleExplosion()
+    {
+        _isFrozen = true;
+        SetWarningLineVisible(false);
+    }
 
     private void UpdateSight()
     {

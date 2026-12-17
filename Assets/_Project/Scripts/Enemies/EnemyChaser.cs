@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bomb.Core;
 using UnityEngine;
 
 /// <summary>
@@ -49,6 +50,8 @@ public class EnemyChaser : MonoBehaviour
     private const float SKIN_WIDTH = 0.05f;
 
     private EnemyHealth _health;
+    private BombEvent _bombEvent;
+    private bool _isFrozen;
     private EnemyTurret _turret;
     private Transform _target;
     private readonly Queue<Vector3> _trail = new Queue<Vector3>();
@@ -62,6 +65,7 @@ public class EnemyChaser : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<EnemyHealth>();
+        _bombEvent = FindAnyObjectByType<BombEvent>();
         _turret = GetComponent<EnemyTurret>();
         _height = transform.position.y;
     }
@@ -82,6 +86,11 @@ public class EnemyChaser : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion += HandleExplosion;
+        }
+
         // 爆弾を付けたあとに出てきたときから跡を取り直す。
         _trail.Clear();
 
@@ -91,9 +100,17 @@ public class EnemyChaser : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion -= HandleExplosion;
+        }
+    }
+
     private void Update()
     {
-        if (_target == null || _health.IsDead)
+        if (_isFrozen || _target == null || _health.IsDead)
         {
             return;
         }
@@ -141,6 +158,12 @@ public class EnemyChaser : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>起爆後は移動と旋回を止める。</summary>
+    private void HandleExplosion()
+    {
+        _isFrozen = true;
+    }
 
     private void RecordTrail()
     {

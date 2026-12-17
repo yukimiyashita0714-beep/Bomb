@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// 画面のふちを赤く点滅させる。爆発したら (出口で起爆しても時間切れでも) 元に戻す。
 /// </summary>
 /// <remarks>
-/// Bomb/UI/Escape 10s Warning で置かれる。TimerUI の OnBombTenSecond を合図に始まる。
+/// Bomb/UI/Escape 10s Warning で置かれる。GameTimer の OnBombTenSecond を合図に始まる。
 /// 数字の色は TimerUI が毎フレーム決めるので、その後 (LateUpdate) で上書きする。
 /// </remarks>
 public class EscapeCountdownWarningUI : MonoBehaviour
@@ -19,7 +19,7 @@ public class EscapeCountdownWarningUI : MonoBehaviour
 
     [Header("References")]
     [SerializeField, Tooltip("残り時間を読むタイマー。空ならシーンから探す")]
-    private TimerUI _timerUI;
+    private GameTimer _gameTimer;
 
     [SerializeField, Tooltip("爆発の合図。空ならシーンから探す")]
     private BombEvent _bombEvent;
@@ -69,6 +69,9 @@ public class EscapeCountdownWarningUI : MonoBehaviour
 
     private const int EDGE_TEXTURE_SIZE = 128;
 
+    /// <summary>警告を出す残り秒数。GameTimer の OnBombTenSecond と同じ 10 秒。</summary>
+    private const float WARNING_SECONDS = 10f;
+
     private bool _isWarning;
     private int _lastWholeSecond;
     private Vector3 _baseNumberScale = Vector3.one;
@@ -82,9 +85,9 @@ public class EscapeCountdownWarningUI : MonoBehaviour
 
     private void Awake()
     {
-        if (_timerUI == null)
+        if (_gameTimer == null)
         {
-            _timerUI = FindFirstObjectByType<TimerUI>();
+            _gameTimer = GameTimer.FindOrCreate();
         }
 
         if (_bombEvent == null)
@@ -98,10 +101,7 @@ public class EscapeCountdownWarningUI : MonoBehaviour
 
     private void OnEnable()
     {
-        if (_timerUI != null)
-        {
-            _timerUI.OnBombTenSecond += StartWarning;
-        }
+        SubscribeTimer();
 
         if (_bombEvent != null)
         {
@@ -109,11 +109,20 @@ public class EscapeCountdownWarningUI : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        if (_gameTimer == null)
+        {
+            _gameTimer = GameTimer.FindOrCreate();
+            SubscribeTimer();
+        }
+    }
+
     private void OnDisable()
     {
-        if (_timerUI != null)
+        if (_gameTimer != null)
         {
-            _timerUI.OnBombTenSecond -= StartWarning;
+            _gameTimer.OnBombTenSecond -= StartWarning;
         }
 
         if (_bombEvent != null)
@@ -139,12 +148,20 @@ public class EscapeCountdownWarningUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!_isWarning || _timerUI == null)
+        if (!_isWarning || _gameTimer == null)
         {
             return;
         }
 
-        float remaining = _timerUI.EscapeRemainingSeconds;
+        float remaining = _gameTimer.EscapeRemainingSeconds;
+
+        // 稼働時間モードでは回復で 10 秒を超えることがある。そのときは警告をやめ、次に 10 秒を切ったらまた始める
+        if (remaining > WARNING_SECONDS)
+        {
+            StopWarning();
+            return;
+        }
+
         int wholeSecond = Mathf.FloorToInt(remaining);
 
         // 表示の数字が切り替わった瞬間に音を鳴らす
@@ -174,7 +191,7 @@ public class EscapeCountdownWarningUI : MonoBehaviour
         }
 
         _isWarning = true;
-        _lastWholeSecond = Mathf.FloorToInt(_timerUI != null ? _timerUI.EscapeRemainingSeconds : 0f);
+        _lastWholeSecond = Mathf.FloorToInt(_gameTimer != null ? _gameTimer.EscapeRemainingSeconds : 0f);
 
         if (_numberText != null)
         {
@@ -208,6 +225,14 @@ public class EscapeCountdownWarningUI : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    private void SubscribeTimer()
+    {
+        if (_gameTimer != null)
+        {
+            _gameTimer.OnBombTenSecond += StartWarning;
+        }
+    }
 
     /// <summary>数字を、切り替わった瞬間に大きく明るくし、だんだん元の大きさと暗い色に戻す。</summary>
     private void ApplyNumber(float sinceTick)

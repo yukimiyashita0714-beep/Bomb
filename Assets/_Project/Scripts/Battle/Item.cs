@@ -34,6 +34,9 @@ public class ItemRecovery : MonoBehaviour
     /// <summary> Hpを回復させる処理を送る </summary>
     private HpUI _hpUI;
 
+    /// <summary> 稼働時間。シーンにあれば、回復は HP ではなくこちらに送る </summary>
+    private OperatingTime _operatingTime;
+
     private float _airStateTime;
 
     private bool OnGroundRay =>
@@ -58,6 +61,7 @@ public class ItemRecovery : MonoBehaviour
     {
         _player = FindFirstObjectByType<PlayerController>().transform;
         _hpUI = FindFirstObjectByType<HpUI>();
+        _operatingTime = FindFirstObjectByType<OperatingTime>();
     }
 
     private void Start()
@@ -201,7 +205,9 @@ public class ItemRecovery : MonoBehaviour
         {
             case ItemKind.Recovery:
 
-                if (_hpUI == null)
+                bool useOperatingTime = _operatingTime != null && _operatingTime.IsEnabled;
+
+                if (!useOperatingTime && _hpUI == null)
                 {
                     return;
                 }
@@ -211,7 +217,15 @@ public class ItemRecovery : MonoBehaviour
                 var particle = Instantiate(_particle);
                 particle.transform.position = transform.position;
 
-                _hpUI.Recovery(_data.HpRecovery);
+                // 稼働時間のシーンでは HP 表示 (UI) を通さずに回復する。HP 表示を消しても回復できるように
+                if (useOperatingTime)
+                {
+                    _operatingTime.Recover(_data.HpRecovery);
+                }
+                else
+                {
+                    _hpUI.Recovery(_data.HpRecovery);
+                }
 
                 break;
         }

@@ -43,7 +43,7 @@ public class PauseMenuUI : MonoBehaviour
     private BombEvent _bombEvent;
 
     [SerializeField, Tooltip("経過時間を出すため。未設定ならシーンから探す")]
-    private TimerUI _timerUI;
+    private GameTimer _gameTimer;
 
     [SerializeField, Tooltip("ポーズ中に止めておきたい追加のコンポーネント（カメラの入力など）")]
     private Behaviour[] _disableWhilePaused;
@@ -248,9 +248,9 @@ public class PauseMenuUI : MonoBehaviour
             _gameOverUI = FindAnyObjectByType<GameOverUI>();
         }
 
-        if (_timerUI == null)
+        if (_gameTimer == null)
         {
-            _timerUI = FindAnyObjectByType<TimerUI>();
+            _gameTimer = GameTimer.FindOrCreate();
         }
 
         if (_sidePanel != null)
@@ -583,8 +583,8 @@ public class PauseMenuUI : MonoBehaviour
             return;
         }
 
-        string elapsed = _timerUI != null ? FormatTime(_timerUI.ElapsedSeconds) : "--:--";
-        string remaining = _timerUI != null ? FormatTime(_timerUI.RemainingSeconds) : "--:--";
+        string elapsed = _gameTimer != null ? FormatTime(_gameTimer.ElapsedSeconds) : "--:--";
+        string remaining = _gameTimer != null ? FormatTime(_gameTimer.RemainingSeconds) : "--:--";
 
         _statusText.text =
             $"ELAPSED<pos=55%>{elapsed}\n" +

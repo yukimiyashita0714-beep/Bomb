@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 開いているシーンにポーズメニューをメニュー1回で組むエディタ拡張。
-/// Bomb/UI/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・TimerUI・カメラ入力とつなぐ。
+/// Bomb/UI/Pause Menu : PauseCanvas を作り、GameOverUI・BombEvent・GameTimer・カメラ入力とつなぐ。
 /// 見た目は白と水色の「グリッチ」風（細い線、砂嵐、色ずれした PAUSED、ときどき画面がずれる）。
 /// 後ろのゲーム画面は真っ黒な背景で隠し、SF の画面のような格子・走査線・四隅の枠（SfFrame）を重ねる。
 /// SfFrame を非アクティブにすると、ただの黒い板になる。
@@ -19,6 +19,10 @@ using UnityEngine.UI;
 /// </summary>
 public static class PauseMenuSetupMenu
 {
+    // ==========================================
+    // Serialize Fields
+    // ==========================================
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -72,6 +76,14 @@ public static class PauseMenuSetupMenu
     private static readonly Color ValueColor = new Color(0.96f, 0.95f, 0.98f, 1f);
 
     private static TMP_FontAsset _font;
+
+    // ==========================================
+    // Unity Messages
+    // ==========================================
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
 
     // ==========================================
     // Private Methods
@@ -145,8 +157,8 @@ public static class PauseMenuSetupMenu
         // PauseMenuUI 側のフィールド名は _bombEvent。名前が違うと null が返ってメニューが途中で止まる。
         serialized.FindProperty("_bombEvent").objectReferenceValue =
             Object.FindFirstObjectByType<BombEvent>(FindObjectsInactive.Include);
-        serialized.FindProperty("_timerUI").objectReferenceValue =
-            Object.FindFirstObjectByType<TimerUI>(FindObjectsInactive.Include);
+        serialized.FindProperty("_gameTimer").objectReferenceValue =
+            Object.FindFirstObjectByType<GameTimer>(FindObjectsInactive.Include);
         SetObjectArray(serialized.FindProperty("_disableWhilePaused"), FindCameraInputs());
         // いちばん手前に置く、閉じるときに白く光らせる板（ふだんは透明）
         Image powerOffFlash = CreateImage("PowerOffFlash", screen, new Color(1f, 1f, 1f, 0f));

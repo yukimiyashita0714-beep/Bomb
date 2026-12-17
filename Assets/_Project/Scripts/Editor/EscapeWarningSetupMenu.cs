@@ -16,12 +16,24 @@ using UnityEngine.UI;
 public static class EscapeWarningSetupMenu
 {
     // ==========================================
+    // Serialize Fields
+    // ==========================================
+
+    // ==========================================
     // Private Fields
     // ==========================================
 
     private const string MENU_PATH = "Bomb/UI/Escape 10s Warning";
     private const string DIALOG_TITLE = "Escape 10s Warning Setup";
     private const string EDGE_OBJECT_NAME = "EscapeWarningEdge";
+
+    // ==========================================
+    // Unity Messages
+    // ==========================================
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
 
     // ==========================================
     // Private Methods
@@ -62,7 +74,7 @@ public static class EscapeWarningSetupMenu
         }
 
         SerializedObject serialized = new SerializedObject(warning);
-        serialized.FindProperty("_timerUI").objectReferenceValue = timerUI;
+        serialized.FindProperty("_gameTimer").objectReferenceValue = Object.FindFirstObjectByType<GameTimer>();
         serialized.FindProperty("_bombEvent").objectReferenceValue = bombEvent;
         serialized.FindProperty("_numberText").objectReferenceValue = numberText;
         serialized.FindProperty("_edgeImage").objectReferenceValue = edgeImage;
