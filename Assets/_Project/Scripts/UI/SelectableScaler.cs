@@ -25,6 +25,9 @@ namespace Bomb.UI
         [SerializeField, Tooltip("大きさが変わる速さ。大きいほど速い")]
         private float _scaleSpeed = 15f;
 
+        [SerializeField, Tooltip("親の LayoutGroup の向きの入力だけ受け付ける")]
+        private bool _isLimitNavigationToLayout = true;
+
         // ==========================================
         // Private Fields
         // ==========================================
@@ -47,6 +50,18 @@ namespace Bomb.UI
             _selectable = GetComponent<Selectable>();
             _baseScale = transform.localScale;
             _targetScale = _baseScale;
+
+            if (_selectable.transition == Selectable.Transition.ColorTint)
+            {
+                ColorBlock colors = _selectable.colors;
+                colors.highlightedColor = colors.normalColor;
+                _selectable.colors = colors;
+            }
+
+            if (_isLimitNavigationToLayout)
+            {
+                LimitNavigationToLayout();
+            }
         }
 
         private void OnEnable()
@@ -105,6 +120,47 @@ namespace Bomb.UI
         // ==========================================
         // Private Methods
         // ==========================================
+
+        private void LimitNavigationToLayout()
+        {
+            Transform parent = transform.parent;
+            if (parent == null)
+            {
+                return;
+            }
+
+            LayoutGroup layout = parent.GetComponent<LayoutGroup>();
+            bool isHorizontal = layout is HorizontalLayoutGroup;
+            if (!isHorizontal && !(layout is VerticalLayoutGroup))
+            {
+                return;
+            }
+
+            Navigation navigation = _selectable.navigation;
+            switch (navigation.mode)
+            {
+                case Navigation.Mode.Automatic:
+                    navigation.mode = isHorizontal ? Navigation.Mode.Horizontal : Navigation.Mode.Vertical;
+                    break;
+                case Navigation.Mode.Explicit:
+                    if (isHorizontal)
+                    {
+                        navigation.selectOnUp = null;
+                        navigation.selectOnDown = null;
+                    }
+                    else
+                    {
+                        navigation.selectOnLeft = null;
+                        navigation.selectOnRight = null;
+                    }
+
+                    break;
+                default:
+                    return;
+            }
+
+            _selectable.navigation = navigation;
+        }
 
         private void SetSelected(bool isSelected)
         {

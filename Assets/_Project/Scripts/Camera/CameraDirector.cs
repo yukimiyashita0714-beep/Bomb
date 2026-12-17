@@ -42,9 +42,15 @@ public class CameraDirector : MonoBehaviour
     [SerializeField, Tooltip("爆弾を設置したときのカメラの演出を流すか。オフにすると、設置してもカメラはそのままで、すぐに脱出に移る (Sc_Ship ではオフ)")]
     private bool _isPlantAnimationEnabled = true;
 
+    [SerializeField, Tooltip("爆弾設置後に向かせる出口。空ならシーンの ExplosionArea を探す")]
+    private Transform _exitTarget;
+
     // ==========================================
     // Private Fields
     // ==========================================
+
+    /// <summary> メインカメラが映らなくなるのを待つ最大秒数 (実時間)。過ぎたらそのまま出口に向ける </summary>
+    private const float EXIT_FACE_TIMEOUT = 3f;
 
     /// <summary> フェードアウト中か確認する </summary>
     private FadeOutUI _fadeOutUI;
@@ -129,7 +135,66 @@ public class CameraDirector : MonoBehaviour
             return;
         }
 
+        // メインカメラが映らなくなってから出口に向けると、演出明けにプレイヤーも出口を向き、回る様子は見えない
+        StartCoroutine(FaceMainCameraToExitWhenHidden());
         _animator.SetTrigger("Plant");
+    }
+
+    /// <summary> メインカメラが演出カメラへのブレンドから外れるのを待ってから、出口に向ける </summary>
+    private IEnumerator FaceMainCameraToExitWhenHidden()
+    {
+        // 演出中は Time.timeScale が 0 になることがあるので、実時間で待つ
+        float startTime = Time.realtimeSinceStartup;
+        CinemachineCamera mainCamera = _mainPanTilt != null ? _mainPanTilt.GetComponent<CinemachineCamera>() : null;
+
+        // トリガーを引いた次のフレーム以降に演出カメラへ切り替わる
+        yield return null;
+
+        while (mainCamera != null
+            && CinemachineCore.IsLive(mainCamera)
+            && Time.realtimeSinceStartup - startTime < EXIT_FACE_TIMEOUT)
+        {
+            yield return null;
+        }
+
+        FaceMainCameraToExit();
+    }
+
+    /// <summary> メインカメラの向き (Pan) をプレイヤーから出口の方向にする。プレイヤーはカメラの向きを向くので一緒に出口を向く </summary>
+    private void FaceMainCameraToExit()
+    {
+        Transform player = _damageReceiver != null ? _damageReceiver.transform : _cameraTarget;
+        if (_mainPanTilt == null || player == null)
+        {
+            return;
+        }
+
+        Transform exitTarget = _exitTarget;
+        if (exitTarget == null)
+        {
+            var explosionArea = FindAnyObjectByType<Bomb.Battle.ExplosionArea>();
+            if (explosionArea == null)
+            {
+                return;
+            }
+
+            exitTarget = explosionArea.transform;
+        }
+
+        Vector3 direction = exitTarget.position - player.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.000001f)
+        {
+            return;
+        }
+
+        Transform parent = _mainPanTilt.transform.parent;
+        if (parent != null)
+        {
+            direction = Quaternion.Inverse(parent.rotation) * direction;
+        }
+
+        _mainPanTilt.PanAxis.Value = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
     }
 
     private void Explosion()
