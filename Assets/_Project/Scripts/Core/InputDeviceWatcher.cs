@@ -25,7 +25,7 @@ namespace Bomb.Core
     }
 
     /// <summary>
-    /// 最後に操作された機器が「コントローラー」か「キーボード／マウス」かを見張る。
+    /// 開始時とゲームパッドの接続変更時は接続状況を見て、操作時は最後に使った機器に切り替える。
     /// コントローラーのときは Xbox / PlayStation / その他 のどれかも見分ける。
     /// シーンに置く必要はない。ゲーム開始時に自動で動き出す。
     ///
@@ -39,6 +39,10 @@ namespace Bomb.Core
     public static class InputDeviceWatcher
     {
         // ==========================================
+        // Serialize Fields
+        // ==========================================
+
+        // ==========================================
         // Private Fields
         // ==========================================
 
@@ -51,10 +55,44 @@ namespace Bomb.Core
         private static InputDeviceKind _lastGamepadKind;
 
         // ==========================================
+        // Unity Messages
+        // ==========================================
+
+        /// <summary>前回の再生で登録したイベントを解除する。</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            InputSystem.onActionChange -= HandleActionChange;
+            InputSystem.onDeviceChange -= HandleDeviceChange;
+            OnDeviceChanged = null;
+            OnDeviceKindChanged = null;
+            _isInitialized = false;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Initialize()
+        {
+            if (_isInitialized)
+            {
+                return;
+            }
+
+            _isInitialized = true;
+
+            Gamepad gamepad = Gamepad.current;
+            _isGamepad = gamepad != null;
+            _lastGamepadKind = GetKind(gamepad) ?? InputDeviceKind.Xbox;
+            _currentKind = _isGamepad ? _lastGamepadKind : InputDeviceKind.KeyboardMouse;
+
+            InputSystem.onActionChange += HandleActionChange;
+            InputSystem.onDeviceChange += HandleDeviceChange;
+        }
+
+        // ==========================================
         // Properties
         // ==========================================
 
-        /// <summary>最後に操作されたのがコントローラーなら true、キーボード／マウスなら false。</summary>
+        /// <summary>現在の操作表示がコントローラー用なら true、キーボード／マウス用なら false。</summary>
         public static bool IsGamepad
         {
             get
@@ -64,7 +102,7 @@ namespace Bomb.Core
             }
         }
 
-        /// <summary>最後に操作された機器の種類。</summary>
+        /// <summary>現在の操作表示に使う機器の種類。</summary>
         public static InputDeviceKind CurrentKind
         {
             get
@@ -75,8 +113,7 @@ namespace Bomb.Core
         }
 
         /// <summary>
-        /// 最後に使われたコントローラーの種類。キーボード操作中でも「コントローラー用の説明」を出すときに使う。
-        /// まだ一度もコントローラーを触っていなければ、つながっているものから決める。
+        /// 最後に選ばれたコントローラーの種類。キーボード操作中でも「コントローラー用の説明」を出すときに使う。
         /// </summary>
         public static InputDeviceKind LastGamepadKind
         {
@@ -135,36 +172,34 @@ namespace Bomb.Core
         // Private Methods
         // ==========================================
 
-        /// <summary>再生を止めずに続けて遊んだときに、前回の登録が残らないよう消しておく。</summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics()
+        private static void HandleDeviceChange(InputDevice device, InputDeviceChange change)
         {
-            InputSystem.onActionChange -= HandleActionChange;
-            OnDeviceChanged = null;
-            OnDeviceKindChanged = null;
-            _isInitialized = false;
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Initialize()
-        {
-            if (_isInitialized)
+            if (!(device is Gamepad gamepad))
             {
                 return;
             }
 
-            _isInitialized = true;
+            if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected)
+            {
+                SetCurrentKind(GetKind(gamepad).Value);
+                return;
+            }
 
-            // つながっているコントローラーがあれば、その種類を「コントローラー用表記」の初期値にする。
-            InputDeviceKind? padKind = Gamepad.current != null ? GetKind(Gamepad.current) : null;
-            _lastGamepadKind = padKind ?? InputDeviceKind.Xbox;
+            if (change != InputDeviceChange.Removed && change != InputDeviceChange.Disconnected)
+            {
+                return;
+            }
 
-            // キーボードから始め、コントローラーを操作した時点で切り替える。
-            // キーボードがつながっておらずコントローラーだけのときは、最初からコントローラーにする。
-            _isGamepad = Keyboard.current == null && Gamepad.current != null;
-            _currentKind = _isGamepad ? _lastGamepadKind : InputDeviceKind.KeyboardMouse;
+            foreach (Gamepad remainingGamepad in Gamepad.all)
+            {
+                if (remainingGamepad != gamepad)
+                {
+                    SetCurrentKind(GetKind(remainingGamepad).Value);
+                    return;
+                }
+            }
 
-            InputSystem.onActionChange += HandleActionChange;
+            SetCurrentKind(InputDeviceKind.KeyboardMouse);
         }
 
         /// <summary>
@@ -200,7 +235,11 @@ namespace Bomb.Core
                 return;
             }
 
-            InputDeviceKind newKind = kind.Value;
+            SetCurrentKind(kind.Value);
+        }
+
+        private static void SetCurrentKind(InputDeviceKind newKind)
+        {
             bool isGamepad = newKind != InputDeviceKind.KeyboardMouse;
 
             if (isGamepad)

@@ -30,8 +30,8 @@ public static class ShipGuidePipeBuilder
     private const string MAP_PREFAB_PATH = "Assets/_Project/Prefabs/P_Map_Ship.prefab";
     private const string ROOT_NAME = "--- GUIDE_PIPES ---";
     private const string MATERIAL_FOLDER = "Assets/_Project/Materials/MapAsset";
-    private const string PIPE_MATERIAL_PATH = MATERIAL_FOLDER + "/M_GuidePipe.mat";
-    private const string RING_MATERIAL_PATH = MATERIAL_FOLDER + "/M_GuidePipe_Ring.mat";
+    internal const string PIPE_MATERIAL_PATH = MATERIAL_FOLDER + "/M_GuidePipe.mat";
+    internal const string RING_MATERIAL_PATH = MATERIAL_FOLDER + "/M_GuidePipe_Ring.mat";
 
     /// <summary>配管の太さ (半径 m)。</summary>
     private const float PIPE_RADIUS = 0.18f;
@@ -59,10 +59,10 @@ public static class ShipGuidePipeBuilder
     private const float FLOOR_SNAP_TOLERANCE = 0.6f;
 
     /// <summary>配管の光の強さ (うっすら)。</summary>
-    private const float PIPE_EMISSION = 0.6f;
+    internal const float PIPE_EMISSION = 0.6f;
 
-    private static readonly Color PipeColor = new Color(0.45f, 0.82f, 1f, 1f);
-    private static readonly Color RingColor = new Color(0.22f, 0.24f, 0.28f, 1f);
+    internal static readonly Color PipeColor = new Color(0.45f, 0.82f, 1f, 1f);
+    internal static readonly Color RingColor = new Color(0.22f, 0.24f, 0.28f, 1f);
 
     // ------------------------------------------
     // Path Search
@@ -376,7 +376,7 @@ public static class ShipGuidePipeBuilder
     }
 
     /// <summary>道の最初から distance だけ削る (ターゲットにぶつからないよう手前で止める)。</summary>
-    private static List<Vector3> TrimStart(List<Vector3> points, float distance)
+    internal static List<Vector3> TrimStart(List<Vector3> points, float distance)
     {
         List<Vector3> result = new List<Vector3>(points);
 
@@ -647,7 +647,7 @@ public static class ShipGuidePipeBuilder
     // ------------------------------------------
 
     /// <summary>同じ点や、まっすぐ並んだ途中の点を消して、曲がり角だけにする。</summary>
-    private static List<Vector3> Simplify(List<Vector3> points)
+    internal static List<Vector3> Simplify(List<Vector3> points)
     {
         List<Vector3> unique = new List<Vector3>();
 
@@ -750,7 +750,7 @@ public static class ShipGuidePipeBuilder
     }
 
     /// <summary>各点の下へ光線を飛ばし、床 (台の上・坂を含む) の高さに合わせる。想定の高さから離れすぎた当たりは使わない。戻り値は合わせた点の数。</summary>
-    private static int SnapToFloor(List<Vector3> points, Transform map)
+    internal static int SnapToFloor(List<Vector3> points, Transform map)
     {
         int snapped = 0;
 
@@ -789,7 +789,7 @@ public static class ShipGuidePipeBuilder
     // ------------------------------------------
 
     /// <summary>折れ線に沿って、円柱の配管・角の球・継ぎ目の輪を並べる。座標は親 (マップの原点) から。</summary>
-    private static void BuildPipeMeshes(Transform parent, List<Vector3> points, Material pipeMaterial, Material ringMaterial)
+    internal static void BuildPipeMeshes(Transform parent, List<Vector3> points, Material pipeMaterial, Material ringMaterial)
     {
         Vector3 lift = Vector3.up * PIPE_RADIUS;
 
@@ -837,7 +837,7 @@ public static class ShipGuidePipeBuilder
         GameObjectUtility.SetStaticEditorFlags(part, StaticEditorFlags.BatchingStatic);
     }
 
-    private static Material GetOrCreateMaterial(string path, Color color, float emission, float metallic, float smoothness, StringBuilder report)
+    internal static Material GetOrCreateMaterial(string path, Color color, float emission, float metallic, float smoothness, StringBuilder report)
     {
         Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
 
