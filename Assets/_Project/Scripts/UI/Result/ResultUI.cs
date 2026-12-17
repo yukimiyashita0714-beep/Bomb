@@ -43,7 +43,7 @@ public class ResultUI : MonoBehaviour
     private ResultScreenView _screenView;
 
     [SerializeField, Tooltip("設置と脱出の残り時間を読むタイマー。未設定ならシーンから探す")]
-    private TimerUI _timer;
+    private GameTimer _timer;
 
     // ==========================================
     // Private Fields
@@ -158,7 +158,7 @@ public class ResultUI : MonoBehaviour
     {
         if (_timer == null)
         {
-            _timer = FindAnyObjectByType<TimerUI>();
+            _timer = GameTimer.FindOrCreate();
         }
 
         // 出入りをくり返しても二重に登録されないよう、いったん外してから付け直す
@@ -326,7 +326,7 @@ public class ResultUI : MonoBehaviour
     {
         if (_timer == null)
         {
-            _timer = FindAnyObjectByType<TimerUI>();
+            _timer = GameTimer.FindOrCreate();
         }
 
         _plantRemainingSeconds = _timer != null ? _timer.PlantRemainingSeconds : 0f;

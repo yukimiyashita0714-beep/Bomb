@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 制限時間が切れたか、プレイヤーの HP が 0 になったらゲームオーバー画面を出す。
-/// TimerUI の OnTimeUp か HpUI の OnHpDepleted を受けて、操作を止め、時間を止め、画面をフェードインさせる。
+/// GameTimer の OnTimeUp か HpUI の OnHpDepleted を受けて、操作を止め、時間を止め、画面をフェードインさせる。
 /// </summary>
 /// <remarks>
 /// 時間を止めた後もフェードできるように、時間は Time.unscaledDeltaTime で数える。
@@ -23,7 +23,7 @@ public class GameOverUI : MonoBehaviour
 
     [Header("References")]
     [SerializeField, Tooltip("時間切れを知らせてくれるタイマー")]
-    private TimerUI _timer;
+    private GameTimer _gameTimer;
 
     [SerializeField, Tooltip("HP が 0 になったことを知らせてくれる HP 表示。未設定ならシーンから探す")]
     private HpUI _hpUI;
@@ -61,6 +61,9 @@ public class GameOverUI : MonoBehaviour
     [SerializeField, Tooltip("時間切れのときに出す文字")]
     private string _timeUpMessage = "TIME UP!";
 
+    [SerializeField, Tooltip("稼働時間が 0 になったとき（爆弾を付ける前）に出す文字")]
+    private string _operatingTimeOverMessage = "SHUTDOWN";
+
     [SerializeField, Tooltip("HP が 0 になったときに出す文字")]
     private string _hpDepletedMessage = "DOWN!";
 
@@ -73,6 +76,9 @@ public class GameOverUI : MonoBehaviour
 
     /// <summary>ゲームオーバーで BGM を下げきるまでの時間 (秒)。</summary>
     private const float GAME_OVER_BGM_FADE_SECONDS = 0.5f;
+
+    /// <summary>稼働時間。シーンに無ければ null（今まで通り TIME UP を出す）。</summary>
+    private OperatingTime _operatingTime;
 
     private bool _isShown;
 
@@ -92,12 +98,13 @@ public class GameOverUI : MonoBehaviour
 
     private void Awake()
     {
+        _operatingTime = FindAnyObjectByType<OperatingTime>();
         SetVisible(0f, false);
 
         // 敵の攻撃を足す前に置いた画面でも動くよう、未設定なら探して補う。
-        if (_timer == null)
+        if (_gameTimer == null)
         {
-            _timer = FindAnyObjectByType<TimerUI>();
+            _gameTimer = GameTimer.FindOrCreate();
         }
 
         if (_hpUI == null)
@@ -114,13 +121,7 @@ public class GameOverUI : MonoBehaviour
 
     private void OnEnable()
     {
-        if (_timer != null)
-        {
-            _timer.OnTimeUp += HandleTimeUp;
-
-            // 出口に入る前に脱出の時間が切れたときも失敗画面を出せるよう、最初から受け取っておく
-            _timer.OnBombTimeUp += HandleBombTimeUp;
-        }
+        SubscribeTimer();
 
         if (_hpUI != null)
         {
@@ -128,12 +129,21 @@ public class GameOverUI : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        if (_gameTimer == null)
+        {
+            _gameTimer = GameTimer.FindOrCreate();
+            SubscribeTimer();
+        }
+    }
+
     private void OnDisable()
     {
-        if (_timer != null)
+        if (_gameTimer != null)
         {
-            _timer.OnTimeUp -= HandleTimeUp;
-            _timer.OnBombTimeUp -= HandleBombTimeUp;
+            _gameTimer.OnTimeUp -= HandleTimeUp;
+            _gameTimer.OnBombTimeUp -= HandleBombTimeUp;
         }
 
         if (_hpUI != null)
@@ -194,17 +204,17 @@ public class GameOverUI : MonoBehaviour
     /// </summary>
     public void SetGameOver(bool set)
     {
-        if (_timer == null)
+        if (_gameTimer == null)
         {
             return;
         }
 
         // 二重に登録して 2 回呼ばれないよう、いったん外してから付け直す
-        _timer.OnBombTimeUp -= HandleBombTimeUp;
+        _gameTimer.OnBombTimeUp -= HandleBombTimeUp;
 
         if (set)
         {
-            _timer.OnBombTimeUp += HandleBombTimeUp;
+            _gameTimer.OnBombTimeUp += HandleBombTimeUp;
         }
     }
 
@@ -212,9 +222,21 @@ public class GameOverUI : MonoBehaviour
     // Private Methods
     // ==========================================
 
+    private void SubscribeTimer()
+    {
+        if (_gameTimer != null)
+        {
+            _gameTimer.OnTimeUp += HandleTimeUp;
+
+            // 出口に入る前に脱出の時間が切れたときも失敗画面を出せるよう、最初から受け取っておく
+            _gameTimer.OnBombTimeUp += HandleBombTimeUp;
+        }
+    }
+
     private void HandleTimeUp()
     {
-        ShowWithReason(_timeUpMessage);
+        ShowWithReason(_operatingTime != null && _operatingTime.IsEnabled
+            ? _operatingTimeOverMessage : _timeUpMessage);
     }
 
     private void HandleHpDepleted()

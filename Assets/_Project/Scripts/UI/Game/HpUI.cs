@@ -38,6 +38,9 @@ public class HpUI : MonoBehaviour
     // Private Fields
     // ==========================================
 
+    /// <summary>稼働時間モードのときだけ入る。入っていれば HP は使わず、稼働時間のゲージを出す。</summary>
+    private OperatingTime _operatingTime;
+
     private float _hp;
 
     private float _recoveryCooltimer;
@@ -77,11 +80,20 @@ public class HpUI : MonoBehaviour
     private void Start()
     {
         _hp = _data.MaxHp;
+
+        OperatingTime operatingTime = FindAnyObjectByType<OperatingTime>();
+        if (operatingTime != null && operatingTime.IsEnabled)
+        {
+            SetOperatingTime(operatingTime);
+        }
     }
 
     private void Update()
     {
-        HpRecovery();
+        if (_operatingTime == null)
+        {
+            HpRecovery();
+        }
         Display();
     }
 
@@ -93,12 +105,39 @@ public class HpUI : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        SetOperatingTime(null);
+    }
+
     // ==========================================
     // Public Methods
     // ==========================================
 
+    /// <summary>稼働時間モードにする。稼働時間の回復通知を受け取る（null で今まで通りに戻す）。</summary>
+    public void SetOperatingTime(OperatingTime operatingTime)
+    {
+        if (_operatingTime != null)
+        {
+            _operatingTime.OnRecovered -= HandleRecovery;
+        }
+
+        _operatingTime = operatingTime;
+
+        if (_operatingTime != null)
+        {
+            _operatingTime.OnRecovered += HandleRecovery;
+        }
+    }
+
     public void Recovery(float value)
     {
+        if (_operatingTime != null)
+        {
+            _operatingTime.Recover(value);
+            return;
+        }
+
         if (_data.MaxHp == _hp)
         {
             return;
@@ -116,6 +155,12 @@ public class HpUI : MonoBehaviour
 
     public void Damage(float value)
     {
+        if (_operatingTime != null)
+        {
+            _animator.SetTrigger("Damage");
+            return;
+        }
+
         _hp -= value;
 
         if (_hp <= 0)
@@ -139,14 +184,21 @@ public class HpUI : MonoBehaviour
     // Private Methods
     // ==========================================
 
+    /// <summary>稼働時間が実際に増えたときだけ、回復のアニメを出す。</summary>
+    private void HandleRecovery(float seconds)
+    {
+        _animator.SetTrigger("Recovery");
+    }
+
     private void Display()
     {
-        float ratio = _hp / _data.MaxHp;
+        float ratio = _operatingTime != null ? _operatingTime.GaugeRatio : _hp / _data.MaxHp;
+        float value = _operatingTime != null ? _operatingTime.RemainingSeconds : _hp;
         _hpValue.fillAmount = ratio;
 
         if (_hpValueText != null)
         {
-            _hpValueText.text = Mathf.CeilToInt(_hp).ToString("000");
+            _hpValueText.text = Mathf.CeilToInt(value).ToString("000");
         }
 
         if (_useDangerColor)

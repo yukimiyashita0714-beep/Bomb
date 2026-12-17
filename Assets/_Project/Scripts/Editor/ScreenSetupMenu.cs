@@ -15,12 +15,16 @@ using UnityEngine.UI;
 /// <summary>
 /// タイトル画面とゲームオーバー画面をメニュー1回で組むエディタ拡張。
 /// (メニューは外した) Title Scene : Sc_Title シーンを新しく作り、Build Settings の先頭に登録する。
-/// Bomb/UI/Game Over UI : 開いているシーンにゲームオーバー画面を作り、TimerUI とつなぐ。
+/// Bomb/UI/Game Over UI : 開いているシーンにゲームオーバー画面を作り、GameTimer とつなぐ。
 /// 見た目は仮のものなので、作った後に色や文字を自由に変えてよい。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
 /// </summary>
 public static class ScreenSetupMenu
 {
+    // ==========================================
+    // Serialize Fields
+    // ==========================================
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -46,6 +50,14 @@ public static class ScreenSetupMenu
     private static readonly Color BUTTON_NORMAL_COLOR = new Color32(0xB4, 0xB8, 0xC4, 0xFF);
 
     private static readonly Color DANGER_COLOR = new Color(0.95f, 0.25f, 0.25f, 1f);
+
+    // ==========================================
+    // Unity Messages
+    // ==========================================
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
 
     // ==========================================
     // Private Methods
@@ -111,11 +123,11 @@ public static class ScreenSetupMenu
     [MenuItem(GAME_OVER_MENU_PATH)]
     private static void SetupGameOver()
     {
-        TimerUI timer = Object.FindFirstObjectByType<TimerUI>(FindObjectsInactive.Include);
+        GameTimer timer = Object.FindFirstObjectByType<GameTimer>(FindObjectsInactive.Include);
 
-        if (timer == null)
+        if (timer == null && Object.FindFirstObjectByType<TimerUI>(FindObjectsInactive.Include) == null)
         {
-            ShowError("Game Over Setup", "開いているシーンに TimerUI が無い。タイマーを置いたシーン（Sc_Main など）で実行してほしい。");
+            ShowError("Game Over Setup", "開いているシーンに GameTimer も TimerUI も無い。タイマーを置いたシーン（Sc_Main など）で実行してほしい。");
             return;
         }
 
@@ -137,7 +149,7 @@ public static class ScreenSetupMenu
         UnityEventTools.AddPersistentListener(retryButton.onClick, gameOverUI.OnRetry);
         UnityEventTools.AddPersistentListener(titleButton.onClick, gameOverUI.OnBackToTitle);
 
-        SetReference(gameOverUI, "_timer", timer);
+        SetReference(gameOverUI, "_gameTimer", timer);
         SetReference(gameOverUI, "_canvasGroup", canvasGroup);
         SetReference(gameOverUI, "_firstSelectedButton", retryButton.gameObject);
 
@@ -152,7 +164,7 @@ public static class ScreenSetupMenu
 
         EditorUtility.DisplayDialog(
             "Game Over Setup",
-            "ゲームオーバー画面を作って TimerUI とつないだ。\n" +
+            "ゲームオーバー画面を作成した。GameTimer が未設定なら再生時に取得する。\n" +
             "見た目を確認したいときは GameOverCanvas の CanvasGroup の Alpha を 1 にする（確認後は 0 に戻す）。\n" +
             "シーンを保存してほしい。",
             "OK");

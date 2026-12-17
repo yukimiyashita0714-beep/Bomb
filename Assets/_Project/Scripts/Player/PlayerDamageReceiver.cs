@@ -24,6 +24,9 @@ public class PlayerDamageReceiver : MonoBehaviour, IDamageable
     [SerializeField, Tooltip("起爆を知らせるイベント。空ならシーンから探す (プレハブからシーンの物は入れられないため)")]
     private BombEvent _bombEvent;
 
+    [SerializeField, Tooltip("起爆後にプレイヤーの入力を止める。落下や着地はそのまま続ける")]
+    private bool _stopInputOnExplosion = true;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -107,5 +110,31 @@ public class PlayerDamageReceiver : MonoBehaviour, IDamageable
     private void HandleExplosion()
     {
         SetInvincible(true);
+
+        if (!_stopInputOnExplosion)
+        {
+            return;
+        }
+
+        foreach (PlayerInputReceiver input in GetComponentsInChildren<PlayerInputReceiver>(true))
+        {
+            input.enabled = false;
+        }
+
+        foreach (PlayerInputReceiver input in GetComponentsInParent<PlayerInputReceiver>(true))
+        {
+            input.enabled = false;
+        }
+
+        // 投げる入力は PlayerThrower が自分で持っているので、こちらも止める
+        foreach (PlayerThrower thrower in GetComponentsInChildren<PlayerThrower>(true))
+        {
+            thrower.enabled = false;
+        }
+
+        foreach (PlayerThrower thrower in GetComponentsInParent<PlayerThrower>(true))
+        {
+            thrower.enabled = false;
+        }
     }
 }
