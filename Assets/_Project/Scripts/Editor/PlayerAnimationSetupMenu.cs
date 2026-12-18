@@ -8,9 +8,11 @@ using UnityEngine;
 /// プレイヤーのアニメーションを、メニュー1回でプロジェクトに組み込むエディタ拡張。
 ///
 ///   1. Models/Player の fbx を Generic で取り込み、モデル (SK_Player_Idle) から Avatar を作って他の fbx に使い回す
-///   2. 移動・構えのクリップをループにし、投げは1回だけ流す
+///   2. クリップのフレーム範囲を決め、移動・構えのクリップをループにし、取り出しと投げは1回だけ流す
+///      (fbx を差し替えても前の fbx の範囲が meta に残り、ループの継ぎ目で姿勢が飛んでがくがくしたため、範囲はここで決める)
 ///   3. AC_Player を作り直す
 ///      ・Locomotion : MoveX / MoveZ の 2D ブレンド (待機 / 前 / 後ろ / 左 / 右)
+///      ・AimDraw    : 止まってチャージを始めたら、ポケットから出して構えるまでを1回流して Aim へ
 ///      ・Aim        : 構えたままの 2D ブレンド (構え / 構え前 / 構え後ろ / 構え左 / 構え右)
 ///      ・Throw      : 投げを1回流して Locomotion へ戻る
 ///   4. P_Player の仮モデル (testchara) を止め、新しいモデルを置いて AC_Player と PlayerAnimation をつなぐ
@@ -20,6 +22,11 @@ using UnityEngine;
 /// </summary>
 public static class PlayerAnimationSetupMenu
 {
+    // ==========================================
+    // Serialize Fields
+    // ==========================================
+
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -50,6 +57,19 @@ public static class PlayerAnimationSetupMenu
 
     private const string THROW_PATH = MODEL_FOLDER + "/A_Player_Throw.fbx";
 
+    /// <summary>構えの fbx の中で、ポケットから出して構えるまでの部分に付けるクリップ名。</summary>
+    private const string KAMAE_DRAW_CLIP_NAME = "A_Player_KamaeDraw";
+
+    // フレーム範囲 (fbx は 30fps)。ループするクリップは、最初と最後のフレームが同じ姿勢になる範囲にしてある。
+    private const int IDLE_LAST_FRAME = 110;
+    private const int RUN_LAST_FRAME = 22;
+    private const int WALK_LAST_FRAME = 21;
+    private const int THROW_LAST_FRAME = 18;
+
+    /// <summary>構えの fbx は、1〜16 でポケットから出して構え、16 からは構えたまま息をする (16 と 69 が同じ姿勢)。</summary>
+    private const int KAMAE_DRAW_LAST_FRAME = 16;
+    private const int KAMAE_HOLD_LAST_FRAME = 69;
+
     private const string CONTROLLER_FOLDER = "Assets/_Project/Animations/Player";
     private const string CONTROLLER_PATH = CONTROLLER_FOLDER + "/AC_Player.controller";
     private const string PLAYER_PREFAB_PATH = "Assets/_Project/Prefabs/P_Player.prefab";
@@ -65,8 +85,12 @@ public static class PlayerAnimationSetupMenu
     private const string THROW_PARAMETER = "Throw";
 
     private const string LOCOMOTION_STATE_NAME = "Locomotion";
+    private const string AIM_DRAW_STATE_NAME = "AimDraw";
     private const string AIM_STATE_NAME = "Aim";
     private const string THROW_STATE_NAME = "Throw";
+
+    /// <summary>この速さ (m/s) より遅ければ止まっているとみなし、チャージで取り出しから流す。</summary>
+    private const float STOP_SPEED = 0.5f;
 
     /// <summary>投げのクリップをどこまで流したら移動へ戻り始めるか (0〜1)。</summary>
     private const float THROW_EXIT_TIME = 0.85f;
@@ -102,6 +126,15 @@ public static class PlayerAnimationSetupMenu
     private const float FLOOR_TOLERANCE = 0.001f;
 
     // ==========================================
+    // Unity Messages
+    // ==========================================
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
+
+
+    // ==========================================
     // Private Methods
     // ==========================================
 
@@ -118,21 +151,29 @@ public static class PlayerAnimationSetupMenu
         }
 
         // モデルの fbx を先に取り込み、その Avatar を他の fbx に渡す。
-        Avatar avatar = ImportModel(IDLE_PATH, null, true, report);
+        Avatar avatar = ImportModel(IDLE_PATH, null, report, (ClipName(IDLE_PATH), 1, IDLE_LAST_FRAME, true));
 
-        string[] loopPaths =
+        ImportModel(IDLE_CLIP_PATH, avatar, report, (ClipName(IDLE_CLIP_PATH), 1, IDLE_LAST_FRAME, true));
+        ImportModel(RUN_PATH, avatar, report, (ClipName(RUN_PATH), 1, RUN_LAST_FRAME, true));
+
+        string[] walkPaths =
         {
-            IDLE_CLIP_PATH, RUN_PATH, BACK_PATH, LEFT_PATH, RIGHT_PATH,
-            KAMAE_PATH, KAMAE_FRONT_PATH, KAMAE_BACK_PATH, KAMAE_LEFT_PATH, KAMAE_RIGHT_PATH,
+            BACK_PATH, LEFT_PATH, RIGHT_PATH,
+            KAMAE_FRONT_PATH, KAMAE_BACK_PATH, KAMAE_LEFT_PATH, KAMAE_RIGHT_PATH,
         };
 
-        foreach (string path in loopPaths)
+        foreach (string path in walkPaths)
         {
-            ImportModel(path, avatar, true, report);
+            ImportModel(path, avatar, report, (ClipName(path), 1, WALK_LAST_FRAME, true));
         }
 
+        // 構えは、取り出し (1回だけ) と構えたまま (ループ) の2つに分ける。
+        ImportModel(KAMAE_PATH, avatar, report,
+            (KAMAE_DRAW_CLIP_NAME, 1, KAMAE_DRAW_LAST_FRAME, false),
+            (ClipName(KAMAE_PATH), KAMAE_DRAW_LAST_FRAME, KAMAE_HOLD_LAST_FRAME, true));
+
         // 投げは1回だけ流すのでループしない。
-        ImportModel(THROW_PATH, avatar, false, report);
+        ImportModel(THROW_PATH, avatar, report, (ClipName(THROW_PATH), 1, THROW_LAST_FRAME, false));
 
         AnimatorController controller = RebuildController(report);
         SetupPrefab(controller, report);
@@ -144,11 +185,22 @@ public static class PlayerAnimationSetupMenu
         EditorUtility.DisplayDialog(DIALOG_TITLE, message, "OK");
     }
 
+    /// <summary>fbx のファイル名 (拡張子なし)。fbx の中のテイク名はばらばらなので、クリップ名はこれにそろえる。</summary>
+    private static string ClipName(string path)
+    {
+        return System.IO.Path.GetFileNameWithoutExtension(path);
+    }
+
     /// <summary>
     /// fbx を Generic で取り込み、この fbx の Avatar を返す。
     /// sourceAvatar が null ならこの fbx から Avatar を作る。fbx が無ければ何もせず null を返す。
+    /// クリップは ranges のとおりに作る (同じ名前のクリップがあれば、それを直して参照を切らさない)。
     /// </summary>
-    private static Avatar ImportModel(string path, Avatar sourceAvatar, bool isLoop, StringBuilder report)
+    private static Avatar ImportModel(
+        string path,
+        Avatar sourceAvatar,
+        StringBuilder report,
+        params (string Name, int FirstFrame, int LastFrame, bool IsLoop)[] ranges)
     {
         if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
         {
@@ -173,47 +225,84 @@ public static class PlayerAnimationSetupMenu
         // ここで1回取り込み直さないと、defaultClipAnimations が古い設定のまま返ってくる。
         importer.SaveAndReimport();
 
-        ModelImporterClipAnimation[] clips = importer.clipAnimations.Length > 0
+        ModelImporterClipAnimation[] existing = importer.clipAnimations.Length > 0
             ? importer.clipAnimations
             : importer.defaultClipAnimations;
 
-        string clipName = System.IO.Path.GetFileNameWithoutExtension(path);
-
-        for (int i = 0; i < clips.Length; i++)
+        if (existing.Length == 0)
         {
-            clips[i].loopTime = isLoop;
+            report.AppendLine($"・{System.IO.Path.GetFileName(path)} にアニメーションが無いので、クリップは作らなかった。");
+            return AssetDatabase.LoadAssetAtPath<Avatar>(path);
+        }
 
-            // fbx の中のテイク名はばらばらなので、ファイル名にそろえて探しやすくする。
-            if (clips.Length == 1)
+        ModelImporterClipAnimation[] clips = new ModelImporterClipAnimation[ranges.Length];
+        StringBuilder rangeText = new StringBuilder();
+
+        for (int i = 0; i < ranges.Length; i++)
+        {
+            (string name, int firstFrame, int lastFrame, bool isLoop) = ranges[i];
+            ModelImporterClipAnimation clip = FindClip(existing, name);
+
+            // 初めて取り込む fbx はテイク名のクリップが1つだけなので、それを名前を変えて使う。
+            if (clip == null && existing.Length == 1 && ranges.Length == 1)
             {
-                clips[i].name = clipName;
+                clip = existing[0];
             }
+
+            if (clip == null)
+            {
+                clip = CreateClipFrom(existing[0]);
+            }
+
+            clip.name = name;
+            clip.firstFrame = firstFrame;
+            clip.lastFrame = lastFrame;
+            clip.loopTime = isLoop;
+            clips[i] = clip;
+
+            string loopText = isLoop ? "ループ" : "1回だけ";
+            rangeText.Append($" {name} {firstFrame}〜{lastFrame} {loopText}");
         }
 
         importer.clipAnimations = clips;
         importer.SaveAndReimport();
 
-        string loopText = isLoop ? "ループ" : "1回だけ";
-        report.AppendLine($"・{System.IO.Path.GetFileName(path)} を Generic で取り込んだ (クリップ {clips.Length} 個、{loopText})。");
+        report.AppendLine($"・{System.IO.Path.GetFileName(path)} を Generic で取り込んだ ({rangeText.ToString().Trim()})。");
 
         return AssetDatabase.LoadAssetAtPath<Avatar>(path);
     }
 
-    /// <summary>fbx の中のクリップを返す。fbx が無ければ null。</summary>
-    private static AnimationClip LoadClip(string path)
+    /// <summary>名前が同じクリップの設定を返す。無ければ null。</summary>
+    private static ModelImporterClipAnimation FindClip(ModelImporterClipAnimation[] clips, string name)
     {
-        Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
-
-        for (int i = 0; i < assets.Length; i++)
+        for (int i = 0; i < clips.Length; i++)
         {
-            // fbx には Unity が足すプレビュー用のクリップも入っているので除く。
-            if (assets[i] is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+            if (clips[i].name == name)
             {
-                return clip;
+                return clips[i];
             }
         }
 
         return null;
+    }
+
+    /// <summary>同じ fbx の別のクリップから、テイクと位置の扱いを写した新しいクリップの設定を作る。</summary>
+    private static ModelImporterClipAnimation CreateClipFrom(ModelImporterClipAnimation source)
+    {
+        return new ModelImporterClipAnimation
+        {
+            takeName = source.takeName,
+            keepOriginalOrientation = source.keepOriginalOrientation,
+            keepOriginalPositionY = source.keepOriginalPositionY,
+            keepOriginalPositionXZ = source.keepOriginalPositionXZ,
+            heightFromFeet = source.heightFromFeet,
+        };
+    }
+
+    /// <summary>fbx の中の、ファイル名と同じ名前のクリップを返す。fbx が無ければ null。</summary>
+    private static AnimationClip LoadClip(string path)
+    {
+        return LoadNamedClip(path, ClipName(path));
     }
 
     /// <summary>先に見つかったほうのクリップを返す。待機は taiki が無ければモデルのクリップを使う、のように使う。</summary>
@@ -221,6 +310,37 @@ public static class PlayerAnimationSetupMenu
     {
         AnimationClip clip = LoadClip(path);
         return clip != null ? clip : LoadClip(fallbackPath);
+    }
+
+    /// <summary>
+    /// fbx の中から名前でクリップを探す。同じ名前が無ければ最初のクリップを返す (fbx に1つしか無いときのため)。
+    /// fbx が無ければ null。
+    /// </summary>
+    private static AnimationClip LoadNamedClip(string path, string clipName)
+    {
+        Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
+        AnimationClip first = null;
+
+        for (int i = 0; i < assets.Length; i++)
+        {
+            // fbx には Unity が足すプレビュー用のクリップも入っているので除く。
+            if (assets[i] is not AnimationClip clip || clip.name.StartsWith("__preview__"))
+            {
+                continue;
+            }
+
+            if (clip.name == clipName)
+            {
+                return clip;
+            }
+
+            if (first == null)
+            {
+                first = clip;
+            }
+        }
+
+        return first;
     }
 
     /// <summary>
@@ -276,15 +396,36 @@ public static class PlayerAnimationSetupMenu
         AnimatorState throwState = machine.AddState(THROW_STATE_NAME);
         throwState.motion = LoadClip(THROW_PATH);
 
+        AnimationClip kamaeDrawClip = LoadNamedClip(KAMAE_PATH, KAMAE_DRAW_CLIP_NAME);
+        AnimatorState aimDraw = null;
+
+        // 取り出しのクリップが無い (構えの fbx に1つしかない) ときは、取り出しを飛ばしてすぐ構える。
+        if (kamaeDrawClip != null && kamaeDrawClip.name == KAMAE_DRAW_CLIP_NAME)
+        {
+            aimDraw = machine.AddState(AIM_DRAW_STATE_NAME);
+            aimDraw.motion = kamaeDrawClip;
+            PlaceState(machine, aimDraw, new Vector3(450f, -150f, 0f));
+        }
+        else
+        {
+            report.AppendLine($"・{KAMAE_DRAW_CLIP_NAME} が無いので、取り出し ({AIM_DRAW_STATE_NAME}) は作らなかった。");
+        }
+
         PlaceState(machine, locomotion, new Vector3(300f, 0f, 0f));
         PlaceState(machine, aim, new Vector3(600f, 0f, 0f));
         PlaceState(machine, throwState, new Vector3(450f, 150f, 0f));
         machine.defaultState = locomotion;
 
-        // 歩いていても止まっていても、チャージを始めたら構える。
         AnimatorStateTransition toAim = AddTransition(locomotion, aim);
         toAim.duration = AIM_TRANSITION_SECONDS;
         toAim.AddCondition(AnimatorConditionMode.If, 0f, IS_AIMING_PARAMETER);
+
+        if (aimDraw != null)
+        {
+            // 歩きながらチャージしたらすぐ構え、止まってチャージしたらポケットから出すところから流す。
+            toAim.AddCondition(AnimatorConditionMode.Greater, STOP_SPEED, SPEED_PARAMETER);
+            SetupAimDrawTransitions(locomotion, aimDraw, aim);
+        }
 
         AnimatorStateTransition toLocomotion = AddTransition(aim, locomotion);
         toLocomotion.duration = AIM_TRANSITION_SECONDS;
@@ -304,8 +445,35 @@ public static class PlayerAnimationSetupMenu
         EditorUtility.SetDirty(controller);
 
         string throwText = throwState.motion != null ? "投げ" : "投げ (クリップ無し)";
-        report.AppendLine($"・AC_Player を作り直した ({LOCOMOTION_STATE_NAME} / {AIM_STATE_NAME} / {throwText})。");
+        string drawText = aimDraw != null ? $" / {AIM_DRAW_STATE_NAME}" : string.Empty;
+        report.AppendLine($"・AC_Player を作り直した ({LOCOMOTION_STATE_NAME}{drawText} / {AIM_STATE_NAME} / {throwText})。");
         return controller;
+    }
+
+    /// <summary>
+    /// 止まってチャージしたときの取り出し (AimDraw) の出入りをつなぐ。
+    /// 取り出しの最後と構えたまま (Aim の真ん中) は同じ姿勢なので、流し終えたらそのまま Aim へ移る。
+    /// </summary>
+    private static void SetupAimDrawTransitions(AnimatorState locomotion, AnimatorState aimDraw, AnimatorState aim)
+    {
+        AnimatorStateTransition toDraw = AddTransition(locomotion, aimDraw);
+        toDraw.duration = AIM_TRANSITION_SECONDS;
+        toDraw.AddCondition(AnimatorConditionMode.If, 0f, IS_AIMING_PARAMETER);
+        toDraw.AddCondition(AnimatorConditionMode.Less, STOP_SPEED, SPEED_PARAMETER);
+
+        // 取り出しの途中でチャージをやめたら、移動へ戻る。
+        AnimatorStateTransition drawToLocomotion = AddTransition(aimDraw, locomotion);
+        drawToLocomotion.duration = AIM_TRANSITION_SECONDS;
+        drawToLocomotion.AddCondition(AnimatorConditionMode.IfNot, 0f, IS_AIMING_PARAMETER);
+
+        // 取り出しの途中で歩き出したら、構えたまま歩く Aim へ移る。
+        AnimatorStateTransition drawToAimMove = AddTransition(aimDraw, aim);
+        drawToAimMove.duration = AIM_TRANSITION_SECONDS;
+        drawToAimMove.AddCondition(AnimatorConditionMode.Greater, STOP_SPEED, SPEED_PARAMETER);
+
+        AnimatorStateTransition drawToAim = AddTransition(aimDraw, aim);
+        drawToAim.hasExitTime = true;
+        drawToAim.exitTime = 1f;
     }
 
     /// <summary>パラメータ・ステート・遷移と、前に作ったブレンドツリーを全部消す。</summary>
