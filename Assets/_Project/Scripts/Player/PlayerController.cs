@@ -21,6 +21,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Tooltip("移動と向きの基準にするカメラ。未設定ならワールド軸基準で動く")]
     private Transform _cameraTransform;
 
+    [SerializeField, Tooltip("チャージ中かを読む PlayerThrower。空なら同じオブジェクトから探す。無ければチャージ中も遅くならない")]
+    private PlayerThrower _thrower;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -59,6 +62,7 @@ public class PlayerController : MonoBehaviour
     /// <summary>
     /// 体から見た水平移動の向きと速さ。その向きの最高速を 1 とした割合で返す
     /// (x: 右が +、左が -。y: 前が +、後ろが -)。前後左右の移動アニメーションのブレンドに使う。
+    /// チャージ中は遅くした最高速を 1 にするので、遅く歩いていても構え歩きのアニメーションが半端に混ざらない。
     /// </summary>
     public Vector2 LocalMoveRatio
     {
@@ -69,9 +73,11 @@ public class PlayerController : MonoBehaviour
                 return Vector2.zero;
             }
 
+            float scale = GetSpeedScale();
             Vector3 local = transform.InverseTransformDirection(_horizontalVelocity);
-            float frontBackSpeed = local.z >= 0f ? _data.ForwardSpeed : _data.BackwardSpeed;
-            float x = _data.StrafeSpeed > 0f ? local.x / _data.StrafeSpeed : 0f;
+            float frontBackSpeed = (local.z >= 0f ? _data.ForwardSpeed : _data.BackwardSpeed) * scale;
+            float strafeSpeed = _data.StrafeSpeed * scale;
+            float x = strafeSpeed > 0f ? local.x / strafeSpeed : 0f;
             float y = frontBackSpeed > 0f ? local.z / frontBackSpeed : 0f;
 
             return Vector2.ClampMagnitude(new Vector2(x, y), 1f);
@@ -87,6 +93,11 @@ public class PlayerController : MonoBehaviour
         _characterController = GetComponent<CharacterController>();
         _inputReceiver = GetComponent<PlayerInputReceiver>();
 
+        if (_thrower == null)
+        {
+            _thrower = GetComponent<PlayerThrower>();
+        }
+
         if (_data == null)
         {
             Debug.LogError($"[{nameof(PlayerController)}] PlayerData が未設定のため動作できない。", this);
@@ -101,7 +112,7 @@ public class PlayerController : MonoBehaviour
     {
         Vector3 moveDirection = CalculateMoveDirection(_inputReceiver.Move);
 
-        UpdateHorizontalVelocity(moveDirection * GetDirectionalSpeed(_inputReceiver.Move));
+        UpdateHorizontalVelocity(moveDirection * GetDirectionalSpeed(_inputReceiver.Move) * GetSpeedScale());
 
         Vector3 velocity = _horizontalVelocity;
         _currentSpeed = velocity.magnitude;
@@ -213,6 +224,16 @@ public class PlayerController : MonoBehaviour
         float y = direction.y / frontBackSpeed;
 
         return 1f / Mathf.Sqrt(x * x + y * y);
+    }
+
+    /// <summary>
+    /// 今の移動の速さの倍率。グレネードをチャージしている間だけ PlayerData の倍率で遅くし、それ以外は 1。
+    /// Fixed モード (押した瞬間に投げる) はチャージが無いので遅くならない。
+    /// </summary>
+    private float GetSpeedScale()
+    {
+        bool isCharging = _thrower != null && _thrower.enabled && _thrower.IsCharging;
+        return isCharging ? _data.ChargeMoveSpeedScale : 1f;
     }
 
     /// <summary>

@@ -36,6 +36,10 @@ public class PlayerData : ScriptableObject
     [Min(0f)]
     private float _deceleration = 60f;
 
+    [SerializeField, Tooltip("グレネードをチャージしている間の移動の速さの倍率。前・横・後ろの速さにかける。1 で遅くならない")]
+    [Range(0.1f, 1f)]
+    private float _chargeMoveSpeedScale = 0.5f;
+
     [Header("Hp")]
     [SerializeField, Tooltip("最大体力")]
     [Min(1f)]
@@ -172,6 +176,9 @@ public class PlayerData : ScriptableObject
 
     /// <summary>止まるときの減速 (m/s^2)。0 なら即座に止まる。</summary>
     public float Deceleration => _deceleration;
+
+    /// <summary>チャージ中の移動の速さの倍率 (0.1〜1)。</summary>
+    public float ChargeMoveSpeedScale => _chargeMoveSpeedScale;
 
     /// <summary> 最大体力 </summary>
     public float MaxHp => _maxHp;
