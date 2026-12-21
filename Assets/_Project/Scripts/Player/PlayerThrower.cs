@@ -35,6 +35,13 @@ public class PlayerThrower : MonoBehaviour
     [SerializeField, Tooltip("投げるグレネードのプレハブ。Rigidbody が必要")]
     private GameObject _grenadePrefab;
 
+    [Header("Hand")]
+    [SerializeField, Tooltip("グレネードと予測線を出す手の骨。空ならモデルの中から RightHand を探す。見つからなければ PlayerData の ThrowOffset の位置から出す")]
+    private Transform _throwHand;
+
+    [SerializeField, Tooltip("手の骨からのずらし量 (m)。プレイヤーの向き基準で Z が前方、Y が上。手のひらの中に合わせたいときに使う")]
+    private Vector3 _handOffset = Vector3.zero;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -45,6 +52,14 @@ public class PlayerThrower : MonoBehaviour
     private const string THROW_ACTION_NAME = "Throw";
     private const string KEY_THROW = "<Mouse>/leftButton";
     private const string PAD_THROW = "<Gamepad>/rightTrigger";
+
+    /// <summary>手の骨が未設定のときに探す名前。</summary>
+    private const string HAND_BONE_NAME = "RightHand";
+
+    /// <summary>
+    /// 動くほうの体の骨の根元の名前。モデルには古い体も同居しているので、こちらの下にある手を優先する。
+    /// </summary>
+    private const string SKELETON_ROOT_NAME = "Hips";
 
     // NOTE: 投擲入力は ReceiveActions から外しているため、別の入力クラスに分けるまでここで持つ
     private InputAction _throwAction;
@@ -102,9 +117,19 @@ public class PlayerThrower : MonoBehaviour
     /// <summary>チャージ中なら true。</summary>
     public bool IsCharging => _isCharging;
 
-    /// <summary>今この瞬間に投げたときの生成位置。</summary>
-    public Vector3 ThrowOrigin =>
-        _data != null ? transform.position + transform.rotation * _data.ThrowOffset : transform.position;
+    /// <summary>今この瞬間に投げたときの生成位置。手の骨があれば手の位置、無ければ PlayerData の ThrowOffset の位置。</summary>
+    public Vector3 ThrowOrigin
+    {
+        get
+        {
+            if (_throwHand != null)
+            {
+                return _throwHand.position + transform.rotation * _handOffset;
+            }
+
+            return _data != null ? transform.position + transform.rotation * _data.ThrowOffset : transform.position;
+        }
+    }
 
     /// <summary>今この瞬間に投げたときの方向（正規化済み）。</summary>
     public Vector3 ThrowDirection => CalculateThrowDirection();
@@ -159,6 +184,11 @@ public class PlayerThrower : MonoBehaviour
         _throwAction = new InputAction(THROW_ACTION_NAME, InputActionType.Button, KEY_THROW);
         _throwAction.AddBinding(PAD_THROW);
         _characterController = GetComponent<CharacterController>();
+
+        if (_throwHand == null)
+        {
+            _throwHand = FindHandBone();
+        }
 
         if (_data == null)
         {
@@ -295,7 +325,8 @@ public class PlayerThrower : MonoBehaviour
     private void Throw(float impulse, float straightness)
     {
         Vector3 velocity = CalculateVelocity(impulse, straightness);
-        Vector3 spawnPosition = transform.position + transform.rotation * _data.ThrowOffset;
+        // 予測線と同じ位置から出す
+        Vector3 spawnPosition = ThrowOrigin;
 
         GameObject instance = Instantiate(_grenadePrefab, spawnPosition, transform.rotation);
 
@@ -327,6 +358,55 @@ public class PlayerThrower : MonoBehaviour
         _cooldownTimer = _data.ThrowCooldown;
         OnCooldownRatioChanged?.Invoke(CooldownRatio);
         OnThrown?.Invoke(impulse);
+    }
+
+    /// <summary>
+    /// モデルの中から右手の骨を探す。動くほうの体（Hips の下）にある手を優先し、無ければ最初に見つかった手を使う。
+    /// 見つからなければ null（ThrowOffset の位置から出す）。
+    /// </summary>
+    private Transform FindHandBone()
+    {
+        Transform fallback = null;
+
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name != HAND_BONE_NAME)
+            {
+                continue;
+            }
+
+            if (HasAncestorNamed(child, SKELETON_ROOT_NAME))
+            {
+                return child;
+            }
+
+            if (fallback == null)
+            {
+                fallback = child;
+            }
+        }
+
+        if (fallback == null)
+        {
+            Debug.LogWarning(
+                $"[{nameof(PlayerThrower)}] 手の骨 {HAND_BONE_NAME} が見つからないので、PlayerData の ThrowOffset の位置から投げる。",
+                this);
+        }
+
+        return fallback;
+    }
+
+    private static bool HasAncestorNamed(Transform target, string ancestorName)
+    {
+        for (Transform current = target.parent; current != null; current = current.parent)
+        {
+            if (current.name == ancestorName)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private Vector3 CalculateThrowDirection()

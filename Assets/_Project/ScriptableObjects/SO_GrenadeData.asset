@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrenadeData
   _fuseSeconds: 3
   _isDetonatedOnDestructibleHit: 1
-  _explosionRadius: 5
+  _explosionRadius: 4
   _explosionForce: 18
   _upwardsModifier: 2
   _affectedLayers:

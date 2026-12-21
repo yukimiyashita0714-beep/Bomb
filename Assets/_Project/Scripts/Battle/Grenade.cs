@@ -93,6 +93,12 @@ public class Grenade : MonoBehaviour
     /// <summary>爆発した瞬間に発火する。引数は爆心と爆発半径。</summary>
     public event Action<Vector3, float> OnExploded;
 
+    /// <summary>
+    /// どれかのグレネードが爆発した瞬間に発火する。引数は爆心と爆発半径。
+    /// グレネードを1つずつ購読しなくても、カメラの揺れなどで爆発を知れるようにするため。
+    /// </summary>
+    public static event Action<Vector3, float> OnAnyExploded;
+
     // ==========================================
     // Unity Messages
     // ==========================================
@@ -306,6 +312,7 @@ public class Grenade : MonoBehaviour
         _isApplyingExplosion = false;
 
         OnExploded?.Invoke(center, radius);
+        OnAnyExploded?.Invoke(center, radius);
 
         Destroy(gameObject, _data.DestroyDelay);
     }

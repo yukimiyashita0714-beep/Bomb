@@ -10,7 +10,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// ゲーム中に Esc（ゲームパッドは START / OPTIONS）でポーズメニューを開閉する。
-/// 開いている間は時間と操作を止め、「RESUME」「RETRY」「TITLE」を選べるようにする。
+/// 開いている間は時間と操作を止め、「RESUME」「RETRY」「OPTIONS」「TITLE」を選べるようにする。
+/// 「OPTIONS」では被弾したときの画面揺れのオンオフを切り替えられる（値は <see cref="GameSettings"/> に保存）。
 /// 見た目は白と水色の「グリッチ」風。開くと画面がノイズでずれ、PAUSED の文字がバラバラの記号から正しい文字に変わる。
 /// 開いている間も、ときどき短く画面がずれる。
 /// 後ろのゲーム画面は真っ黒な背景で隠し、その上に SF の画面のような格子・走査線・四隅の枠を重ねる。
@@ -156,6 +157,19 @@ public class PauseMenuUI : MonoBehaviour
     [SerializeField, Range(1f, 40f), Tooltip("選んだボタンがずれる速さ")]
     private float _selectedShiftSpeed = 18f;
 
+    [Header("Options")]
+    [SerializeField, Tooltip("OPTIONS で開く設定画面。開いている間は左のメニューを隠す。未設定なら OPTIONS は何もしない")]
+    private CanvasGroup _optionsPanel;
+
+    [SerializeField, Tooltip("設定画面を開いたときに最初に選ばれるボタン")]
+    private GameObject _optionsFirstSelected;
+
+    [SerializeField, Tooltip("設定画面を閉じたときに選び直すボタン（OPTIONS ボタン）")]
+    private GameObject _optionsButton;
+
+    [SerializeField, Tooltip("画面揺れの ON / OFF を出すテキスト")]
+    private TMP_Text _cameraShakeValueText;
+
     [Header("Sound")]
     [SerializeField, Tooltip("ポーズを開いたときの音。None なら鳴らさない")]
     private SEType _openSE = SEType.ResultOpen;
@@ -181,6 +195,15 @@ public class PauseMenuUI : MonoBehaviour
 
     /// <summary>デコード中に出すバラバラの記号。</summary>
     private const string SCRAMBLE_CHARACTERS = "!<>-_\\/[]{}=+*^?#$%&01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    private const string SETTING_ON_LABEL = "ON";
+    private const string SETTING_OFF_LABEL = "OFF";
+
+    /// <summary>設定画面を開いているなら true。この間に Esc を押すと、ポーズを閉じずに設定画面だけ閉じる。</summary>
+    private bool _isOptionsOpen;
+
+    /// <summary>設定画面を開いている間、左のメニューを隠すのに使う。</summary>
+    private CanvasGroup _sidePanelGroup;
 
     private bool _isPaused;
 
@@ -256,7 +279,14 @@ public class PauseMenuUI : MonoBehaviour
         if (_sidePanel != null)
         {
             _sidePanelBasePosition = _sidePanel.anchoredPosition;
+
+            if (!_sidePanel.TryGetComponent(out _sidePanelGroup))
+            {
+                _sidePanelGroup = _sidePanel.gameObject.AddComponent<CanvasGroup>();
+            }
         }
+
+        SetOptionsVisible(false);
 
         if (_infoPanel != null)
         {
@@ -297,7 +327,11 @@ public class PauseMenuUI : MonoBehaviour
             return;
         }
 
-        if (_isPaused)
+        if (_isPaused && _isOptionsOpen)
+        {
+            OnCloseOptions();
+        }
+        else if (_isPaused)
         {
             Resume();
         }
@@ -362,6 +396,7 @@ public class PauseMenuUI : MonoBehaviour
         SetGameplayEnabled(false);
         SetCursorLocked(false);
         SetVisible(true);
+        SetOptionsVisible(false);
         WriteStatus();
         SelectFirstButton();
         BgmEvents.SetDucked(true);
@@ -410,6 +445,41 @@ public class PauseMenuUI : MonoBehaviour
     public void OnBackToTitle()
     {
         LoadScene(_titleSceneName, false);
+    }
+
+    /// <summary>「OPTIONS」ボタン用。左のメニューを隠して設定画面を出す。</summary>
+    public void OnOpenOptions()
+    {
+        if (!_isPaused || _isOptionsOpen || _optionsPanel == null)
+        {
+            return;
+        }
+
+        // 開く演出の途中でも、出し切った状態にしてから切り替える
+        StopOpenRoutine();
+        SetOptionsVisible(true);
+        StartGlitch(_idleGlitchSeconds);
+        SelectButton(_optionsFirstSelected);
+    }
+
+    /// <summary>設定画面の「BACK」ボタン用。設定画面を閉じて左のメニューに戻る。</summary>
+    public void OnCloseOptions()
+    {
+        if (!_isOptionsOpen)
+        {
+            return;
+        }
+
+        SetOptionsVisible(false);
+        StartGlitch(_idleGlitchSeconds);
+        SelectButton(_optionsButton != null ? _optionsButton : _firstSelectedButton);
+    }
+
+    /// <summary>設定画面の「CAMERA SHAKE」ボタン用。被弾したときの画面揺れのオンオフを切り替える。</summary>
+    public void OnToggleCameraShake()
+    {
+        GameSettings.ToggleCameraShake();
+        RefreshOptionValues();
     }
 
     // ==========================================
@@ -772,6 +842,11 @@ public class PauseMenuUI : MonoBehaviour
 
     private void SelectFirstButton()
     {
+        SelectButton(_firstSelectedButton);
+    }
+
+    private static void SelectButton(GameObject button)
+    {
         if (EventSystem.current == null)
         {
             return;
@@ -779,7 +854,41 @@ public class PauseMenuUI : MonoBehaviour
 
         // 同じボタンを選び直しても見た目が更新されないため、一度外してから選ぶ
         EventSystem.current.SetSelectedGameObject(null);
-        EventSystem.current.SetSelectedGameObject(_firstSelectedButton);
+        EventSystem.current.SetSelectedGameObject(button);
+    }
+
+    /// <summary>設定画面と左のメニューを入れ替える。設定画面が無ければ左のメニューを出したままにする。</summary>
+    private void SetOptionsVisible(bool isVisible)
+    {
+        _isOptionsOpen = isVisible && _optionsPanel != null;
+
+        if (_optionsPanel != null)
+        {
+            _optionsPanel.alpha = _isOptionsOpen ? 1f : 0f;
+            _optionsPanel.interactable = _isOptionsOpen;
+            _optionsPanel.blocksRaycasts = _isOptionsOpen;
+        }
+
+        if (_sidePanelGroup != null)
+        {
+            _sidePanelGroup.alpha = _isOptionsOpen ? 0f : 1f;
+            _sidePanelGroup.interactable = !_isOptionsOpen;
+            _sidePanelGroup.blocksRaycasts = !_isOptionsOpen;
+        }
+
+        if (_isOptionsOpen)
+        {
+            RefreshOptionValues();
+        }
+    }
+
+    /// <summary>設定画面の ON / OFF の表示を、今の設定に合わせる。</summary>
+    private void RefreshOptionValues()
+    {
+        if (_cameraShakeValueText != null)
+        {
+            _cameraShakeValueText.text = GameSettings.IsCameraShakeEnabled ? SETTING_ON_LABEL : SETTING_OFF_LABEL;
+        }
     }
 
     private void SetVisible(bool isVisible)

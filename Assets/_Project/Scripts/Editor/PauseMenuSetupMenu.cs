@@ -16,6 +16,7 @@ using UnityEngine.UI;
 /// 後ろのゲーム画面は真っ黒な背景で隠し、SF の画面のような格子・走査線・四隅の枠（SfFrame）を重ねる。
 /// SfFrame を非アクティブにすると、ただの黒い板になる。
 /// 何度実行しても、前に作ったものは消してから作り直すので重複しない。
+/// ボタンは RESUME / RETRY / OPTIONS / TITLE。OPTIONS の設定画面（OptionsMenu）も同じ見た目で作る。
 /// </summary>
 public static class PauseMenuSetupMenu
 {
@@ -128,14 +129,24 @@ public static class PauseMenuSetupMenu
         RectTransform sidePanel = CreateMenuGroup(content);
         TMP_Text title = BuildMenuHeader(sidePanel, out List<Object> titleGhosts);
 
+        // 左のメニューは OPTIONS を開いている間だけ隠すので、まとめて消せるようにしておく
+        sidePanel.gameObject.AddComponent<CanvasGroup>();
+
         Button resumeButton = CreateButton("ResumeButton", sidePanel, "RESUME", "01", 0);
         Button retryButton = CreateButton("RetryButton", sidePanel, "RETRY", "02", 1);
-        Button titleButton = CreateButton("TitleButton", sidePanel, "TITLE", "03", 2);
-        SetVerticalNavigation(resumeButton, retryButton, titleButton);
+        Button optionsButton = CreateButton("OptionsButton", sidePanel, "OPTIONS", "03", 2);
+        Button titleButton = CreateButton("TitleButton", sidePanel, "TITLE", "04", 3);
+        SetVerticalNavigation(resumeButton, retryButton, optionsButton, titleButton);
 
         UnityEventTools.AddPersistentListener(resumeButton.onClick, pauseMenuUI.Resume);
         UnityEventTools.AddPersistentListener(retryButton.onClick, pauseMenuUI.OnRetry);
+        UnityEventTools.AddPersistentListener(optionsButton.onClick, pauseMenuUI.OnOpenOptions);
         UnityEventTools.AddPersistentListener(titleButton.onClick, pauseMenuUI.OnBackToTitle);
+
+        // OPTIONS で開く設定画面（ふだんは隠しておく）
+        CanvasGroup optionsPanel = CreateOptionsPanel(content, out Button cameraShakeButton, out TMP_Text cameraShakeValue, out Button backButton);
+        UnityEventTools.AddPersistentListener(cameraShakeButton.onClick, pauseMenuUI.OnToggleCameraShake);
+        UnityEventTools.AddPersistentListener(backButton.onClick, pauseMenuUI.OnCloseOptions);
 
         TMP_Text hint = CreateText("HintText", sidePanel, "ESC / START : RESUME", 22f, SubTextColor, TextAlignmentOptions.Left);
         Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(CONTENT_LEFT, 70f), new Vector2(600f, 40f));
@@ -181,8 +192,13 @@ public static class PauseMenuSetupMenu
         {
             resumeButton.transform,
             retryButton.transform,
+            optionsButton.transform,
             titleButton.transform,
         });
+        serialized.FindProperty("_optionsPanel").objectReferenceValue = optionsPanel;
+        serialized.FindProperty("_optionsFirstSelected").objectReferenceValue = cameraShakeButton.gameObject;
+        serialized.FindProperty("_optionsButton").objectReferenceValue = optionsButton.gameObject;
+        serialized.FindProperty("_cameraShakeValueText").objectReferenceValue = cameraShakeValue;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         // 編集中にゲーム画面を隠さないよう、最初は透明にしておく（再生時も PauseMenuUI が透明にする）
@@ -198,6 +214,7 @@ public static class PauseMenuSetupMenu
             DIALOG_TITLE,
             "グリッチ風のポーズメニューを作った。再生中に Esc（ゲームパッドは START）で開閉できる。\n" +
             "演出の速さやグリッチの頻度は PauseMenuUI の Animation の項目で変えられる。\n" +
+            "OPTIONS では被弾したときの画面揺れの ON / OFF を切り替えられる。\n" +
             "見た目を確認したいときは PauseCanvas の CanvasGroup の Alpha を 1 にする（確認後は 0 に戻す）。\n" +
             "シーンを保存してほしい。",
             "OK");
@@ -305,6 +322,55 @@ public static class PauseMenuSetupMenu
         arrow.alpha = 0.6f;
 
         return button;
+    }
+
+    /// <summary>
+    /// OPTIONS で開く設定画面を、左のメニューと同じ場所・同じ見た目で作る。
+    /// 「CAMERA SHAKE」（押すたびに ON / OFF）と「BACK」を並べる。ふだんは透明にして隠しておく。
+    /// </summary>
+    private static CanvasGroup CreateOptionsPanel(Transform parent, out Button cameraShakeButton, out TMP_Text cameraShakeValue, out Button backButton)
+    {
+        RectTransform panel = CreateMenuGroup(parent);
+        panel.gameObject.name = "OptionsMenu";
+
+        TMP_Text header = CreateText("HeaderText", panel, "/// SYSTEM CONFIG", 24f, AccentColor, TextAlignmentOptions.Left);
+        header.characterSpacing = 6f;
+        PlaceTopLeft(header.rectTransform, new Vector2(CONTENT_LEFT, -150f), new Vector2(700f, 40f));
+
+        TMP_Text title = CreateText("TitleText", panel, "OPTIONS", 120f, ValueColor, TextAlignmentOptions.Left);
+        title.characterSpacing = 6f;
+        PlaceTopLeft(title.rectTransform, new Vector2(CONTENT_LEFT - 8f, -265f), new Vector2(780f, 180f));
+
+        Image underline = CreateImage("Underline", panel, LineColor);
+        PlaceTopLeft(underline.rectTransform, new Vector2(CONTENT_LEFT, -365f), new Vector2(560f, LINE_THICKNESS));
+
+        Image underlineMark = CreateImage("UnderlineMark", panel, AccentColor);
+        PlaceTopLeft(underlineMark.rectTransform, new Vector2(CONTENT_LEFT, -365f), new Vector2(90f, 6f));
+
+        cameraShakeButton = CreateButton("CameraShakeButton", panel, "CAMERA SHAKE", "01", 0);
+
+        // 右端の「_>」を、ON / OFF を出す場所として使う
+        cameraShakeValue = cameraShakeButton.transform.Find("Arrow").GetComponent<TMP_Text>();
+        cameraShakeValue.text = "ON";
+        cameraShakeValue.fontSize = 34f;
+        cameraShakeValue.alpha = 1f;
+
+        // 「CAMERA SHAKE」はほかのボタンより長く、右の ON / OFF と重なるので少し小さくする
+        TMP_Text cameraShakeLabel = cameraShakeButton.transform.Find("Label").GetComponent<TMP_Text>();
+        cameraShakeLabel.fontSize = 30f;
+        cameraShakeLabel.characterSpacing = 2f;
+
+        backButton = CreateButton("BackButton", panel, "BACK", "02", 1);
+        SetVerticalNavigation(cameraShakeButton, backButton);
+
+        TMP_Text hint = CreateText("HintText", panel, "ESC / START : BACK", 22f, SubTextColor, TextAlignmentOptions.Left);
+        Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(CONTENT_LEFT, 70f), new Vector2(600f, 40f));
+
+        CanvasGroup group = panel.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        return group;
     }
 
     /// <summary>右側に、細い白線で囲んだミッション情報のパネルを置く。</summary>
