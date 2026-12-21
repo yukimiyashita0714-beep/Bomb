@@ -36,7 +36,25 @@ public class CameraDirector : MonoBehaviour
     [SerializeField] private CinemachineImpulseSource _mainImpulseSource;
     [SerializeField] private Transform _cameraTarget;
 
-    [SerializeField] private float _impulseMagnification;
+    [SerializeField, Tooltip("被弾したときの画面の揺れ幅 (m)。ダメージ量に関係なく、いつも同じ強さで揺らす")]
+    [Range(0f, 1f)]
+    private float _damageShakeAmplitude = 0.15f;
+
+    [SerializeField, Tooltip("被弾したときに揺れている時間 (秒)")]
+    [Range(0.05f, 1f)]
+    private float _damageShakeSeconds = 0.2f;
+
+    [SerializeField, Tooltip("グレネードが爆発したときの画面の揺れ幅 (m)。爆発の範囲内にいるときがこの強さで、離れるほど弱くなる")]
+    [Range(0f, 1f)]
+    private float _explosionShakeAmplitude = 0.1f;
+
+    [SerializeField, Tooltip("グレネードの爆発の揺れが届く距離 (m)。プレイヤーが爆心からこれより遠いと揺れない")]
+    [Range(0f, 100f)]
+    private float _explosionShakeRange = 25f;
+
+    [SerializeField, Tooltip("グレネードが爆発したときに揺れている時間 (秒)")]
+    [Range(0.05f, 1f)]
+    private float _explosionShakeSeconds = 0.25f;
 
     [Header("Plant")]
     [SerializeField, Tooltip("爆弾を設置したときのカメラの演出を流すか。オフにすると、設置してもカメラはそのままで、すぐに脱出に移る (Sc_Ship ではオフ)")]
@@ -69,6 +87,7 @@ public class CameraDirector : MonoBehaviour
 
         _bombEvent.OnPlant += Plant;
         _bombEvent.OnExplosion += Explosion;
+        Grenade.OnAnyExploded += OnGrenadeExploded;
 
         if (_damageReceiver == null)
         {
@@ -98,6 +117,7 @@ public class CameraDirector : MonoBehaviour
 
         _bombEvent.OnPlant -= Plant;
         _bombEvent.OnExplosion -= Explosion;
+        Grenade.OnAnyExploded -= OnGrenadeExploded;
 
         if (_damageReceiver == null)
         {
@@ -202,11 +222,54 @@ public class CameraDirector : MonoBehaviour
         _animator.SetTrigger("Explosion");
     }
 
+    /// <summary>
+    /// 被弾したら画面を少し揺らす。ダメージ量に合わせると弱い攻撃ではほとんど揺れず気づけないので、いつも同じ強さにしている。
+    /// ポーズメニューの OPTIONS で揺れをオフにしていたら揺らさない。
+    /// </summary>
     private void OnDamaged(float damageValue)
     {
-        var vel = damageValue * _impulseMagnification;
+        Shake(_damageShakeAmplitude, _damageShakeSeconds);
+    }
 
-        _mainImpulseSource.GenerateImpulse(vel);
+    /// <summary>
+    /// グレネードが爆発したら、当たっていなくても画面を揺らす。
+    /// 爆発の範囲内なら最大の強さで、そこから揺れが届く距離に向かって弱くしていく。
+    /// 当たったときは被弾の揺れも足されるので、当たっていないときより大きく揺れる。
+    /// </summary>
+    private void OnGrenadeExploded(Vector3 center, float radius)
+    {
+        Transform player = _damageReceiver != null ? _damageReceiver.transform : _cameraTarget;
+        if (player == null)
+        {
+            return;
+        }
+
+        float distance = Vector3.Distance(player.position, center);
+        float falloffRange = Mathf.Max(_explosionShakeRange - radius, 0.01f);
+        float strength = 1f - Mathf.Clamp01((distance - radius) / falloffRange);
+
+        if (strength <= 0f)
+        {
+            return;
+        }
+
+        Shake(_explosionShakeAmplitude * strength, _explosionShakeSeconds);
+    }
+
+    /// <summary> 画面を揺らす。ポーズメニューの OPTIONS で揺れをオフにしていたら揺らさない </summary>
+    private void Shake(float amplitude, float seconds)
+    {
+        if (!GameSettings.IsCameraShakeEnabled || _mainImpulseSource == null || amplitude <= 0f)
+        {
+            return;
+        }
+
+        // 画面の上下左右のどこかへ揺らす (奥行き方向は揺れが見えにくいので使わない)
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+
+        _mainImpulseSource.ImpulseDefinition.ImpulseDuration = seconds;
+        _mainImpulseSource.GenerateImpulseWithVelocity(direction * amplitude);
     }
 
     private void CameraDataUpdate()
