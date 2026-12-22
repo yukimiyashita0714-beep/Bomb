@@ -90,6 +90,16 @@ namespace Bomb.Battle
         private bool _isCollapsing;
 
         // ==========================================
+        // Properties
+        // ==========================================
+
+        /// <summary>
+        /// 爆発イベントから最初の判定までの時間 (秒) に足す待ち時間。
+        /// 最後の爆発の演出 (FinalExplosionDirector) で爆発が遅くなるシーンだけが入れる。普段は 0。
+        /// </summary>
+        public float ExtraStartDelaySeconds { get; set; }
+
+        // ==========================================
         // Unity Messages
         // ==========================================
 
@@ -270,7 +280,7 @@ namespace Bomb.Battle
         /// <summary>浮いているブロックを落とす判定を、落ちるものが無くなるまで繰り返す。</summary>
         private IEnumerator CollapseRoutine()
         {
-            yield return new WaitForSeconds(_startDelaySeconds);
+            yield return new WaitForSeconds(_startDelaySeconds + ExtraStartDelaySeconds);
 
             for (int round = 0; round < _maxRounds; round++)
             {

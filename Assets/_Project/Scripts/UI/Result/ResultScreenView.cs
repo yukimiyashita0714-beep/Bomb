@@ -244,7 +244,7 @@ public class ResultScreenView : MonoBehaviour
         _isSkipping = false;
 
         ResultScoreBreakdown breakdown = _data.CalculateScore(info);
-        string rank = _data.GetRank(breakdown.Total);
+        string rank = _data.GetRank(breakdown.Total, info.IsRankSLocked);
         Color accent = info.IsCleared ? _data.CompleteColor : _data.FailedColor;
 
         PrepareForPlay(info, accent);

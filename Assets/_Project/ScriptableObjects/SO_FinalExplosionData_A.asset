@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8caa9fbdf0534004f836dcaa0b74e8a7, type: 3}
+  m_Name: SO_FinalExplosionData_A
+  m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.FinalExplosionData
+  _chargeSeconds: 1.2
+  _chargeColor: {r: 1, g: 0.45, b: 0.2, a: 1}
+  _chargeLightIntensity: 60
+  _chargeLightRange: 20
+  _chargeShakeAmplitude: 0.05
+  _chainCount: 0
+  _chainStartDelaySeconds: 0.4
+  _chainFirstIntervalSeconds: 0.36
+  _chainLastIntervalSeconds: 0.16
+  _chainFirstRadius: 7
+  _chainLastRadius: 12
+  _chainLaunchSpeed: 20
+  _chainShakeAmplitude: 0.5
+  _chainVolume: 0.7
+  _hushSeconds: 0.35
+  _blastRadius: 42
+  _blastLightIntensity: 120
+  _blastLightRange: 140
+  _blastLightSeconds: 0.8
+  _blastShakeAmplitude: 2.5
+  _blastShakeSeconds: 1.2
+  _slowTimeScale: 0.25
+  _slowStartDelaySeconds: 0.2
+  _slowHoldSeconds: 0.3
+  _slowRecoverSeconds: 0.4
+  _cameraMoveSeconds: 2.5
+  _blastFovKick: 10
+  _blastFovKickSeconds: 0.7
+  _resultDelaySeconds: 4.5

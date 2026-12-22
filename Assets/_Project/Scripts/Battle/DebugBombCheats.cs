@@ -6,6 +6,7 @@ namespace Bomb.Battle
     /// <summary>
     /// デバッグ用のショートカット。エディターと Development Build でだけ自動生成される。
     ///   F1 : メインターゲットに爆弾を設置 (近くにいなくてよい)
+    ///   F3 : すべてのサブターゲットに爆弾を設置 (近くにいなくてよい)
     ///   F2 : 出口で起爆したのと同じ扱いで起爆 (脱出成功)
     /// どちらも普段のインタラクトと同じ処理を呼ぶので、演出やイベントはすべて同じように起きる。
     /// </summary>
@@ -23,12 +24,16 @@ namespace Bomb.Battle
 
         private const string DETONATE_BINDING = "<Keyboard>/f2";
 
+        private const string PLANT_SUBS_BINDING = "<Keyboard>/f3";
+
         /// <summary>二重生成を防ぐために保持する。</summary>
         private static DebugBombCheats _instance;
 
         private InputAction _plantAction;
 
         private InputAction _detonateAction;
+
+        private InputAction _plantSubsAction;
 
         // ==========================================
         // Unity Messages
@@ -67,24 +72,28 @@ namespace Bomb.Battle
 
             _plantAction = new InputAction("DebugPlantBomb", InputActionType.Button, PLANT_BINDING);
             _detonateAction = new InputAction("DebugDetonateBomb", InputActionType.Button, DETONATE_BINDING);
+            _plantSubsAction = new InputAction("DebugPlantSubBombs", InputActionType.Button, PLANT_SUBS_BINDING);
         }
 
         private void OnEnable()
         {
             _plantAction?.Enable();
             _detonateAction?.Enable();
+            _plantSubsAction?.Enable();
         }
 
         private void OnDisable()
         {
             _plantAction?.Disable();
             _detonateAction?.Disable();
+            _plantSubsAction?.Disable();
         }
 
         private void OnDestroy()
         {
             _plantAction?.Dispose();
             _detonateAction?.Dispose();
+            _plantSubsAction?.Dispose();
 
             if (_instance == this)
             {
@@ -103,6 +112,11 @@ namespace Bomb.Battle
             if (_plantAction.WasPressedThisFrame())
             {
                 PlantMainBomb();
+            }
+
+            if (_plantSubsAction.WasPressedThisFrame())
+            {
+                PlantSubBombs();
             }
 
             if (_detonateAction.WasPressedThisFrame())
@@ -130,6 +144,18 @@ namespace Bomb.Battle
             }
 
             target.DebugPlant();
+        }
+
+        /// <summary>まだ爆弾を付けていないサブターゲット全部に、爆弾を付ける。</summary>
+        private void PlantSubBombs()
+        {
+            foreach (MainTarget target in FindObjectsByType<MainTarget>(FindObjectsSortMode.None))
+            {
+                if (!target.MainBomb && target.IsInteractable)
+                {
+                    target.DebugPlant();
+                }
+            }
         }
 
         private MainTarget FindMainBombTarget()

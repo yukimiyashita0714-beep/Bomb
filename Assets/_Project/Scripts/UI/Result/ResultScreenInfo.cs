@@ -23,4 +23,7 @@ public struct ResultScreenInfo
 
     /// <summary>脱出フェーズ（爆弾を付けてから出口に着くまで）の残り時間（秒）。失敗なら 0 でよい。</summary>
     public float EscapeRemainingSeconds;
+
+    /// <summary>S ランクの条件を満たしていないなら true。点数が足りていても S にしない。条件の無いシーンでは false のままでよい。</summary>
+    public bool IsRankSLocked;
 }

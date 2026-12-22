@@ -97,6 +97,9 @@ public class WallDebrisSpawner : MonoBehaviour
         }
     }
 
+    /// <summary>もう割れていて、壁を隠している間は true。</summary>
+    public bool IsHidden => _isHidden;
+
     // ==========================================
     // Public Methods
     // ==========================================

@@ -200,7 +200,11 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
     /// </summary>
     /// <param name="velocity">飛ばす速度 (m/s)。重さに関係なくこの速さになる。</param>
     /// <param name="angularVelocity">付ける回転の速さ (ラジアン/秒)。</param>
-    public void Launch(Vector3 velocity, Vector3 angularVelocity)
+    /// <param name="isKeptWhole">
+    /// true なら、割れる壁でも割らずに壁ごと飛ばす。破片は同時に出せる数に上限があり、
+    /// 一度に何百枚も割ると破片がすぐ消えて壁が消えただけに見えるので、最後の爆発の演出で使う。
+    /// </param>
+    public void Launch(Vector3 velocity, Vector3 angularVelocity, bool isKeptWhole = false)
     {
         if (!enabled || _isLaunched)
         {
@@ -214,7 +218,8 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
         _isBreaking = false;
         _isSpinningByTransform = false;
 
-        if (IsShatterMode)
+        // もう割れて隠れている壁は、壁ごと飛ばしても見えないので、普段の処理に任せる。
+        if (IsShatterMode && (!isKeptWhole || _debrisSpawner.IsHidden))
         {
             // 割れる壁 (Crumble) は自分では飛ばず、隠れて破片だけを飛ばす。もう復活しないので当たり判定も切ったままにする。
             if (_debrisSpawner.IsCrumbleStyle)
