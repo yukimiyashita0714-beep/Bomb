@@ -70,6 +70,18 @@ public class HardWall : MonoBehaviour, IDamageable
     /// <summary>砕けたときに呼ばれる。</summary>
     public event Action<HardWall> OnBroken;
 
+    /// <summary>
+    /// メインターゲットの爆発の合図から砕けるまでの時間 (秒) に足す待ち時間。
+    /// 最後の爆発の演出 (FinalExplosionDirector) で爆発が遅くなるシーンだけが入れる。普段は 0。
+    /// </summary>
+    public float ExtraMainBlastDelaySeconds { get; set; }
+
+    /// <summary>
+    /// true なら、メインターゲットの爆発の合図で砕けない。爆発の範囲の外にある壁を残すために使う。
+    /// 最後の爆発の演出 (FinalExplosionDirector) があるシーンだけが入れる。普段は false。
+    /// </summary>
+    public bool IgnoresMainBlast { get; set; }
+
     // ==========================================
     // Unity Messages
     // ==========================================
@@ -215,12 +227,12 @@ public class HardWall : MonoBehaviour, IDamageable
     /// <summary>メインターゲットの爆発の合図。閉まっている壁は、爆風が届くころに砕ける。</summary>
     private void HandleMainExplosion()
     {
-        if (!_isClosed || _isBroken || !isActiveAndEnabled)
+        if (IgnoresMainBlast || !_isClosed || _isBroken || !isActiveAndEnabled)
         {
             return;
         }
 
-        StartCoroutine(BreakAfterRoutine(_data != null ? _data.MainBlastDelaySeconds : 0f));
+        StartCoroutine(BreakAfterRoutine((_data != null ? _data.MainBlastDelaySeconds : 0f) + ExtraMainBlastDelaySeconds));
     }
 
     private IEnumerator BreakAfterRoutine(float seconds)

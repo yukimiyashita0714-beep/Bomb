@@ -188,10 +188,13 @@ public class ResultScreenData : ScriptableObject
         return breakdown;
     }
 
-    /// <summary>合計スコアからランクの文字（S / A / B / C）を出す。</summary>
-    public string GetRank(int score)
+    /// <summary>
+    /// 合計スコアからランクの文字（S / A / B / C）を出す。
+    /// isRankSLocked が true なら、点数が足りていても S にせず A までにする。
+    /// </summary>
+    public string GetRank(int score, bool isRankSLocked = false)
     {
-        if (score >= _rankSScore)
+        if (score >= _rankSScore && !isRankSLocked)
         {
             return "S";
         }

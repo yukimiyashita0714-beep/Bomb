@@ -73,6 +73,9 @@ namespace Bomb.Battle
 
         private ObjectiveMarkerUI _objectiveMarkerUI;
 
+        /// <summary>爆発で飛ばす壁のうち、割って破片にする割合 (0～1)。残りは割らずに壁ごと飛ばす。普段は 1 で、今まで通り全部割る。</summary>
+        private float _wallShatterRatio = 1f;
+
         // ==========================================
         // Properties
         // ==========================================
@@ -91,6 +94,26 @@ namespace Bomb.Battle
         /// (using System を足すと Random があいまいになるので、System.Action と書く)
         /// </summary>
         public event System.Action OnExplosionFinished;
+
+        /// <summary>
+        /// 爆発した瞬間 (爆発音と吹き飛ばしが始まる直前) に送る。画面揺れなどを爆発に合わせるために使う。
+        /// </summary>
+        public event System.Action OnExploded;
+
+        /// <summary>
+        /// 起爆してから爆発アニメを始めるまでに足す待ち時間 (秒、実時間)。
+        /// 最後の爆発の演出 (FinalExplosionDirector) があるシーンだけが入れる。普段は 0 で、今まで通りすぐに始まる。
+        /// </summary>
+        public float ExtraExplosionDelaySeconds { get; set; }
+
+        /// <summary>
+        /// 爆発で飛ばしてよい場所なら true を返す関数。null なら今まで通り、範囲内を全部飛ばす。
+        /// 最後の爆発の演出 (FinalExplosionDirector) があるシーンだけが入れる。
+        /// </summary>
+        public System.Func<Vector3, bool> BlastAreaFilter { get; set; }
+
+        /// <summary>メインがサブの爆発を待つ時間 (秒)。サブに爆弾が付いていないときと、自分がサブのときは 0。</summary>
+        public float SubTargetWaitSeconds => _mainBomb && HasPlantedSubTarget() ? _delayAfterSubTargetsSeconds : 0f;
 
         // ==========================================
         // Unity Events
@@ -173,6 +196,12 @@ namespace Bomb.Battle
                     continue;
                 }
 
+                // 壊してよい場所が決まっているときは、その外の物を飛ばさない。
+                if (BlastAreaFilter != null && !BlastAreaFilter(rb.position))
+                {
+                    continue;
+                }
+
                 rb.TryGetComponent(out DestructibleBlock block);
 
                 // ほかのメインターゲットの爆発で、もう飛んでいるブロックは飛ばさない。
@@ -224,7 +253,8 @@ namespace Bomb.Battle
 
                     if (target.Block != null)
                     {
-                        target.Block.Launch(velocity, spin);
+                        bool isKeptWhole = _wallShatterRatio < 1f && Random.value >= _wallShatterRatio;
+                        target.Block.Launch(velocity, spin, isKeptWhole);
                         continue;
                     }
 
@@ -263,6 +293,31 @@ namespace Bomb.Battle
         public void Interact()
         {
             Plant();
+        }
+
+        /// <summary>
+        /// この再生の間だけ、爆発の範囲と広がり方を変える。
+        /// 最後の爆発の演出 (FinalExplosionDirector) があるシーンだけが、出口で起爆したときに呼ぶ。
+        /// </summary>
+        /// <param name="radius">爆発させる範囲 (m)。</param>
+        /// <param name="waveSeconds">中心から範囲の端まで広がるのにかかる時間 (秒)。</param>
+        /// <param name="wallShatterRatio">割って破片にする壁の割合 (0～1)。残りは壁ごと飛ばす。</param>
+        public void OverrideBlast(float radius, float waveSeconds, float wallShatterRatio)
+        {
+            _explosionRadius = radius;
+            _explosionWaveSeconds = Mathf.Max(0.05f, waveSeconds);
+            _wallShatterRatio = Mathf.Clamp01(wallShatterRatio);
+        }
+
+        /// <summary>
+        /// この再生の間だけ、爆発で物を飛ばす速さを変える。OverrideBlast と同じく、最後の爆発の演出だけが呼ぶ。
+        /// </summary>
+        /// <param name="upSpeed">上へ飛ばす速さ (m/s)。</param>
+        /// <param name="outwardSpeed">外へ飛ばす速さ (m/s)。</param>
+        public void OverrideLaunchSpeed(float upSpeed, float outwardSpeed)
+        {
+            _explosionPower = upSpeed;
+            _explosionOutwardPower = outwardSpeed;
         }
 
         /// <summary>
@@ -343,9 +398,11 @@ namespace Bomb.Battle
             }
 
             // サブが先に爆発し、メインはそのあとに爆発する。爆弾を付けたサブが無ければ待たない。
-            if (_mainBomb && _delayAfterSubTargetsSeconds > 0f && HasPlantedSubTarget())
+            float delaySeconds = ExtraExplosionDelaySeconds + SubTargetWaitSeconds;
+
+            if (delaySeconds > 0f)
             {
-                StartCoroutine(ExplodeAfterSubTargetsRoutine());
+                StartCoroutine(ExplodeAfterDelayRoutine(delaySeconds));
                 return;
             }
 
@@ -354,18 +411,20 @@ namespace Bomb.Battle
 
         public void AnimatorExplosion()
         {
+            OnExploded?.Invoke();
+
             SEEvents.PlayOneShot(SEType.MainTargetBombExplosion);
 
             AddExplosionForce();
         }
 
         /// <summary>
-        /// サブの爆発を見せてから、メインを爆発させる。
+        /// サブの爆発や爆発前の演出を見せてから、メインを爆発させる。
         /// 爆発の演出中は時間が止まることがあるので、実時間で待つ。
         /// </summary>
-        private IEnumerator ExplodeAfterSubTargetsRoutine()
+        private IEnumerator ExplodeAfterDelayRoutine(float delaySeconds)
         {
-            yield return new WaitForSecondsRealtime(_delayAfterSubTargetsSeconds);
+            yield return new WaitForSecondsRealtime(delaySeconds);
 
             _animator.SetTrigger("Explosion");
         }

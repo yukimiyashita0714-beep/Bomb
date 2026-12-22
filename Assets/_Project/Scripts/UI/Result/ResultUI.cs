@@ -45,6 +45,13 @@ public class ResultUI : MonoBehaviour
     [SerializeField, Tooltip("設置と脱出の残り時間を読むタイマー。未設定ならシーンから探す")]
     private GameTimer _timer;
 
+    [SerializeField, Tooltip("ON なら、サブを全部壊して、下の秒数以内に出口で起爆した人だけを S ランクにする。どちらかが足りなければ、点数が高くても A まで")]
+    private bool _requiresFullClearForRankS = false;
+
+    [SerializeField, Tooltip("S ランクになれる、開始から出口で起爆するまでの時間 (秒)。上が ON のときだけ使う")]
+    [Range(10f, 600f)]
+    private float _rankSMaxSeconds = 120f;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -71,6 +78,9 @@ public class ResultUI : MonoBehaviour
     /// <summary>脱出した瞬間の脱出フェーズの残り時間（秒）。リザルトの残り時間ボーナスに使う。</summary>
     private float _escapeRemainingSeconds;
 
+    /// <summary>開始から出口で起爆するまでにかかった時間 (秒)。</summary>
+    private float _clearSeconds;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -86,6 +96,13 @@ public class ResultUI : MonoBehaviour
 
     /// <summary>クリアのリザルト画面を出し始めたら true。この後にゲームオーバーを出さないために使う。</summary>
     public bool IsResultStarted => _isResultStarted;
+
+    /// <summary>
+    /// クリアのリザルトを出してよくなったら true を返す処理。
+    /// 最後の爆発の演出 (FinalExplosionDirector) があるシーンだけが入れる。
+    /// null なら今まで通り、爆発で物が飛び終わるのを待って出す。
+    /// </summary>
+    public System.Func<bool> ResultGate { get; set; }
 
     // ==========================================
     // Private Fields
@@ -288,6 +305,20 @@ public class ResultUI : MonoBehaviour
             mainTarget.OnExplosionFinished += handleFinished;
         }
 
+        // 演出の側が出す時を決めるシーンでは、それに任せる。演出が消えたら下の今まで通りの待ち方に戻る
+        bool isGated = ResultGate != null;
+
+        while (ResultGate != null && !ResultGate())
+        {
+            yield return null;
+        }
+
+        if (isGated && ResultGate != null)
+        {
+            isExplosionFinished = true;
+            delaySeconds = 0f;
+        }
+
         float elapsed = 0f;
 
         while (!isExplosionFinished && elapsed < maxWaitSeconds)
@@ -315,7 +346,22 @@ public class ResultUI : MonoBehaviour
             SubTargetMax = GetSubTargetMaxCount(),
             PlantRemainingSeconds = _plantRemainingSeconds,
             EscapeRemainingSeconds = _escapeRemainingSeconds,
+            IsRankSLocked = IsRankSLocked(),
         });
+    }
+
+    /// <summary>
+    /// S ランクの条件（サブを全部壊す・基準の秒数以内に起爆する）を満たしていなければ true。
+    /// 条件を使わないシーンでは、いつも false。
+    /// </summary>
+    private bool IsRankSLocked()
+    {
+        if (!_requiresFullClearForRankS)
+        {
+            return false;
+        }
+
+        return _subTargetCount < GetSubTargetMaxCount() || _clearSeconds > _rankSMaxSeconds;
     }
 
     /// <summary>
@@ -331,6 +377,7 @@ public class ResultUI : MonoBehaviour
 
         _plantRemainingSeconds = _timer != null ? _timer.PlantRemainingSeconds : 0f;
         _escapeRemainingSeconds = _timer != null ? _timer.EscapeRemainingSeconds : 0f;
+        _clearSeconds = _timer != null ? _timer.ElapsedSeconds : float.MaxValue;
     }
 
     /// <summary>シーンにあるメインの MainTarget。無ければ null。</summary>

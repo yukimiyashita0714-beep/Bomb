@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Sc_tutorial.unity
     guid: e3fad67c3022a314088c5ec1d4d775f8
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sc_tutorial_ExplosionA.unity
+    guid: 7930936d81627234f944416d596c666e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sc_tutorial_ExplosionB.unity
+    guid: f683a154ab7f2264fa86916b79437c3b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sc_Ship_Explosion.unity
+    guid: a14cf91b4f4ce024abd2469af36ffb61
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

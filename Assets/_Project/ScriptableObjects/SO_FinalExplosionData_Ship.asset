@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8caa9fbdf0534004f836dcaa0b74e8a7, type: 3}
+  m_Name: SO_FinalExplosionData_Ship
+  m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.FinalExplosionData
+  _chargeSeconds: 1.2
+  _chargeColor: {r: 1, g: 0.42, b: 0.1, a: 1}
+  _chargeLightIntensity: 2500
+  _chargeLightRange: 90
+  _chargeShakeAmplitude: 0.05
+  _chainCount: 0
+  _chainStartDelaySeconds: 0.4
+  _chainFirstIntervalSeconds: 0.36
+  _chainLastIntervalSeconds: 0.16
+  _chainFirstRadius: 7
+  _chainLastRadius: 12
+  _chainLaunchSpeed: 20
+  _chainShakeAmplitude: 0.5
+  _chainVolume: 0.7
+  _usesSubTargets: 1
+  _subStartDelaySeconds: 0.8
+  _subIntervalSeconds: 0.9
+  _subAfterSeconds: 1
+  _subBlastRadius: 24
+  _subWaveSeconds: 0.5
+  _subVfxRadius: 24
+  _subShakeAmplitude: 1.2
+  _subShakeSeconds: 0.6
+  _mainBlastRadius: 135
+  _mainWaveSeconds: 2
+  _wallShatterRatio: 0.12
+  _sweepMaxPerFrame: 20
+  _sweepLaunchSpeed: 25
+  _hushSeconds: 0.35
+  _blastRadius: 60
+  _blastLightIntensity: 7000
+  _blastLightRange: 260
+  _blastLightSeconds: 1.6
+  _blastShakeAmplitude: 2.5
+  _blastShakeSeconds: 1.8
+  _slowTimeScale: 0.25
+  _slowStartDelaySeconds: 0.2
+  _slowHoldSeconds: 0.3
+  _slowRecoverSeconds: 0.4
+  _cameraMoveSeconds: 3
+  _blastFovKick: 0
+  _blastFovKickSeconds: 0.7
+  _resultDelaySeconds: 5.5
+  _chargeHeight: 12
+  _chargeShakeDegrees: 0.12
+  _subShakeDegrees: 1.1
+  _blastLightHeight: 32
+  _usesCameraRotationShake: 1
+  _blastShakeDegrees: 2.2
+  _waveBurstCount: 36
+  _waveBurstRadius: 15
+  _chargeTowardCamera: 40
+  _cameraTiltUpDegrees: 0
+  _limitsMainBlastToArea: 1
+  _areaBlastRadius: 60
+  _areaRingScale: 0.7
+  _areaLaunchUpSpeed: 24
+  _areaLaunchOutwardSpeed: 34
+  _areaBurstCount: 14
+  _areaBurstSeconds: 3
+  _areaBurstRadius: 24
+  _fullSubBlastRadius: 70
+  _fullSubWaveSeconds: 1.4
