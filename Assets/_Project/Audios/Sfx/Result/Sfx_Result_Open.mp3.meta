@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 327af00fa83d440ba51b6445131e1278
+guid: e5be0ab5964250845bb048aed75aa209
 AudioImporter:
   externalObjects: {}
   serializedVersion: 8
@@ -11,12 +11,13 @@ AudioImporter:
     compressionFormat: 1
     quality: 1
     conversionMode: 0
+    preloadAudioData: 0
   platformSettingOverrides: {}
   forceToMono: 0
   normalize: 1
   loadInBackground: 0
   ambisonic: 0
-  3D: 0
+  3D: 1
   userData: 
   assetBundleName: 
   assetBundleVariant: 

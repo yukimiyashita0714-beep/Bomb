@@ -17926,6 +17926,8 @@ MonoBehaviour:
   _destroyBlockText: {fileID: 688012743}
   _screenView: {fileID: 335626615}
   _timer: {fileID: 0}
+  _requiresFullClearForRankS: 0
+  _rankSMaxSeconds: 120
 --- !u!95 &818207967
 Animator:
   serializedVersion: 7
@@ -21898,6 +21900,79 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9999999, y: 0.13940725, z: 1.4601203}
   m_Center: {x: -0.5000004, y: 0.01592818, z: -0.000000059604645}
+--- !u!1 &980045251
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 980045252}
+  - component: {fileID: 980045254}
+  - component: {fileID: 980045253}
+  m_Layer: 0
+  m_Name: Aim
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &980045252
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980045251}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 40, y: 4, z: 11}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1208906582}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &980045253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980045251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d71983816091e41bdd87fcfb5703df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialObject
+  _bombEvent: {fileID: 2058929123}
+  _tutorialUI: {fileID: 1701477217}
+  _fadeOutUI: {fileID: 0}
+  _collider: {fileID: 980045254}
+  _enableFrag: 00000000
+  _disableFrag: 01000000
+  _tutorialKind: 6
+--- !u!65 &980045254
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980045251}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 10, y: 8, z: 3.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &981272783
 GameObject:
   m_ObjectHideFlags: 0
@@ -26459,6 +26534,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9999999, y: 0.13940725, z: 1.4601203}
   m_Center: {x: -0.5000004, y: 0.01592818, z: -0.000000059604645}
+--- !u!4 &1208906582 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5726726118494609863, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+  m_PrefabInstance: {fileID: 1226006793}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1210051676
 GameObject:
   m_ObjectHideFlags: 0
@@ -26885,6 +26965,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 545406549}
     m_Modifications:
+    - target: {fileID: 550205657063609370, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 550205657063609370, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
+    - target: {fileID: 1405303067733861979, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 1405303067733861979, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
     - target: {fileID: 1727666056989320394, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -26893,6 +26989,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2446941055452346167, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2484235292595567408, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 2484235292595567408, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
     - target: {fileID: 2489651273932353486, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
       propertyPath: m_Name
       value: P_Map_Tutorial
@@ -26945,6 +27053,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3839515346621641870, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 3839515346621641870, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
     - target: {fileID: 4722686452127745933, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -26953,10 +27069,70 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5478870966009660862, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5611996852780699013, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5734607602290314699, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 5734607602290314699, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
+    - target: {fileID: 6302505199939641078, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515815332091013966, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Size.x
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515815332091013966, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Size.z
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515815332091013966, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592581432721134174, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7798504854385872742, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7982439378213814923, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8141873342177469333, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 8141873342177469333, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
+    - target: {fileID: 8218067474058600269, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509505311271284890, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _bombEvent
+      value: 
+      objectReference: {fileID: 2058929123}
+    - target: {fileID: 8509505311271284890, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      propertyPath: _tutorialUI
+      value: 
+      objectReference: {fileID: 1701477217}
     - target: {fileID: 144380276193160157, guid: c5aebdb33b44a8746bfea738c1dafa33, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.7071068
@@ -29156,7 +29332,10 @@ PrefabInstance:
     - {fileID: 4566045223233569475, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
     - {fileID: 1956087457324618037, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
     - {fileID: 8692749448147881189, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5726726118494609863, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 980045252}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1065109465077493509, guid: 24186025a5bd97b44ac46aef1704b5eb, type: 3}
       insertIndex: -1
@@ -40878,33 +41057,37 @@ MonoBehaviour:
   _animator: {fileID: 1701477216}
   _tutorialText: {fileID: 1087354184}
   _tutorialKeyBoardTextList:
-  - Move\nWASD key
-  - Grenade\nF key
-  - Enemy\nCan be destroyed with a grenade.
-  - SubTarget\nPlanting a bomb increases score.
-  - MainTarget\nLet's plant a bomb.
-  - Escape\nLet's hurry toward the exit.
+  - "\u79FB\u52D5\\nWASD \u30AD\u30FC"
+  - "\u30B0\u30EC\u30CD\u30FC\u30C9\\nF \u30AD\u30FC"
+  - "\u6575\\n\u30B0\u30EC\u30CD\u30FC\u30C9\u3067\u653B\u6483\u3092\u3059\u308B\u3053\u3068\u304C\u3067\u304D\u307E\u3059\u3002"
+  - "\u30B5\u30D6\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u8A2D\u7F6E\u3059\u308B\u3053\u3068\u3067\u6700\u7D42\u30B9\u30B3\u30A2\u304C\u5897\u3048\u307E\u3059\u3002"
+  - "\u30E1\u30A4\u30F3\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u304A\u3044\u3066\u307F\u3088\u3046\uFF01"
+  - "\u8131\u51FA\\n\u4F53\u529B\u304C\u524A\u308A\u304D\u308C\u308B\u524D\u306B\u51FA\u53E3\u3092\u76EE\u6307\u305D\u3046\uFF01"
+  - "\u8996\u70B9\u79FB\u52D5\\n\u30DE\u30A6\u30B9\u79FB\u52D5"
   _tutorialGamePadTextList:
-  - Move\n Left stick
-  - Grenade\nRight Trigger
-  - Enemy\nCan be destroyed with a grenade.
-  - SubTarget\nPlanting a bomb increases score.
-  - MainTarget\nLet's plant a bomb.
-  - Escape\nLet's hurry toward the exit.
+  - "\u79FB\u52D5\\n\u5DE6\u30B9\u30C6\u30A3\u30C3\u30AF"
+  - "\u30B0\u30EC\u30CD\u30FC\u30C9\\nR2"
+  - "\u6575\\n\u30B0\u30EC\u30CD\u30FC\u30C9\u3067\u653B\u6483\u3092\u3059\u308B\u3053\u3068\u304C\u3067\u304D\u307E\u3059\u3002"
+  - "\u30B5\u30D6\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u8A2D\u7F6E\u3059\u308B\u3053\u3068\u3067\u6700\u7D42\u30B9\u30B3\u30A2\u304C\u5897\u3048\u307E\u3059\u3002"
+  - "\u30E1\u30A4\u30F3\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u304A\u3044\u3066\u307F\u3088\u3046\uFF01"
+  - "\u8131\u51FA\\n\u4F53\u529B\u304C\u524A\u308A\u304D\u308C\u308B\u524D\u306B\u51FA\u53E3\u3092\u76EE\u6307\u305D\u3046\uFF01"
+  - "\u8996\u70B9\u79FB\u52D5\\n\u53F3\u30B9\u30C6\u30A3\u30C3\u30AF"
   _tutorialPlayStationTextList:
-  - Move\nLeft stick
-  - Grenade\nR2
-  - Enemy\nCan be destroyed with a grenade.
-  - SubTarget\nPlanting a bomb increases score.
-  - MainTarget\nLet's plant a bomb.
-  - Escape\nLet's hurry toward the exit.
+  - "\u79FB\u52D5\\n\u5DE6\u30B9\u30C6\u30A3\u30C3\u30AF"
+  - "\u30B0\u30EC\u30CD\u30FC\u30C9\\nR2"
+  - "\u6575\\n\u30B0\u30EC\u30CD\u30FC\u30C9\u3067\u653B\u6483\u3092\u3059\u308B\u3053\u3068\u304C\u3067\u304D\u307E\u3059\u3002"
+  - "\u30B5\u30D6\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u8A2D\u7F6E\u3059\u308B\u3053\u3068\u3067\u6700\u7D42\u30B9\u30B3\u30A2\u304C\u5897\u3048\u307E\u3059\u3002"
+  - "\u30E1\u30A4\u30F3\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u304A\u3044\u3066\u307F\u3088\u3046\uFF01"
+  - "\u8131\u51FA\\n\u4F53\u529B\u304C\u524A\u308A\u304D\u308C\u308B\u524D\u306B\u51FA\u53E3\u3092\u76EE\u6307\u305D\u3046\uFF01"
+  - "\u8996\u70B9\u79FB\u52D5\\n\u53F3\u30B9\u30C6\u30A3\u30C3\u30AF"
   _tutorialXBoxTextList:
-  - Move\nLeft stick
-  - Grenade\nRT
-  - Enemy\nCan be destroyed with a grenade.
-  - SubTarget\nPlanting a bomb increases score.
-  - MainTarget\nLet's plant a bomb.
-  - Escape\nLet's hurry toward the exit.
+  - "\u79FB\u52D5\\n\u5DE6\u30B9\u30C6\u30A3\u30C3\u30AF"
+  - "\u30B0\u30EC\u30CD\u30FC\u30C9\\nRT"
+  - "\u6575\\n\u30B0\u30EC\u30CD\u30FC\u30C9\u3067\u653B\u6483\u3092\u3059\u308B\u3053\u3068\u304C\u3067\u304D\u307E\u3059\u3002"
+  - "\u30B5\u30D6\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u8A2D\u7F6E\u3059\u308B\u3053\u3068\u3067\u6700\u7D42\u30B9\u30B3\u30A2\u304C\u5897\u3048\u307E\u3059\u3002"
+  - "\u30E1\u30A4\u30F3\u30BF\u30FC\u30B2\u30C3\u30C8\\n\u7206\u5F3E\u3092\u304A\u3044\u3066\u307F\u3088\u3046\uFF01"
+  - "\u8131\u51FA\\n\u4F53\u529B\u304C\u524A\u308A\u304D\u308C\u308B\u524D\u306B\u51FA\u53E3\u3092\u76EE\u6307\u305D\u3046\uFF01"
+  - "\u8996\u70B9\u79FB\u52D5\\n\u53F3\u30B9\u30C6\u30A3\u30C3\u30AF"
 --- !u!114 &1701477218
 MonoBehaviour:
   m_ObjectHideFlags: 0
