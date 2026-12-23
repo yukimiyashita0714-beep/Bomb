@@ -12,6 +12,7 @@ public class TutorialUI : MonoBehaviour
         SubTarget,
         MainTarget,
         Escape,
+        Aim,
     }
 
     // ==========================================
