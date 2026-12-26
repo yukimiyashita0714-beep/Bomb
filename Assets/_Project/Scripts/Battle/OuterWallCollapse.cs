@@ -99,6 +99,9 @@ namespace Bomb.Battle
         /// </summary>
         public float ExtraStartDelaySeconds { get; set; }
 
+        /// <summary>true を返した場所のブロックは、支えが無くなっても落とさない。空なら全部調べる。</summary>
+        public System.Func<Vector3, bool> KeepFilter { get; set; }
+
         // ==========================================
         // Unity Messages
         // ==========================================
@@ -333,6 +336,11 @@ namespace Bomb.Battle
 
                 // グレネードで壊れている最中のものは、あとで元に戻るので落とさない。
                 if (entry.Block.IsBreaking)
+                {
+                    continue;
+                }
+
+                if (KeepFilter != null && KeepFilter(entry.Body.position))
                 {
                     continue;
                 }

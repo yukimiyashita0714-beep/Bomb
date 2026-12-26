@@ -43,6 +43,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int MOVE_Z_HASH = Animator.StringToHash("MoveZ");
     private static readonly int IS_AIMING_HASH = Animator.StringToHash("IsAiming");
     private static readonly int THROW_HASH = Animator.StringToHash("Throw");
+    private static readonly int TIME_OVER_HASH = Animator.StringToHash("TimeOver");
 
     // ==========================================
     // Unity Messages
@@ -100,6 +101,23 @@ public class PlayerAnimation : MonoBehaviour
         // Fixed モードは押した瞬間に投げるのでチャージが無く、構えずにそのまま投げる。
         bool isAiming = _thrower != null && _thrower.enabled && _thrower.IsCharging;
         _animator.SetBool(IS_AIMING_HASH, isAiming);
+    }
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
+
+    /// <summary>時間切れの爆発で倒れる。最後の姿勢のまま止まり、もう移動や投げの動きには戻らない。</summary>
+    public void PlayTimeOver()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.ResetTrigger(THROW_HASH);
+        _animator.SetTrigger(TIME_OVER_HASH);
+        enabled = false;
     }
 
     // ==========================================
