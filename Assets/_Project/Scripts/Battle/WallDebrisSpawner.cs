@@ -34,6 +34,7 @@ public class WallDebrisSpawner : MonoBehaviour
     private const float MIN_BIG_PIECE_THICKNESS = 0.1f;
 
     private Renderer[] _renderers;
+    private Light[] _lights;
     private readonly List<Material> _materials = new List<Material>();
     private bool _isHidden;
 
@@ -90,6 +91,9 @@ public class WallDebrisSpawner : MonoBehaviour
         }
 
         _renderers = meshRenderers.ToArray();
+
+        // 光る飾りは、壊れているあいだ明かりも消す。
+        _lights = System.Array.FindAll(GetComponentsInChildren<Light>(true), wallLight => wallLight.enabled);
 
         if (!CanShatter)
         {
@@ -171,6 +175,14 @@ public class WallDebrisSpawner : MonoBehaviour
             if (_renderers[i] != null)
             {
                 _renderers[i].enabled = isVisible;
+            }
+        }
+
+        for (int i = 0; i < _lights.Length; i++)
+        {
+            if (_lights[i] != null)
+            {
+                _lights[i].enabled = isVisible;
             }
         }
     }
