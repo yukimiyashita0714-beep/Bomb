@@ -102,6 +102,12 @@ public static class StageLookSetupMenu
         public readonly List<Wall> Walls = new List<Wall>();
         public readonly List<Opening> Openings = new List<Opening>();
         public readonly List<Rect> Rooms = new List<Rect>();
+
+        /// <summary>2階の床。最後の爆発で飛ぶように、1枚ずつ分けて作る。</summary>
+        public readonly List<Rect> UpperRooms = new List<Rect>();
+
+        /// <summary>2階の床の高さ。0 なら2階は無い。この高さから始まる外壁には、1階と同じように飾りを付ける。</summary>
+        public float UpperFloorHeight;
     }
 
     /// <summary>部品のモデルと、根元から見た見た目の範囲 (倍率 1)。</summary>
@@ -117,9 +123,11 @@ public static class StageLookSetupMenu
 
     private const string MENU_PATH_TUTORIAL = "Bomb/Setup/Stage Look/Rebuild Walls And Floors (P_Map_Tutorial)";
     private const string MENU_PATH_SHIP = "Bomb/Setup/Stage Look/Rebuild Walls And Floors (P_Map_Ship)";
+    private const string MENU_PATH_HANGAR = "Bomb/Setup/Stage Look/Rebuild Walls And Floors (P_Map_Hangar)";
     private const string DIALOG_TITLE = "Stage Look";
     private const string TUTORIAL_PREFAB_PATH = "Assets/_Project/Prefabs/P_Map_Tutorial.prefab";
     private const string SHIP_PREFAB_PATH = "Assets/_Project/Prefabs/P_Map_Ship.prefab";
+    private const string HANGAR_PREFAB_PATH = "Assets/_Project/Prefabs/P_Map_Hangar.prefab";
     private const string BLOCK_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_DestructibleBlockData.asset";
     private const string WALL_DEBRIS_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_WallDebrisData.asset";
     private const string MATERIAL_FOLDER_PATH = "Assets/_Project/Materials/MapAsset";
@@ -132,6 +140,7 @@ public static class StageLookSetupMenu
     private const string EXTERIOR_GROUP = "Walls_Exterior";
     private const string BREAKABLE_GROUP = "Walls_Breakable";
     private const string FLOOR_GROUP = "Floors";
+    private const string UPPER_FLOOR_GROUP = "Floors_Upper";
     private const string PROP_GROUP = "WallProps";
     private const string DECORATION_GROUP = "Decorations";
     private const string CEILING_GROUP = "Ceilings";
@@ -172,6 +181,10 @@ public static class StageLookSetupMenu
 
     /// <summary>床板を壁の線からこれだけ内側に置き、縁の模様が壁の下に隠れないようにする (m)。</summary>
     private const float FLOOR_INSET = 0.12f;
+
+    /// <summary>2階の床板の下に敷く板の、上の面の深さと厚み (m)。</summary>
+    private const float UPPER_SLAB_TOP = 0.1f;
+    private const float UPPER_SLAB_THICKNESS = 0.35f;
     private const float SILL_HEIGHT = 0.1f;
 
     /// <summary>床板は網目で下が透けるので、すぐ下に暗い板を敷く。その上の面の高さと、部屋の外へはみ出す長さ (m)。</summary>
@@ -209,9 +222,21 @@ public static class StageLookSetupMenu
         return Rebuild(CreateShipStage());
     }
 
+    /// <summary>ステージ3 (格納庫) の壁と床を作り直す。天井や足場、ロボは HangarMapBuilder が作る。</summary>
+    public static string RebuildHangar()
+    {
+        return Rebuild(CreateHangarStage());
+    }
+
     // ==========================================
     // Private Methods
     // ==========================================
+
+    [MenuItem(MENU_PATH_HANGAR)]
+    private static void RunHangar()
+    {
+        ConfirmAndRun("P_Map_Hangar", RebuildHangar);
+    }
 
     [MenuItem(MENU_PATH_TUTORIAL)]
     private static void RunTutorial()
@@ -287,6 +312,83 @@ public static class StageLookSetupMenu
         return stage;
     }
 
+    /// <summary>ステージ3 (格納庫) の壁と部屋。数字は HangarMapBuilder の配置とそろえる。</summary>
+    private static Stage CreateHangarStage()
+    {
+        const float Upper = HangarMapBuilder.UPPER_FLOOR;
+        const float Wing = HangarMapBuilder.WING_HEIGHT;
+        const float Hall = HangarMapBuilder.HALL_HEIGHT;
+
+        Stage stage = new Stage { PrefabPath = HANGAR_PREFAB_PATH, BreakableSuffix = "_Worn", UpperFloorHeight = Upper };
+
+        // ドック (スタートと出口)
+        stage.Walls.Add(new Wall(WallKind.Exterior, true, 24f, 0f, 24f, 0f, Upper, 1f));
+        stage.Walls.Add(new Wall(WallKind.Exterior, true, 56f, 0f, 24f, 0f, Upper, -1f));
+        stage.Walls.Add(new Wall(WallKind.Exterior, false, 0f, 24f, 56f, 0f, Upper, 1f));
+        stage.Walls.Add(new Wall(WallKind.Bulkhead, false, 24f, 24f, 56f, 0f, Upper));
+
+        // 吹き抜けの南と北
+        stage.Walls.Add(new Wall(WallKind.Exterior, false, 24f, 24f, 56f, Upper, Hall, 1f));
+        stage.Walls.Add(new Wall(WallKind.Exterior, false, 24f, 16f, 24f, 0f, Hall, 1f));
+        stage.Walls.Add(new Wall(WallKind.Exterior, false, 24f, 56f, 64f, 0f, Hall, 1f));
+        stage.Walls.Add(new Wall(WallKind.Exterior, false, 104f, 16f, 64f, 0f, Hall, -1f));
+
+        // 吹き抜けと左右の棟の境目。棟の屋根より上は壊れない。
+        foreach (float x in new[] { 16f, 64f })
+        {
+            stage.Walls.Add(new Wall(WallKind.Bulkhead, true, x, 24f, 104f, 0f, Upper));
+            stage.Walls.Add(new Wall(WallKind.Bulkhead, true, x, 24f, 104f, Upper, Wing));
+            stage.Walls.Add(new Wall(WallKind.Exterior, true, x, 24f, 104f, Wing, Hall, x < 40f ? 1f : -1f));
+        }
+
+        // 左右の棟。1階と2階で分ける。
+        foreach (float bottom in new[] { 0f, Upper })
+        {
+            float top = bottom + Upper;
+            stage.Walls.Add(new Wall(WallKind.Exterior, true, 0f, 24f, 104f, bottom, top, 1f));
+            stage.Walls.Add(new Wall(WallKind.Exterior, true, 80f, 24f, 104f, bottom, top, -1f));
+
+            foreach (float min in new[] { 0f, 64f })
+            {
+                stage.Walls.Add(new Wall(WallKind.Exterior, false, 24f, min, min + 16f, bottom, top, 1f));
+                stage.Walls.Add(new Wall(WallKind.Exterior, false, 104f, min, min + 16f, bottom, top, -1f));
+                stage.Walls.Add(new Wall(WallKind.Partition, false, 40f, min, min + 16f, bottom, top));
+            }
+        }
+
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 56f, 0f, 16f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 88f, 0f, 16f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 60f, 64f, 80f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 88f, 0f, 16f, Upper, Wing));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 88f, 64f, 80f, Upper, Wing));
+
+        stage.Openings.Add(new Opening(false, 0f, 40f));
+
+        stage.Rooms.Add(Rect.MinMaxRect(24f, 0f, 56f, 24f));
+        stage.Rooms.Add(Rect.MinMaxRect(16f, 24f, 64f, 104f));
+        stage.Rooms.Add(Rect.MinMaxRect(0f, 24f, 16f, 40f));
+        stage.Rooms.Add(Rect.MinMaxRect(0f, 40f, 16f, 56f));
+        stage.Rooms.Add(Rect.MinMaxRect(0f, 56f, 16f, 88f));
+        stage.Rooms.Add(Rect.MinMaxRect(0f, 88f, 16f, 104f));
+        stage.Rooms.Add(Rect.MinMaxRect(64f, 24f, 80f, 40f));
+        stage.Rooms.Add(Rect.MinMaxRect(64f, 40f, 80f, 60f));
+        stage.Rooms.Add(Rect.MinMaxRect(64f, 60f, 80f, 104f));
+
+        // 2階の床。坂の上 (HangarMapBuilder の WestHole / EastHole) は開けておく。
+        stage.UpperRooms.Add(Rect.MinMaxRect(0f, 24f, 16f, 40f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(0f, 40f, 16f, 60f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(8f, 60f, 16f, 76f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(0f, 76f, 16f, 88f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(0f, 88f, 16f, 104f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(64f, 24f, 80f, 40f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(64f, 40f, 80f, 68f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(64f, 68f, 72f, 84f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(64f, 84f, 80f, 88f));
+        stage.UpperRooms.Add(Rect.MinMaxRect(64f, 88f, 80f, 104f));
+        return stage;
+    }
+
+
     /// <summary>Ship の壁の線と扉は ShipMapLayout のものをそのまま使う。</summary>
     private static Stage CreateShipStage()
     {
@@ -350,7 +452,8 @@ public static class StageLookSetupMenu
             {
                 panelCount += BuildWall(wall, wall.IsBreakable ? breakable : exterior, stage);
 
-                if (wall.IsDoubleSided)
+                // 2階の壁の下は、2階の床の板がつながっているので敷居はいらない。
+                if (wall.IsDoubleSided && !(stage.UpperFloorHeight > 0f && wall.Bottom > 0f))
                 {
                     BuildSill(wall, floors);
                 }
@@ -359,6 +462,16 @@ public static class StageLookSetupMenu
             foreach (Rect room in stage.Rooms)
             {
                 BuildFloor(room, floors);
+            }
+
+            if (stage.UpperRooms.Count > 0)
+            {
+                Transform upperFloors = ClearGroup(root.transform, UPPER_FLOOR_GROUP);
+
+                foreach (Rect room in stage.UpperRooms)
+                {
+                    BuildUpperFloor(room, stage.UpperFloorHeight, upperFloors);
+                }
             }
 
             CoverCeilingSeams(root.transform.Find(CEILING_GROUP));
@@ -419,7 +532,7 @@ public static class StageLookSetupMenu
             {
                 foreach (Vector2 range in CutOpenings(new Vector2(cuts[i], cuts[i + 1]), wall, bottom, stage.Openings))
                 {
-                    BuildPanel(wall, parent, range.x, range.y, bottom, height, stage.BreakableSuffix, stage.Openings, stage.Decorations);
+                    BuildPanel(wall, parent, range.x, range.y, bottom, height, stage);
                     count++;
                 }
             }
@@ -503,7 +616,7 @@ public static class StageLookSetupMenu
     }
 
     /// <summary>板1枚 (両面の壁なら背中合わせの2枚で1つ) を作る。根元は板の足元の真ん中で、+Z が表の向き。</summary>
-    private static void BuildPanel(Wall wall, Transform parent, float from, float to, float bottom, float height, string breakableSuffix, List<Opening> openings, Transform decorations)
+    private static void BuildPanel(Wall wall, Transform parent, float from, float to, float bottom, float height, Stage stage)
     {
         bool isSmall = wall.Kind == WallKind.Partition;
         Part part = GetPart(isSmall ? SMALL_PANEL : LARGE_PANEL);
@@ -519,7 +632,7 @@ public static class StageLookSetupMenu
             depthScale,
             (height + PANEL_OVERLAP) / part.Bounds.size.y,
             (to - from + PANEL_OVERLAP) / part.Bounds.size.z);
-        string suffix = wall.Kind == WallKind.Exterior ? SOLID_SUFFIX : breakableSuffix;
+        string suffix = wall.Kind == WallKind.Exterior ? SOLID_SUFFIX : stage.BreakableSuffix;
         PlaceFace(part, unit.transform, scale, 1f, suffix);
 
         if (wall.IsDoubleSided)
@@ -541,10 +654,15 @@ public static class StageLookSetupMenu
         if (wall.Kind == WallKind.Exterior)
         {
             float along = (from + to) * 0.5f;
-            bool isNearDoor = openings.Any(opening => opening.IsXLine == wall.IsXLine
+            bool isNearDoor = stage.Openings.Any(opening => opening.IsXLine == wall.IsXLine
                 && Mathf.Approximately(opening.Line, wall.Line)
                 && Mathf.Abs(opening.Center - along) < FactoryLookBuilder.DOOR_CLEARANCE);
-            FactoryLookBuilder.DecoratePanel(unit.transform, decorations, along, bottom, to - from, depth, isNearDoor);
+            
+            // 2階の外壁は、2階の床からの高さで飾る。
+            bool isUpper = stage.UpperFloorHeight > 0f && Mathf.Approximately(wall.Bottom, stage.UpperFloorHeight)
+                && wall.Top <= stage.UpperFloorHeight * 2f + 0.1f;
+            float decorationBottom = isUpper ? bottom - wall.Bottom : bottom;
+            FactoryLookBuilder.DecoratePanel(unit.transform, stage.Decorations, along, decorationBottom, to - from, depth, isNearDoor);
         }
     }
 
@@ -604,6 +722,23 @@ public static class StageLookSetupMenu
     }
 
     /// <summary>
+    /// グレネードでは壊れず、最後の爆発でだけ飛ぶ物にする (外壁と同じ扱い)。見た目の範囲を箱の当たり判定にする。
+    /// すでに当たり判定が付いている物は、それをそのまま使う。
+    /// </summary>
+    internal static void MakeExplodable(GameObject unit)
+    {
+        Bounds box = GetLocalBounds(unit);
+
+        if (unit.GetComponentInChildren<Collider>(true) == null)
+        {
+            AddBoxCollider(unit, box);
+        }
+
+        SetLayer(unit, "OuterWall");
+        AddBlock(unit, box);
+    }
+
+    /// <summary>
     /// 飾り1つを、中の壊せる壁と同じ仕組みで壊せるようにする。見た目の範囲を箱の当たり判定にする。
     /// 90 度きざみの向きで置いたものに使う。
     /// </summary>
@@ -615,22 +750,31 @@ public static class StageLookSetupMenu
             Object.DestroyImmediate(collider);
         }
 
+        Bounds box = GetLocalBounds(unit);
+        AddBoxCollider(unit, box);
+        SetLayer(unit, "DestructibleObject");
+        AddBlock(unit, box);
+    }
+
+    /// <summary>見た目の範囲を、unit から見た箱で返す。90 度きざみの向きで置いたものに使う。</summary>
+    private static Bounds GetLocalBounds(GameObject unit)
+    {
         Bounds world = GetWorldBounds(unit.GetComponentsInChildren<Renderer>(true));
         Quaternion toLocal = Quaternion.Inverse(unit.transform.rotation);
         Vector3 size = toLocal * world.size;
         Vector3 scale = unit.transform.lossyScale;
-        Bounds box = new Bounds(
+        return new Bounds(
             unit.transform.InverseTransformPoint(world.center),
             new Vector3(Mathf.Abs(size.x / scale.x), Mathf.Abs(size.y / scale.y), Mathf.Abs(size.z / scale.z)));
+    }
 
+    private static void AddBoxCollider(GameObject unit, Bounds box)
+    {
         GameObject solid = new GameObject("Collider");
         solid.transform.SetParent(unit.transform, false);
         BoxCollider solidCollider = solid.AddComponent<BoxCollider>();
         solidCollider.center = box.center;
         solidCollider.size = box.size;
-
-        SetLayer(unit, "DestructibleObject");
-        AddBlock(unit, box);
     }
 
     /// <summary>前からある壁の小物 (照明や画面) も壊せるようにする。すでに壊せるものはそのまま。</summary>
@@ -721,6 +865,63 @@ public static class StageLookSetupMenu
             new Vector3(room.width + UNDERLAY_MARGIN * 2f, SILL_HEIGHT, room.height + UNDERLAY_MARGIN * 2f),
             GetUnderlayMaterial());
         Object.DestroyImmediate(underlay.GetComponent<Collider>());
+    }
+
+    /// <summary>
+    /// 2階の床。1枚ごとに、上は1階と同じ床板、下は1階の天井になる板にする。
+    /// グレネードでは壊れず、最後の爆発でだけ飛ぶ。
+    /// </summary>
+    private static void BuildUpperFloor(Rect room, float height, Transform parent)
+    {
+        int countX = Mathf.Max(1, Mathf.RoundToInt(room.width / TILE_SIZE));
+        int countZ = Mathf.Max(1, Mathf.RoundToInt(room.height / TILE_SIZE));
+        float tileX = room.width / countX;
+        float tileZ = room.height / countZ;
+        Part part = GetPart(FLOOR_PREFIX + FLOOR_PLAIN);
+        Vector3 scale = new Vector3(tileX / part.Bounds.size.x, ASSET_SCALE, tileZ / part.Bounds.size.z);
+        Vector3 topCenter = new Vector3(part.Bounds.center.x, part.Bounds.max.y, part.Bounds.center.z);
+
+        for (int x = 0; x < countX; x++)
+        {
+            for (int z = 0; z < countZ; z++)
+            {
+                GameObject unit = new GameObject($"UpperFloor_{room.xMin + tileX * x:0}_{room.yMin + tileZ * z:0}");
+                unit.transform.SetParent(parent, false);
+                unit.transform.localPosition = new Vector3(room.xMin + tileX * (x + 0.5f), height, room.yMin + tileZ * (z + 0.5f));
+
+                GameObject tile = (GameObject)PrefabUtility.InstantiatePrefab(part.Model, unit.transform);
+                tile.transform.localRotation = Quaternion.identity;
+                tile.transform.localScale = scale;
+                tile.transform.localPosition = -Vector3.Scale(scale, topCenter);
+                ReplaceMaterials(tile, string.Empty);
+
+                GameObject slab = CreateBox(
+                    "Slab",
+                    unit.transform,
+                    new Vector3(0f, -(UPPER_SLAB_TOP + UPPER_SLAB_THICKNESS * 0.5f), 0f),
+                    new Vector3(tileX, UPPER_SLAB_THICKNESS, tileZ),
+                    FactoryLookBuilder.GetCeilingMaterial());
+
+                foreach (Collider collider in unit.GetComponentsInChildren<Collider>(true))
+                {
+                    Object.DestroyImmediate(collider);
+                }
+
+                foreach (Transform child in unit.GetComponentsInChildren<Transform>(true))
+                {
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject, 0);
+                }
+
+                // 足元は床板の上の面にぴったり合わせる。
+                GameObject solid = new GameObject("Collider");
+                solid.transform.SetParent(unit.transform, false);
+                BoxCollider box = solid.AddComponent<BoxCollider>();
+                float thickness = UPPER_SLAB_TOP + UPPER_SLAB_THICKNESS;
+                box.center = new Vector3(0f, -thickness * 0.5f, 0f);
+                box.size = new Vector3(tileX, thickness, tileZ);
+                MakeExplodable(unit);
+            }
+        }
     }
 
     /// <summary>部屋を分ける壁の下の敷居。壁が壊れたあとも、床板と床板の間にすき間が見えないようにする。</summary>

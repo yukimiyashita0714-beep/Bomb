@@ -49,6 +49,7 @@ GameObject:
   - component: {fileID: 183784814352663294}
   - component: {fileID: 1304067790872845844}
   - component: {fileID: 3466003898112897119}
+  - component: {fileID: 7565535771124317207}
   m_Layer: 6
   m_Name: P_Player
   m_TagString: Player
@@ -200,6 +201,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Bomb.Player.PlayerInteractController
   _data: {fileID: 11400000, guid: 3ba719a4f318b5d4ba21cfe7b91b28fe, type: 2}
   _inputReceiver: {fileID: 8327440296160111247}
+--- !u!114 &7565535771124317207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 696694294117523230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3454ed0186078e346a9cac7e2502f3f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.TimeUpBlastView
+  _extraViewSeconds: 1.2
+  _cameraDistance: 3
+  _cameraHeight: 1.2
+  _cameraPitchUp: 3
+  _cameraFov: 60
+  _explosionVfxPrefab: {fileID: 6832701490820413133, guid: b7ba5ea1857cabd4093186f303539838, type: 3}
+  _vfxScale: 0.5
+  _blastDistance: 34
+  _openDepth: 45
+  _openSeconds: 0.5
+  _launchSpeed: 18
 --- !u!1 &2517524684850762829
 GameObject:
   m_ObjectHideFlags: 0

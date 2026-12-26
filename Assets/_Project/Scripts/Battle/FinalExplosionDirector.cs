@@ -296,6 +296,8 @@ namespace Bomb.Battle
         // ==========================================
         // Public Methods
         // ==========================================
+        /// <summary>時間切れの爆発の揺れにかける倍率。カメラをプレイヤーの近くに置く <see cref="TimeUpBlastView"/> が弱める。普段は 1。</summary>
+        public float BlastShakeScale { get; set; } = 1f;
 
         // ==========================================
         // Private Methods
@@ -1017,7 +1019,7 @@ namespace Bomb.Battle
             }
             else
             {
-                Shake(_data.BlastShakeAmplitude, _data.BlastShakeSeconds);
+                Shake(_data.BlastShakeAmplitude * BlastShakeScale, _data.BlastShakeSeconds);
             }
 
             if (!_isStaged)

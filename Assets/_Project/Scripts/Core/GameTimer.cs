@@ -92,6 +92,9 @@ public class GameTimer : MonoBehaviour
     /// <summary>脱出フェーズ（爆弾を付けてから出口まで）の残り時間（秒）。爆弾を付ける前は脱出の制限時間そのもの。</summary>
     public float EscapeRemainingSeconds => _bombLimitTimer;
 
+    /// <summary>時間切れの爆発を長く見せたいときに、失敗の画面が出るまでの時間に足す秒数。</summary>
+    public float ExtraGameOverDelaySeconds { get; set; }
+
     // ==========================================
     // Events
     // ==========================================
@@ -358,7 +361,7 @@ public class GameTimer : MonoBehaviour
             _bombEvent.Play(BombEvent.EventKind.Explosion);
         }
 
-        yield return new WaitForSeconds(_gameOverDelay);
+        yield return new WaitForSeconds(_gameOverDelay + ExtraGameOverDelaySeconds);
 
         OnBombTimeUp?.Invoke();
     }

@@ -14,6 +14,7 @@ using UnityEngine.SceneManagement;
 /// Sc_tutorial を複製して Sc_tutorial_ExplosionA / B を作り、演出一式 (=== FINAL_EXPLOSION ===) を置いて Build Settings に足す。
 /// もうシーンがあれば複製はせず、演出一式だけを置き直す。調整値 (SO_FinalExplosionData_A / B) も、あれば上書きしない。
 /// 元の Sc_tutorial は書き換えない。
+/// 今のチュートリアルには、Ship と同じ見せ方の演出を Sc_tutorial へ直接置く (Bomb/Tutorial/Setup Final Explosion)。
 /// Ship 用は Sc_Ship を複製して Sc_Ship_Explosion を作る。サブターゲットが順に爆発 → タメ → 本爆発 → マップを全部壊す。
 /// </summary>
 public static class FinalExplosionSetupMenu
@@ -28,6 +29,7 @@ public static class FinalExplosionSetupMenu
     // ==========================================
 
     private const string MENU_PATH = "Bomb/Tutorial/Setup Final Explosion A and B";
+    private const string TUTORIAL_MENU_PATH = "Bomb/Tutorial/Setup Final Explosion";
     private const string SHIP_MENU_PATH = "Bomb/Ship/Setup Final Explosion";
     private const string DIALOG_TITLE = "Final Explosion";
 
@@ -39,6 +41,7 @@ public static class FinalExplosionSetupMenu
     private const string SHIP_SCENE_PATH = "Assets/_Project/Scenes/Sc_Ship_Explosion.unity";
     private const string SHIP_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_FinalExplosionData_Ship.asset";
 
+    private const string TUTORIAL_DATA_PATH = "Assets/_Project/ScriptableObjects/SO_FinalExplosionData_Tutorial.asset";
     private const string DATA_A_PATH = "Assets/_Project/ScriptableObjects/SO_FinalExplosionData_A.asset";
     private const string DATA_B_PATH = "Assets/_Project/ScriptableObjects/SO_FinalExplosionData_B.asset";
 
@@ -61,6 +64,8 @@ public static class FinalExplosionSetupMenu
 
     /// <summary>サブと重なる敵を探す距離 (m) と、ずらす先 (サブから見た位置)。部屋の外側の隅へ寄せる。</summary>
     private const float ENEMY_OVERLAP_DISTANCE = 4f;
+    private static readonly Vector3 TutorialBlastCameraPosition = new Vector3(-62f, 80f, 10f);
+    private static readonly Vector3 TutorialBlastCameraLookAt = new Vector3(40f, 0f, 76f);
     private static readonly Vector3 EnemyCornerOffset = new Vector3(4.5f, 0f, 4.5f);
 
     /// <summary>メインのエリア。メインのある北の大部屋 (x16〜64, z88〜128) を、まわりの壁ごと囲む。</summary>
@@ -112,6 +117,18 @@ public static class FinalExplosionSetupMenu
         EditorUtility.DisplayDialog(DIALOG_TITLE, $"{SCENE_A_PATH}\n{SCENE_B_PATH}\nを用意しました。", "OK");
     }
 
+    [MenuItem(TUTORIAL_MENU_PATH)]
+    public static void SetupTutorialScene()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+
+        BuildTutorial();
+        EditorUtility.DisplayDialog(DIALOG_TITLE, $"{SOURCE_SCENE_PATH}\nに演出を置きました。", "OK");
+    }
+
     [MenuItem(SHIP_MENU_PATH)]
     public static void SetupShipScene()
     {
@@ -139,6 +156,31 @@ public static class FinalExplosionSetupMenu
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AddToBuildSettings(SHIP_SCENE_PATH);
+        AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Sc_tutorial に Ship と同じ見せ方の演出を置く。もう置いてあれば作り直す。バッチモードからも呼べる。</summary>
+    public static void BuildTutorial()
+    {
+        Scene scene = EditorSceneManager.OpenScene(SOURCE_SCENE_PATH, OpenSceneMode.Single);
+
+        foreach (GameObject oldRoot in scene.GetRootGameObjects().Where(root => root.name == ROOT_NAME))
+        {
+            Object.DestroyImmediate(oldRoot);
+        }
+
+        Transform root = new GameObject(ROOT_NAME).transform;
+        BuildShipRig(root, GetOrCreateTutorialData());
+
+        // 縦に長いマップなので、元のカメラの位置だと奥の爆発が画面の上に切れる。全体が入る所まで引く
+        Transform blastCamera = root.Find("BlastCinemachineCamera");
+        blastCamera.position = TutorialBlastCameraPosition;
+        blastCamera.LookAt(TutorialBlastCameraLookAt);
+
+        AddListenerToOriginalCamera(scene);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
     }
 
@@ -216,6 +258,24 @@ public static class FinalExplosionSetupMenu
         serializedData.FindProperty("_resultDelaySeconds").floatValue = 5.5f;
         serializedData.ApplyModifiedPropertiesWithoutUndo();
         AssetDatabase.CreateAsset(data, SHIP_DATA_PATH);
+        return data;
+    }
+
+    /// <summary>チュートリアルにはサブターゲットが無いので、メインの爆発だけでマップを全部壊す。ほかの値は Ship と同じ。</summary>
+    private static FinalExplosionData GetOrCreateTutorialData()
+    {
+        FinalExplosionData data = AssetDatabase.LoadAssetAtPath<FinalExplosionData>(TUTORIAL_DATA_PATH);
+
+        if (data != null)
+        {
+            return data;
+        }
+
+        data = Object.Instantiate(GetOrCreateShipData());
+        SerializedObject serializedData = new SerializedObject(data);
+        serializedData.FindProperty("_limitsMainBlastToArea").boolValue = false;
+        serializedData.ApplyModifiedPropertiesWithoutUndo();
+        AssetDatabase.CreateAsset(data, TUTORIAL_DATA_PATH);
         return data;
     }
 

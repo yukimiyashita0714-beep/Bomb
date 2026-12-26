@@ -56,6 +56,7 @@ public static class PlayerAnimationSetupMenu
     private const string KAMAE_RIGHT_PATH = MODEL_FOLDER + "/A_Player_KamaeRight.fbx";
 
     private const string THROW_PATH = MODEL_FOLDER + "/A_Player_Throw.fbx";
+    private const string TIME_OVER_PATH = MODEL_FOLDER + "/A_Player_TimeOver.fbx";
 
     /// <summary>構えの fbx の中で、ポケットから出して構えるまでの部分に付けるクリップ名。</summary>
     private const string KAMAE_DRAW_CLIP_NAME = "A_Player_KamaeDraw";
@@ -65,6 +66,7 @@ public static class PlayerAnimationSetupMenu
     private const int RUN_LAST_FRAME = 22;
     private const int WALK_LAST_FRAME = 21;
     private const int THROW_LAST_FRAME = 18;
+    private const int TIME_OVER_LAST_FRAME = 32;
 
     /// <summary>構えの fbx は、1〜16 でポケットから出して構え、16 からは構えたまま息をする (16 と 69 が同じ姿勢)。</summary>
     private const int KAMAE_DRAW_LAST_FRAME = 16;
@@ -83,11 +85,13 @@ public static class PlayerAnimationSetupMenu
     private const string MOVE_Z_PARAMETER = "MoveZ";
     private const string IS_AIMING_PARAMETER = "IsAiming";
     private const string THROW_PARAMETER = "Throw";
+    private const string TIME_OVER_PARAMETER = "TimeOver";
 
     private const string LOCOMOTION_STATE_NAME = "Locomotion";
     private const string AIM_DRAW_STATE_NAME = "AimDraw";
     private const string AIM_STATE_NAME = "Aim";
     private const string THROW_STATE_NAME = "Throw";
+    private const string TIME_OVER_STATE_NAME = "TimeOver";
 
     /// <summary>この速さ (m/s) より遅ければ止まっているとみなし、チャージで取り出しから流す。</summary>
     private const float STOP_SPEED = 0.5f;
@@ -174,6 +178,9 @@ public static class PlayerAnimationSetupMenu
 
         // 投げは1回だけ流すのでループしない。
         ImportModel(THROW_PATH, avatar, report, (ClipName(THROW_PATH), 1, THROW_LAST_FRAME, false));
+
+        // 倒れる動きは最初の約1秒だけで、fbx の残りは止まったまま。最後の姿勢で止めたいのでループしない。
+        ImportModel(TIME_OVER_PATH, avatar, report, (ClipName(TIME_OVER_PATH), 1, TIME_OVER_LAST_FRAME, false));
 
         AnimatorController controller = RebuildController(report);
         SetupPrefab(controller, report);
@@ -442,12 +449,41 @@ public static class PlayerAnimationSetupMenu
         throwToLocomotion.hasExitTime = true;
         throwToLocomotion.exitTime = THROW_EXIT_TIME;
 
+        AddTimeOverState(controller, report);
+
         EditorUtility.SetDirty(controller);
 
         string throwText = throwState.motion != null ? "投げ" : "投げ (クリップ無し)";
         string drawText = aimDraw != null ? $" / {AIM_DRAW_STATE_NAME}" : string.Empty;
         report.AppendLine($"・AC_Player を作り直した ({LOCOMOTION_STATE_NAME}{drawText} / {AIM_STATE_NAME} / {throwText})。");
         return controller;
+    }
+
+    /// <summary>
+    /// 時間切れの爆発で倒れるステートを足す。最後の姿勢のまま止めるので、どこへも戻らない。
+    /// </summary>
+    private static void AddTimeOverState(AnimatorController controller, StringBuilder report)
+    {
+        AnimationClip clip = LoadClip(TIME_OVER_PATH);
+
+        if (clip == null)
+        {
+            report.AppendLine("・倒れるクリップが無いので、TimeOver は作らなかった。");
+            return;
+        }
+
+        controller.AddParameter(TIME_OVER_PARAMETER, AnimatorControllerParameterType.Trigger);
+
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState timeOver = machine.AddState(TIME_OVER_STATE_NAME);
+        timeOver.motion = clip;
+        PlaceState(machine, timeOver, new Vector3(450f, 250f, 0f));
+
+        AnimatorStateTransition toTimeOver = machine.AddAnyStateTransition(timeOver);
+        SetupTransition(toTimeOver);
+        toTimeOver.duration = AIM_TRANSITION_SECONDS;
+        toTimeOver.canTransitionToSelf = false;
+        toTimeOver.AddCondition(AnimatorConditionMode.If, 0f, TIME_OVER_PARAMETER);
     }
 
     /// <summary>
