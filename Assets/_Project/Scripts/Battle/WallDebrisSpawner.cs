@@ -189,6 +189,12 @@ public class WallDebrisSpawner : MonoBehaviour
 
     private void SpawnAll(Vector3 extraVelocity, bool includesBigPieces)
     {
+        // 見た目の無い壁 (開いたままの通り道など) から出すと、材料の無いピンク色の破片になるので出さない
+        if (_materials.Count == 0)
+        {
+            return;
+        }
+
         GetVolume(out Vector3 center, out Quaternion rotation, out Vector3 size);
 
         if (!Grenade.TryGetCurrentExplosionCenter(out Vector3 blastCenter))
