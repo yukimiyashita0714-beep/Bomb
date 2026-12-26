@@ -83,6 +83,12 @@ public static class FactoryLookBuilder
         }
     }
 
+    /// <summary>天井の材質。2階の床の裏 (1階の天井) にも使う。</summary>
+    public static Material GetCeilingMaterial()
+    {
+        return Materials["Ceiling"];
+    }
+
     /// <summary>マップ全体のマテリアルを工場のものに替える。</summary>
     public static void ApplyMaterials(GameObject root)
     {

@@ -37,6 +37,7 @@ public static class StageSelectSetupMenu
     {
         ("TUTORIAL", "TutorialButton", "Sc_tutorial", "Assets/_Project/Scenes/Sc_tutorial.unity"),
         ("SHIP", "ShipButton", "Sc_Ship", "Assets/_Project/Scenes/Sc_Ship.unity"),
+        ("1-3", "1-3Button", "Sc_Hangar", "Assets/_Project/Scenes/Sc_Hangar.unity"),
     };
 
     private const string BACK_LABEL = "BACK";
