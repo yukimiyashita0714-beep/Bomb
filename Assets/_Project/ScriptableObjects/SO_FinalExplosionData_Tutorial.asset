@@ -74,4 +74,5 @@ MonoBehaviour:
   _cameraMoveSeconds: 3
   _blastFovKick: 0
   _blastFovKickSeconds: 0.7
+  _surveillance: {fileID: 11400000, guid: 79bb3135069a0594aa37c4ee8a6d5a98, type: 2}
   _resultDelaySeconds: 5.5

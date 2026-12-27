@@ -207,6 +207,10 @@ namespace Bomb.Battle
         [SerializeField, Range(0.05f, 3f), Tooltip("広げた視野が元に戻る時間 (秒)")]
         private float _blastFovKickSeconds = 0.7f;
 
+        [Header("Noise (監視カメラ風の切り替え)")]
+        [SerializeField, Tooltip("爆発のカメラに切り替わる瞬間に、ノイズの中から現れさせる。空ならノイズ無し")]
+        private SurveillanceCameraData _surveillance;
+
         [Header("Result")]
         [SerializeField, Range(0f, 15f), Tooltip("本爆発からクリアのリザルトを出すまでの時間 (秒)。外壁が崩れるのを見せる")]
         private float _resultDelaySeconds = 4.5f;
@@ -281,6 +285,8 @@ namespace Bomb.Battle
         public float CameraMoveSeconds => _cameraMoveSeconds;
         public float BlastFovKick => _blastFovKick;
         public float BlastFovKickSeconds => _blastFovKickSeconds;
+
+        public SurveillanceCameraData Surveillance => _surveillance;
 
         public float ResultDelaySeconds => _resultDelaySeconds;
 

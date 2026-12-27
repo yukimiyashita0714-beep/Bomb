@@ -15,6 +15,10 @@ public class CameraData : ScriptableObject
     [SerializeField, Tooltip("カメラのターゲット位置")] private Vector3 _targetPos;
     [SerializeField, Tooltip("カメラの移動半径")] private float _cameraRadius;
 
+    [Header("監視カメラ")]
+    [SerializeField, Tooltip("最初にメインターゲットの部屋を映す、監視カメラ風の演出の調整値。空なら今までのカメラの演出を使う")]
+    private SurveillanceCameraData _surveillance;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -33,4 +37,7 @@ public class CameraData : ScriptableObject
 
     /// <summary> カメラの移動半径 </summary>
     public float CameraRadius => _cameraRadius;
+
+    /// <summary> 監視カメラ風の演出の調整値 </summary>
+    public SurveillanceCameraData Surveillance => _surveillance;
 }

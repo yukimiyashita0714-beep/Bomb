@@ -312,6 +312,7 @@ namespace Bomb.Battle
             }
 
             _isStaged = true;
+            PlayCutNoise();
 
             if (_data.UsesSubTargets)
             {
@@ -332,6 +333,18 @@ namespace Bomb.Battle
             }
 
             StartCoroutine(StageRoutine());
+        }
+
+        /// <summary>爆発のカメラに切り替わる瞬間を、監視カメラ風のノイズでつなぐ。時間切れの爆発では呼ばれない。</summary>
+        private void PlayCutNoise()
+        {
+            if (_data.Surveillance == null)
+            {
+                return;
+            }
+
+            CinemachineBrain brain = FindBlastBrain();
+            SurveillanceNoiseView.PlayCut(_data.Surveillance, brain != null ? brain.OutputCamera : null);
         }
 
         /// <summary>

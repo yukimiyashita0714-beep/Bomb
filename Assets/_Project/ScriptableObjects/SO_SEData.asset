@@ -177,3 +177,25 @@ MonoBehaviour:
     _pitchMax: 1
     _maxSimultaneous: 4
     _outputOverride: {fileID: 0}
+  - _type: 18
+    _playMode: 0
+    _clips:
+    - _clip: {fileID: 8300000, guid: 09ef2384d59bc6d46b3d538c3c118226, type: 3}
+      _startSeconds: 0
+      _delaySeconds: 0
+    _volume: 0.6
+    _pitchMin: 1
+    _pitchMax: 1
+    _maxSimultaneous: 2
+    _outputOverride: {fileID: 0}
+  - _type: 19
+    _playMode: 0
+    _clips:
+    - _clip: {fileID: 8300000, guid: 63a325133212ce14f9ce0bf52a2a4993, type: 3}
+      _startSeconds: 0
+      _delaySeconds: 0
+    _volume: 0.6
+    _pitchMin: 1
+    _pitchMax: 1
+    _maxSimultaneous: 2
+    _outputOverride: {fileID: 0}

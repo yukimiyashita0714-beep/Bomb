@@ -25,4 +25,6 @@ public enum SEType
     UIConfirm = 15,
     ResultStampLow = 16,
     ShutterSlam = 17,
+    NoiseIn = 18,
+    NoiseOut = 19,
 }

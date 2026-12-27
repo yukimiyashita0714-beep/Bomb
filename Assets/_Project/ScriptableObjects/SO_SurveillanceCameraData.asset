@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 243991dfa75d0e842ad5842a1a7bbaf5, type: 3}
+  m_Name: SO_SurveillanceCameraData
+  m_EditorClassIdentifier: Assembly-CSharp::SurveillanceCameraData
+  _noiseMaterial: {fileID: 2100000, guid: d30a85ddd039a9645af49bc1ae1f6b92, type: 2}
+  _glitchMaterial: {fileID: 2100000, guid: 24a1bba69760c3d408c9ed7d7f6eab9e, type: 2}
+  _font: {fileID: 11400000, guid: 1308da9f744443249937f077fb55d29e, type: 2}
+  _viewMono: 0.5
+  _viewGain: 1.15
+  _burstStrength: 0.3
+  _burstInterval: 0.9
+  _introHoldSeconds: 0.25
+  _introAppearSeconds: 0.7
+  _introViewSeconds: 2.5
+  _introCoverSeconds: 0.35
+  _introSwitchSeconds: 0.2
+  _introClearSeconds: 0.4
+  _stageViews:
+  - SceneName: Sc_Ship
+    CameraLabel: CAM 02
+    CameraOffset: {x: 11.3, y: 5, z: -11.3}
+    LookOffset: {x: 0, y: -0.3, z: 0}
+    FieldOfView: 50
+    PanDegrees: 14
+  - SceneName: Sc_Hangar
+    CameraLabel: CAM 03
+    CameraOffset: {x: -11.3, y: 8.2, z: -11.3}
+    LookOffset: {x: 0, y: 0.6, z: 0}
+    FieldOfView: 54
+    PanDegrees: -14
+  - SceneName: Sc_tutorial
+    CameraLabel: CAM 01
+    CameraOffset: {x: -11.3, y: 7.8, z: -11.3}
+    LookOffset: {x: 0, y: 0.4, z: 0}
+    FieldOfView: 48
+    PanDegrees: 14
+  _cutHoldSeconds: 0.12
+  _cutAppearSeconds: 0.5
