@@ -56,6 +56,7 @@ public static class PlayerAnimationSetupMenu
     private const string KAMAE_RIGHT_PATH = MODEL_FOLDER + "/A_Player_KamaeRight.fbx";
 
     private const string THROW_PATH = MODEL_FOLDER + "/A_Player_Throw.fbx";
+    private const string PLANT_PATH = MODEL_FOLDER + "/A_Player_Plant.fbx";
     private const string TIME_OVER_PATH = MODEL_FOLDER + "/A_Player_TimeOver.fbx";
 
     /// <summary>構えの fbx の中で、ポケットから出して構えるまでの部分に付けるクリップ名。</summary>
@@ -66,6 +67,7 @@ public static class PlayerAnimationSetupMenu
     private const int RUN_LAST_FRAME = 22;
     private const int WALK_LAST_FRAME = 21;
     private const int THROW_LAST_FRAME = 18;
+    private const int PLANT_LAST_FRAME = 63;
     private const int TIME_OVER_LAST_FRAME = 32;
 
     /// <summary>構えの fbx は、1〜16 でポケットから出して構え、16 からは構えたまま息をする (16 と 69 が同じ姿勢)。</summary>
@@ -85,12 +87,14 @@ public static class PlayerAnimationSetupMenu
     private const string MOVE_Z_PARAMETER = "MoveZ";
     private const string IS_AIMING_PARAMETER = "IsAiming";
     private const string THROW_PARAMETER = "Throw";
+    private const string PLANT_PARAMETER = "Plant";
     private const string TIME_OVER_PARAMETER = "TimeOver";
 
     private const string LOCOMOTION_STATE_NAME = "Locomotion";
     private const string AIM_DRAW_STATE_NAME = "AimDraw";
     private const string AIM_STATE_NAME = "Aim";
     private const string THROW_STATE_NAME = "Throw";
+    private const string PLANT_STATE_NAME = "Plant";
     private const string TIME_OVER_STATE_NAME = "TimeOver";
 
     /// <summary>この速さ (m/s) より遅ければ止まっているとみなし、チャージで取り出しから流す。</summary>
@@ -98,6 +102,9 @@ public static class PlayerAnimationSetupMenu
 
     /// <summary>投げのクリップをどこまで流したら移動へ戻り始めるか (0〜1)。</summary>
     private const float THROW_EXIT_TIME = 0.85f;
+
+    /// <summary>設置のクリップをどこまで流したら移動へ戻り始めるか (0〜1)。最後の姿勢は待機の最初と同じ。</summary>
+    private const float PLANT_EXIT_TIME = 0.92f;
 
     /// <summary>アニメーションを切り替えるときに重ねる時間 (秒)。</summary>
     private const float TRANSITION_SECONDS = 0.05f;
@@ -178,6 +185,9 @@ public static class PlayerAnimationSetupMenu
 
         // 投げは1回だけ流すのでループしない。
         ImportModel(THROW_PATH, avatar, report, (ClipName(THROW_PATH), 1, THROW_LAST_FRAME, false));
+
+        // 設置は、しゃがんで爆弾を置き、立ち上がるまでを1回だけ流す。
+        ImportModel(PLANT_PATH, avatar, report, (ClipName(PLANT_PATH), 1, PLANT_LAST_FRAME, false));
 
         // 倒れる動きは最初の約1秒だけで、fbx の残りは止まったまま。最後の姿勢で止めたいのでループしない。
         ImportModel(TIME_OVER_PATH, avatar, report, (ClipName(TIME_OVER_PATH), 1, TIME_OVER_LAST_FRAME, false));
@@ -449,6 +459,7 @@ public static class PlayerAnimationSetupMenu
         throwToLocomotion.hasExitTime = true;
         throwToLocomotion.exitTime = THROW_EXIT_TIME;
 
+        AddPlantState(controller, locomotion, report);
         AddTimeOverState(controller, report);
 
         EditorUtility.SetDirty(controller);
@@ -457,6 +468,38 @@ public static class PlayerAnimationSetupMenu
         string drawText = aimDraw != null ? $" / {AIM_DRAW_STATE_NAME}" : string.Empty;
         report.AppendLine($"・AC_Player を作り直した ({LOCOMOTION_STATE_NAME}{drawText} / {AIM_STATE_NAME} / {throwText})。");
         return controller;
+    }
+
+    /// <summary>
+    /// 爆弾を設置するステートを足す。どこからでも入り、流し終えたら移動へ戻る。
+    /// </summary>
+    private static void AddPlantState(AnimatorController controller, AnimatorState locomotion, StringBuilder report)
+    {
+        AnimationClip clip = LoadClip(PLANT_PATH);
+
+        if (clip == null)
+        {
+            report.AppendLine("・設置のクリップが無いので、Plant は作らなかった。");
+            return;
+        }
+
+        controller.AddParameter(PLANT_PARAMETER, AnimatorControllerParameterType.Trigger);
+
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState plant = machine.AddState(PLANT_STATE_NAME);
+        plant.motion = clip;
+        PlaceState(machine, plant, new Vector3(450f, 350f, 0f));
+
+        AnimatorStateTransition toPlant = machine.AddAnyStateTransition(plant);
+        SetupTransition(toPlant);
+        toPlant.duration = AIM_TRANSITION_SECONDS;
+        toPlant.canTransitionToSelf = false;
+        toPlant.AddCondition(AnimatorConditionMode.If, 0f, PLANT_PARAMETER);
+
+        AnimatorStateTransition plantToLocomotion = AddTransition(plant, locomotion);
+        plantToLocomotion.duration = AIM_TRANSITION_SECONDS;
+        plantToLocomotion.hasExitTime = true;
+        plantToLocomotion.exitTime = PLANT_EXIT_TIME;
     }
 
     /// <summary>

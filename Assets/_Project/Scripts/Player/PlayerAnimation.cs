@@ -11,6 +11,7 @@ using UnityEngine;
 ///                        AC_Player は MoveX / MoveZ の 2D ブレンドで、待機・前・後ろ・左・右を混ぜる。
 ///   IsAiming (bool)    : 投擲をチャージしている間 true。AC_Player はこれで構えのブレンドに入る。
 ///   Throw    (trigger) : 投げた瞬間に立てる。AC_Player はこれで Throw を1回流す。
+///   Plant    (trigger) : 爆弾の設置を始めた瞬間に立てる。AC_Player はこれで Plant を1回流す。
 /// </summary>
 [DisallowMultipleComponent]
 public class PlayerAnimation : MonoBehaviour
@@ -43,6 +44,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int MOVE_Z_HASH = Animator.StringToHash("MoveZ");
     private static readonly int IS_AIMING_HASH = Animator.StringToHash("IsAiming");
     private static readonly int THROW_HASH = Animator.StringToHash("Throw");
+    private static readonly int PLANT_HASH = Animator.StringToHash("Plant");
     private static readonly int TIME_OVER_HASH = Animator.StringToHash("TimeOver");
 
     // ==========================================
@@ -107,6 +109,18 @@ public class PlayerAnimation : MonoBehaviour
     // Public Methods
     // ==========================================
 
+    /// <summary>爆弾を設置する動きを1回流す。流し終えたら移動の動きに戻る。</summary>
+    public void PlayPlant()
+    {
+        if (_animator == null || !enabled)
+        {
+            return;
+        }
+
+        _animator.ResetTrigger(THROW_HASH);
+        _animator.SetTrigger(PLANT_HASH);
+    }
+
     /// <summary>時間切れの爆発で倒れる。最後の姿勢のまま止まり、もう移動や投げの動きには戻らない。</summary>
     public void PlayTimeOver()
     {
@@ -116,6 +130,7 @@ public class PlayerAnimation : MonoBehaviour
         }
 
         _animator.ResetTrigger(THROW_HASH);
+        _animator.ResetTrigger(PLANT_HASH);
         _animator.SetTrigger(TIME_OVER_HASH);
         enabled = false;
     }

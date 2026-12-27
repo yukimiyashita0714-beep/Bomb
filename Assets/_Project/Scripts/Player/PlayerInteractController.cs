@@ -21,6 +21,9 @@ namespace Bomb.Player
         /// <summary> 受け取ったコライダーを格納する </summary>
         private readonly Collider[] _results = new Collider[10];
 
+        /// <summary> 爆弾の設置モーションを流す。無ければ今までどおり、押した瞬間に設置する </summary>
+        private PlayerPlanter _planter;
+
         // ==========================================
         // Events
         // ==========================================
@@ -35,8 +38,21 @@ namespace Bomb.Player
         // Unity Messages
         // ==========================================
 
+        private void Awake()
+        {
+            _planter = GetComponent<PlayerPlanter>();
+        }
+
         private void Update()
         {
+            // 設置モーションの間は、ほかのインタラクトを受け付けず、操作の案内も消しておく
+            if (_planter != null && _planter.IsPlanting)
+            {
+                ClearInteractable();
+                _inputReceiver.ConsumeInteractRequest();
+                return;
+            }
+
             SearchInteractable();
 
             if (!_inputReceiver.ConsumeInteractRequest())
@@ -53,12 +69,28 @@ namespace Bomb.Player
 
         public void Interact()
         {
+            if (_planter != null && _currentInteractable is IPlantable plantable && _planter.TryPlant(plantable))
+            {
+                return;
+            }
+
             _currentInteractable?.Interact();
         }
 
         // ==========================================
         // Private Methods
         // ==========================================
+
+        private void ClearInteractable()
+        {
+            if (_currentInteractable == null)
+            {
+                return;
+            }
+
+            _currentInteractable = null;
+            OnInteractDisable?.Invoke();
+        }
 
         /// <summary>
         /// インターフェイスを探す

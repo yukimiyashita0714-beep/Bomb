@@ -50,6 +50,7 @@ GameObject:
   - component: {fileID: 1304067790872845844}
   - component: {fileID: 3466003898112897119}
   - component: {fileID: 7565535771124317207}
+  - component: {fileID: 2904817355162087743}
   m_Layer: 6
   m_Name: P_Player
   m_TagString: Player
@@ -224,6 +225,26 @@ MonoBehaviour:
   _openDepth: 45
   _openSeconds: 0.5
   _launchSpeed: 18
+--- !u!114 &2904817355162087743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 696694294117523230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2bcde7a879a5ba983bc72631851f0a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bomb.Player.PlayerPlanter
+  _controller: {fileID: 107390997530308502}
+  _inputReceiver: {fileID: 8327440296160111247}
+  _thrower: {fileID: 4007211199498807896}
+  _playerAnimation: {fileID: 183784814352663294}
+  _modelAnimator: {fileID: 687407131693497410}
+  _bombPrefab: {fileID: 6275990155233753437, guid: 81edb9dbb5c6c6f46968646a43779c09, type: 3}
+  _bombLength: 0.32
+  _standDistance: 1.25
 --- !u!1 &2517524684850762829
 GameObject:
   m_ObjectHideFlags: 0
