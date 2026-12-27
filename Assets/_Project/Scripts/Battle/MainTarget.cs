@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Bomb.Battle
 {
-    public class MainTarget : MonoBehaviour, IInteractable
+    public class MainTarget : MonoBehaviour, IPlantable
     {
         // ==========================================
         // Serialize Fields
@@ -51,9 +51,15 @@ namespace Bomb.Battle
         [Min(0f)]
         private float _delayAfterSubTargetsSeconds = 1.2f;
 
+        [SerializeField, Tooltip("プレイヤーが手で爆弾を置いたときも、ターゲットの周りに大きなC4を出すか。オフなら手で置いた爆弾だけにする (大きなC4はプレイヤーの体に重なる)")]
+        private bool _showsLargeBombsWithMotion = false;
+
         // ==========================================
         // Private Fields
         // ==========================================
+
+        /// <summary>大きなC4をまとめている子の名前。表示の切り替えは Anim_BombPlant が行う。</summary>
+        private const string LARGE_BOMBS_NAME = "C4s";
 
         /// <summary>爆発で飛ばす相手 1 つ分。</summary>
         private struct LaunchTarget
@@ -70,6 +76,9 @@ namespace Bomb.Battle
         private readonly HashSet<Rigidbody> _collectedBodies = new HashSet<Rigidbody>();
 
         private bool _isBombPlanted = false;
+
+        /// <summary>設置後のフェーズへ進める処理まで済んだら true。二重に数えないために使う。</summary>
+        private bool _isPlantCompleted = false;
 
         private ObjectiveMarkerUI _objectiveMarkerUI;
 
@@ -338,9 +347,20 @@ namespace Bomb.Battle
         }
 
         /// <summary>
-        /// 爆弾を置く処理
+        /// 爆弾を置く処理。モーション無しで、見た目と設置後の処理を一度に行う
         /// </summary>
         public void Plant()
+        {
+            AttachBomb(false);
+            CompletePlant();
+        }
+
+        /// <summary>
+        /// 爆弾を付ける。見た目と設置音だけで、設置後のフェーズにはまだ入らない。
+        /// プレイヤーの設置モーションで、爆弾が手から離れた瞬間に呼ばれる
+        /// </summary>
+        /// <param name="isBombPlacedByHand">手で置いた爆弾が床に残るなら true。大きなC4は出さない。</param>
+        public void AttachBomb(bool isBombPlacedByHand)
         {
             if (_isBombPlanted)
             {
@@ -349,11 +369,30 @@ namespace Bomb.Battle
 
             _isBombPlanted = true;
 
+            if (isBombPlacedByHand && !_showsLargeBombsWithMotion)
+            {
+                HideLargeBombs();
+            }
+
             _animator.SetTrigger("Plant");
 
-            _explosionArea.AddBombPlantCount();
-
             SEEvents.PlayOneShot(SEType.MainTargetBombPlant, transform.position);
+        }
+
+        /// <summary>
+        /// 付けた爆弾を数え、メイン爆弾なら設置後のフェーズへ進める。
+        /// プレイヤーの設置モーションでは、立ち上がった後に呼ばれる
+        /// </summary>
+        public void CompletePlant()
+        {
+            if (!_isBombPlanted || _isPlantCompleted)
+            {
+                return;
+            }
+
+            _isPlantCompleted = true;
+
+            _explosionArea.AddBombPlantCount();
 
             // マーカーを消す
             if (_objectiveMarkerUI != null)
@@ -427,6 +466,24 @@ namespace Bomb.Battle
             yield return new WaitForSecondsRealtime(delaySeconds);
 
             _animator.SetTrigger("Explosion");
+        }
+
+        /// <summary>
+        /// 大きなC4の見た目だけを消す。C4s の表示はアニメーションが切り替えるので、中の Renderer を止める。
+        /// </summary>
+        private void HideLargeBombs()
+        {
+            Transform largeBombs = _animator.transform.Find(LARGE_BOMBS_NAME);
+
+            if (largeBombs == null)
+            {
+                return;
+            }
+
+            foreach (Renderer bombRenderer in largeBombs.GetComponentsInChildren<Renderer>(true))
+            {
+                bombRenderer.enabled = false;
+            }
         }
 
         /// <summary>爆弾を付けたサブ (メインでない MainTarget) がシーンにあれば true。</summary>

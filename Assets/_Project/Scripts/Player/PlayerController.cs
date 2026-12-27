@@ -49,6 +49,24 @@ public class PlayerController : MonoBehaviour
     /// <summary>前のフレームで接地していたら true。段差を下りた瞬間に地面へ吸い付けるかの判断に使う。</summary>
     private bool _wasGrounded;
 
+    /// <summary>true の間は入力で動かない。爆弾の設置モーション中に使う。</summary>
+    private bool _isMovementLocked;
+
+    /// <summary>入力を止めている間に、体を寄せていく位置。高さは使わない。</summary>
+    private Vector3 _lockedPosition;
+
+    /// <summary>入力を止めている間に、体を向ける方向 (水平)。</summary>
+    private Vector3 _lockedForward;
+
+    /// <summary>入力を戻した直後、体の向きをカメラの向きへ滑らかに戻している間 true。</summary>
+    private bool _isReturningToCameraYaw;
+
+    /// <summary>入力を止めている間に体を寄せる速さ (m/s)。</summary>
+    private const float LOCKED_MOVE_SPEED = 2.5f;
+
+    /// <summary>入力を止めている間と、戻した直後に体を回す速さ (度/秒)。</summary>
+    private const float LOCKED_TURN_SPEED = 540f;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -110,6 +128,12 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (_isMovementLocked)
+        {
+            UpdateLockedMovement();
+            return;
+        }
+
         Vector3 moveDirection = CalculateMoveDirection(_inputReceiver.Move);
 
         UpdateHorizontalVelocity(moveDirection * GetDirectionalSpeed(_inputReceiver.Move) * GetSpeedScale());
@@ -129,8 +153,63 @@ public class PlayerController : MonoBehaviour
     }
 
     // ==========================================
+    // Public Methods
+    // ==========================================
+
+    /// <summary>
+    /// 入力での移動・ジャンプ・振り向きを止め、体を position に寄せながら forward に向ける。重力はそのまま働く。
+    /// UnlockMovement を呼ぶまで続く。
+    /// </summary>
+    public void LockMovement(Vector3 position, Vector3 forward)
+    {
+        Vector3 flatForward = Vector3.ProjectOnPlane(forward, Vector3.up);
+
+        _isMovementLocked = true;
+        _isReturningToCameraYaw = false;
+        _lockedPosition = position;
+        _lockedForward = flatForward.sqrMagnitude > INPUT_THRESHOLD_SQR ? flatForward.normalized : transform.forward;
+        _horizontalVelocity = Vector3.zero;
+        _currentSpeed = 0f;
+    }
+
+    /// <summary>入力での移動に戻す。体の向きは、カメラの向きまで滑らかに回して戻す。</summary>
+    public void UnlockMovement()
+    {
+        if (!_isMovementLocked)
+        {
+            return;
+        }
+
+        _isMovementLocked = false;
+        _isReturningToCameraYaw = true;
+    }
+
+    // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>入力を止めている間の移動。決められた位置と向きへ寄せ、重力と接地だけを普段どおりに処理する。</summary>
+    private void UpdateLockedMovement()
+    {
+        // 止めている間に押されたジャンプが、戻した瞬間に出ないように消しておく。
+        _inputReceiver.ConsumeJumpRequest();
+
+        Vector3 toTarget = Vector3.ProjectOnPlane(_lockedPosition - transform.position, Vector3.up);
+        Vector3 step = Vector3.ClampMagnitude(toTarget, LOCKED_MOVE_SPEED * Time.deltaTime);
+
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            Quaternion.LookRotation(_lockedForward, Vector3.up),
+            LOCKED_TURN_SPEED * Time.deltaTime);
+
+        ApplyGravity();
+
+        step.y = _verticalVelocity * Time.deltaTime;
+        _characterController.Move(step);
+
+        SnapToGround();
+        _wasGrounded = _characterController.isGrounded;
+    }
 
     /// <summary>
     /// カメラの前方を水平面に投影して返す。
@@ -192,9 +271,20 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        Quaternion cameraRotation = Quaternion.LookRotation(forward, Vector3.up);
+
+        // 設置モーションの直後だけは、体が一瞬で回って見えないように滑らかに戻す。
+        if (_isReturningToCameraYaw)
+        {
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, cameraRotation, LOCKED_TURN_SPEED * Time.deltaTime);
+            _isReturningToCameraYaw = Quaternion.Angle(transform.rotation, cameraRotation) > 0.5f;
+            return;
+        }
+
         // 補間を挟まないのは、振り向き中に投げたときだけ狙いがズレるのを避けるため。
         // カメラ側が既に減衰を持っているので、見た目はこれで十分滑らかになる。
-        transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+        transform.rotation = cameraRotation;
     }
 
     /// <summary>

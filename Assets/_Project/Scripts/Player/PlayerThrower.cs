@@ -68,6 +68,9 @@ public class PlayerThrower : MonoBehaviour
     private float _cooldownTimer;
     private float _chargeTimer;
     private bool _isCharging;
+
+    /// <summary>true の間は投げられない。爆弾の設置モーション中に使う。</summary>
+    private bool _isThrowLocked;
     private float _projectileMass = 1f;
 
     /// <summary>前のフレームの終わりにカーソルが固定されていたら true。固定し直すクリックで投げないために使う。</summary>
@@ -81,7 +84,7 @@ public class PlayerThrower : MonoBehaviour
     public bool CanThrow => _cooldownTimer <= 0f;
 
     /// <summary>投擲キーが押されている間 true。UI の表示判定に使う。</summary>
-    public bool IsThrowHeld => _throwAction != null && _throwAction.IsPressed();
+    public bool IsThrowHeld => !_isThrowLocked && _throwAction != null && _throwAction.IsPressed();
 
     /// <summary>クールタイムの残り割合 (1 で投げた直後、0 で投げられる)。UI ゲージ向け。</summary>
     public float CooldownRatio
@@ -231,6 +234,11 @@ public class PlayerThrower : MonoBehaviour
     {
         TickCooldown();
 
+        if (_isThrowLocked)
+        {
+            return;
+        }
+
         if (_mode == ThrowMode.Fixed)
         {
             UpdateFixedMode();
@@ -244,6 +252,28 @@ public class PlayerThrower : MonoBehaviour
     private void LateUpdate()
     {
         _wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
+    }
+
+    // ==========================================
+    // Public Methods
+    // ==========================================
+
+    /// <summary>
+    /// 投擲を止める・戻す。止めるときにチャージ中だったら、投げずにチャージを取り消す。
+    /// enabled を使わないのは、起爆後に投擲を止める処理 (PlayerDamageReceiver) と取り合わないようにするため。
+    /// </summary>
+    public void SetThrowLocked(bool isLocked)
+    {
+        _isThrowLocked = isLocked;
+
+        if (!isLocked || !_isCharging)
+        {
+            return;
+        }
+
+        _isCharging = false;
+        _chargeTimer = 0f;
+        OnChargeRatioChanged?.Invoke(0f);
     }
 
     // ==========================================
