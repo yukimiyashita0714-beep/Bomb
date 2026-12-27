@@ -138,6 +138,10 @@ public class CameraDirector : MonoBehaviour
             _fadeOutUI = FindFirstObjectByType<FadeOutUI>();
         }
 
+        // フェードが明けた瞬間に普段の画面が見えないよう、最初のフレームからノイズで隠しておく
+        Canvas fadeCanvas = _fadeOutUI != null ? _fadeOutUI.GetComponentInChildren<Canvas>() : null;
+        SurveillanceIntro intro = SurveillanceIntro.TryCreate(_data.Surveillance, fadeCanvas);
+
         // タイトルを通らずに直接再生したときはフェードが無いので、待たずに始める
         if (_fadeOutUI != null)
         {
@@ -145,6 +149,13 @@ public class CameraDirector : MonoBehaviour
         }
 
         _animator.SetInteger("Stage", (int)_stage);
+
+        if (intro != null)
+        {
+            intro.Play();
+            yield break;
+        }
+
         _animator.SetTrigger("MainTarget");
     }
 

@@ -17,6 +17,9 @@ MonoBehaviour:
   _chargeLightIntensity: 2500
   _chargeLightRange: 90
   _chargeShakeAmplitude: 0.05
+  _chargeHeight: 12
+  _chargeTowardCamera: 40
+  _chargeShakeDegrees: 0.12
   _chainCount: 0
   _chainStartDelaySeconds: 0.4
   _chainFirstIntervalSeconds: 0.36
@@ -35,37 +38,13 @@ MonoBehaviour:
   _subVfxRadius: 24
   _subShakeAmplitude: 1.2
   _subShakeSeconds: 0.6
+  _subShakeDegrees: 1.1
   _mainBlastRadius: 135
   _mainWaveSeconds: 2
   _wallShatterRatio: 0.12
-  _sweepMaxPerFrame: 20
-  _sweepLaunchSpeed: 25
-  _hushSeconds: 0.35
-  _blastRadius: 60
-  _blastLightIntensity: 7000
-  _blastLightRange: 260
-  _blastLightSeconds: 1.6
-  _blastShakeAmplitude: 2.5
-  _blastShakeSeconds: 1.8
-  _slowTimeScale: 0.25
-  _slowStartDelaySeconds: 0.2
-  _slowHoldSeconds: 0.3
-  _slowRecoverSeconds: 0.4
-  _cameraMoveSeconds: 3
-  _blastFovKick: 0
-  _blastFovKickSeconds: 0.7
-  _resultDelaySeconds: 5.5
-  _chargeHeight: 12
-  _chargeShakeDegrees: 0.12
-  _subShakeDegrees: 1.1
-  _blastLightHeight: 32
-  _usesCameraRotationShake: 1
-  _blastShakeDegrees: 2.2
-  _waveBurstCount: 36
-  _waveBurstRadius: 15
-  _chargeTowardCamera: 40
-  _cameraTiltUpDegrees: 0
   _limitsMainBlastToArea: 1
+  _fullSubBlastRadius: 70
+  _fullSubWaveSeconds: 1.4
   _areaBlastRadius: 60
   _areaRingScale: 0.7
   _areaLaunchUpSpeed: 24
@@ -73,5 +52,27 @@ MonoBehaviour:
   _areaBurstCount: 14
   _areaBurstSeconds: 3
   _areaBurstRadius: 24
-  _fullSubBlastRadius: 70
-  _fullSubWaveSeconds: 1.4
+  _sweepMaxPerFrame: 20
+  _sweepLaunchSpeed: 25
+  _hushSeconds: 0.35
+  _blastRadius: 60
+  _blastLightIntensity: 7000
+  _blastLightRange: 260
+  _blastLightHeight: 32
+  _blastLightSeconds: 1.6
+  _blastShakeAmplitude: 2.5
+  _blastShakeSeconds: 1.8
+  _usesCameraRotationShake: 1
+  _blastShakeDegrees: 2.2
+  _waveBurstCount: 36
+  _waveBurstRadius: 15
+  _slowTimeScale: 0.25
+  _slowStartDelaySeconds: 0.2
+  _slowHoldSeconds: 0.3
+  _slowRecoverSeconds: 0.4
+  _cameraTiltUpDegrees: 0
+  _cameraMoveSeconds: 3
+  _blastFovKick: 0
+  _blastFovKickSeconds: 0.7
+  _surveillance: {fileID: 11400000, guid: 79bb3135069a0594aa37c4ee8a6d5a98, type: 2}
+  _resultDelaySeconds: 5.5
