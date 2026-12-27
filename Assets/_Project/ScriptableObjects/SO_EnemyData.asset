@@ -32,5 +32,5 @@ MonoBehaviour:
     m_Bits: 4294967295
   _deadAlpha: 0.25
   _fadeSeconds: 0.5
-  _sinkRatio: 0.5
+  _sinkRatio: 0.25
   _sinkSeconds: 0.8

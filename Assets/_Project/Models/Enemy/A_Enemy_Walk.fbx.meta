@@ -3,7 +3,17 @@ guid: 3579a4d1fdc244e48513741a6d8dff7d
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EnemyWalkTexture
+    second: {fileID: 2100000, guid: 060fac2123284555ad75da0185e4ddd2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface1
+    second: {fileID: 2100000, guid: 060fac2123284555ad75da0185e4ddd2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -36,7 +46,7 @@ ModelImporter:
       takeName: Take 001
       internalID: 1827226128182048838
       firstFrame: 1
-      lastFrame: 45
+      lastFrame: 18
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

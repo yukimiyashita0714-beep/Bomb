@@ -78,6 +78,9 @@ public class EnemyTurret : MonoBehaviour
     /// <summary>予告線を出した瞬間に発火する。警告音はこれで鳴らす。</summary>
     public event Action OnWarningStarted;
 
+    /// <summary>撃つ直前に狙いを固定した瞬間に発火する。攻撃の動きはこれで始める。</summary>
+    public event Action OnAimLocked;
+
     /// <summary>弾を撃った瞬間に発火する。引数は発射位置。</summary>
     public event Action<Vector3> OnFired;
 
@@ -266,6 +269,7 @@ public class EnemyTurret : MonoBehaviour
         if (!_isAimLocked && _stateTimer >= _data.WarningSeconds - _data.AimLockSeconds)
         {
             _isAimLocked = true;
+            OnAimLocked?.Invoke();
         }
 
         if (!_isAimLocked)

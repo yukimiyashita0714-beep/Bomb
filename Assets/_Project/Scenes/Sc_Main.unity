@@ -26044,25 +26044,9 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 3642253720939079543, guid: 43c669d6c80edee45a8944b2bc5aed97, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.006
-      objectReference: {fileID: 0}
-    - target: {fileID: 3642253720939079543, guid: 43c669d6c80edee45a8944b2bc5aed97, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3861179377645331824, guid: 43c669d6c80edee45a8944b2bc5aed97, type: 3}
       propertyPath: m_Name
       value: P_Enemy_Turret
-      objectReference: {fileID: 0}
-    - target: {fileID: 5066971129731077545, guid: 43c669d6c80edee45a8944b2bc5aed97, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5066971129731077545, guid: 43c669d6c80edee45a8944b2bc5aed97, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
