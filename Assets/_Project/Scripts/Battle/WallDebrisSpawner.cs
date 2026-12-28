@@ -21,6 +21,9 @@ public class WallDebrisSpawner : MonoBehaviour
     [SerializeField, Tooltip("破片をばらまく範囲。壁の形に合った箱 (DestructibleBlock の Debris Collider) を使う。空なら見た目の大きさから決める")]
     private BoxCollider _volume;
 
+    [SerializeField, Tooltip("破片に使うマテリアル。空なら壁の見た目と同じマテリアルを使う。透けるブロックのように、壁のマテリアルのままだと破片が穴だらけに見える物だけに入れる")]
+    private Material[] _debrisMaterials;
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -91,6 +94,7 @@ public class WallDebrisSpawner : MonoBehaviour
         }
 
         _renderers = meshRenderers.ToArray();
+        UseDebrisMaterials();
 
         // 光る飾りは、壊れているあいだ明かりも消す。
         _lights = System.Array.FindAll(GetComponentsInChildren<Light>(true), wallLight => wallLight.enabled);
@@ -165,6 +169,25 @@ public class WallDebrisSpawner : MonoBehaviour
     // ==========================================
     // Private Methods
     // ==========================================
+
+    /// <summary>破片用のマテリアルが入っていれば、壁から集めたマテリアルの代わりに使う。</summary>
+    private void UseDebrisMaterials()
+    {
+        if (_debrisMaterials == null || _debrisMaterials.Length == 0)
+        {
+            return;
+        }
+
+        _materials.Clear();
+
+        for (int i = 0; i < _debrisMaterials.Length; i++)
+        {
+            if (_debrisMaterials[i] != null)
+            {
+                _materials.Add(_debrisMaterials[i]);
+            }
+        }
+    }
 
     private void SetWallVisible(bool isVisible)
     {
