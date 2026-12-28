@@ -85483,6 +85483,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 6181936844114571562}
+  _debrisMaterials:
+  - {fileID: 2100000, guid: 4767fcc1d2145911af9cc4074aa027a3, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
 --- !u!1 &1400457993555661078
 GameObject:
   m_ObjectHideFlags: 0
@@ -156354,6 +156357,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 4626228714316749076}
+  _debrisMaterials:
+  - {fileID: 2100000, guid: 4767fcc1d2145911af9cc4074aa027a3, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
 --- !u!1 &2567698738789295501
 GameObject:
   m_ObjectHideFlags: 0
@@ -173760,6 +173766,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 2493147619916082892}
+  _debrisMaterials:
+  - {fileID: 2100000, guid: 4767fcc1d2145911af9cc4074aa027a3, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
 --- !u!1 &2846706213032113748
 GameObject:
   m_ObjectHideFlags: 0
@@ -174504,6 +174513,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 08f1916045c75e54b4e61c4c321cc5b1, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -183147,6 +183157,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 08f1916045c75e54b4e61c4c321cc5b1, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -249834,6 +249845,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 7412408238459507453}
+  _debrisMaterials:
+  - {fileID: 2100000, guid: 4767fcc1d2145911af9cc4074aa027a3, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
 --- !u!1 &4074187428729180810
 GameObject:
   m_ObjectHideFlags: 0
@@ -271582,6 +271596,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 08f1916045c75e54b4e61c4c321cc5b1, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -301863,6 +301878,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 08f1916045c75e54b4e61c4c321cc5b1, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -310863,6 +310879,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WallDebrisSpawner
   _data: {fileID: 11400000, guid: e629fce500305c34288f8b03bb60879c, type: 2}
   _volume: {fileID: 4476657108043928955}
+  _debrisMaterials:
+  - {fileID: 2100000, guid: 4767fcc1d2145911af9cc4074aa027a3, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
 --- !u!1 &5092744779924360878
 GameObject:
   m_ObjectHideFlags: 0
@@ -537767,6 +537786,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 08f1916045c75e54b4e61c4c321cc5b1, type: 2}
+  - {fileID: 2100000, guid: d782c5b076205b64a435b3d7e3637503, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
