@@ -166,6 +166,7 @@ public static class HangarMapBuilder
         PlaceTargets(scene);
         PlaceEnemies(FindRequired(scene, EnemyPhaseSwitcher.BEFORE_ROOT_NAME), BeforeEnemies);
         PlaceEnemies(FindRequired(scene, EnemyPhaseSwitcher.AFTER_ROOT_NAME), AfterEnemies);
+        FlyingEnemySetupMenu.PlaceInScene(scene);
         PlaceGimmicks(scene);
         SetupFinalExplosion(scene);
         SetupPlantCamera(scene);
@@ -547,7 +548,10 @@ public static class HangarMapBuilder
 
     private static void PlaceEnemies(Transform root, Vector3[] positions)
     {
-        List<Transform> enemies = root.Cast<Transform>().Where(child => child.GetComponentInChildren<EnemyHealth>(true) != null).ToList();
+        // 飛ぶ敵は FlyingEnemySetupMenu が置くので、ここでは数えず、動かしも消しもしない。
+        List<Transform> enemies = root.Cast<Transform>()
+            .Where(child => child.GetComponentInChildren<EnemyHealth>(true) != null && child.GetComponent<FlyingEnemyMover>() == null)
+            .ToList();
 
         if (enemies.Count < positions.Length)
         {

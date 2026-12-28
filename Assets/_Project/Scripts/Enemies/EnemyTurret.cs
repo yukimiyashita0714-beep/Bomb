@@ -71,6 +71,9 @@ public class EnemyTurret : MonoBehaviour
     /// <summary>プレイヤーを見つけて攻撃の流れに入っていれば true。</summary>
     public bool IsEngaged => _state != State.Idle && _state != State.Dead;
 
+    /// <summary>今狙っている位置。撃つ直前に狙いを固定したあとは、固定した位置を返す。</summary>
+    public Vector3 AimPoint => _state == State.Warning ? _shotAimPoint : _lastAimPoint;
+
     // ==========================================
     // Events
     // ==========================================
