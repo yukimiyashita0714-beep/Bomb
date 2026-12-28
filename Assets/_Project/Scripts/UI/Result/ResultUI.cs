@@ -81,6 +81,9 @@ public class ResultUI : MonoBehaviour
     /// <summary>開始から出口で起爆するまでにかかった時間 (秒)。</summary>
     private float _clearSeconds;
 
+    /// <summary>古い Animator のリザルト画面を、出すときまで見えなくしておくのに使う。</summary>
+    private CanvasGroup _canvasGroup;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -107,6 +110,17 @@ public class ResultUI : MonoBehaviour
     // ==========================================
     // Private Fields
     // ==========================================
+
+    private void Awake()
+    {
+        // 待っている間のボタンは画面のすぐ下にあり、縦に長い画面 (16:10 や 4:3) だと下からはみ出して見えるので、出すまで隠す
+        if (!TryGetComponent(out _canvasGroup))
+        {
+            _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+
+        SetVisible(false);
+    }
 
     private void OnEnable()
     {
@@ -249,6 +263,7 @@ public class ResultUI : MonoBehaviour
     {
         yield return new WaitForSeconds(enabled ? _setAnimatorDelay : 0);
 
+        SetVisible(enabled);
         _animator.SetBool("Display", enabled);
     }
 
@@ -433,6 +448,14 @@ public class ResultUI : MonoBehaviour
 
         _subTargetMaxCount = count > 0 ? count : DEFAULT_SUB_TARGET_MAX_COUNT;
         return _subTargetMaxCount;
+    }
+
+    /// <summary>古い Animator のリザルト画面を見せるか隠す。隠している間は、ボタンも選べないようにする。</summary>
+    private void SetVisible(bool isVisible)
+    {
+        _canvasGroup.alpha = isVisible ? 1f : 0f;
+        _canvasGroup.interactable = isVisible;
+        _canvasGroup.blocksRaycasts = isVisible;
     }
 
     /// <summary>
