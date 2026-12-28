@@ -44,7 +44,8 @@ public class ItemRecovery : MonoBehaviour
             transform.position + Vector3.up,
             Vector3.down,
             _data.OnGroundDistance + 1,
-            _data.OnGroundLayer);
+            _data.OnGroundLayer,
+            QueryTriggerInteraction.Ignore);
 
     private bool TrackingItem =>
         Vector3.Distance(transform.position, _player.position) <= _data.TrackingDistance;

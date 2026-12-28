@@ -64,6 +64,7 @@ public class PlayerThrower : MonoBehaviour
     // NOTE: 投擲入力は ReceiveActions から外しているため、別の入力クラスに分けるまでここで持つ
     private InputAction _throwAction;
     private CharacterController _characterController;
+    private PlayerController _playerController;
 
     private float _cooldownTimer;
     private float _chargeTimer;
@@ -187,6 +188,7 @@ public class PlayerThrower : MonoBehaviour
         _throwAction = new InputAction(THROW_ACTION_NAME, InputActionType.Button, KEY_THROW);
         _throwAction.AddBinding(PAD_THROW);
         _characterController = GetComponent<CharacterController>();
+        _playerController = GetComponent<PlayerController>();
 
         if (_throwHand == null)
         {
@@ -447,7 +449,16 @@ public class PlayerThrower : MonoBehaviour
     private Vector3 CalculateThrowDirection(float straightness)
     {
         // transform.right 周りの正回転は下向きなので、投げ上げるには負の角度を与える。
-        float angle = _data != null ? _data.GetThrowAngleDegrees(straightness) : 0f;
+        float angle = 0f;
+
+        if (_data != null)
+        {
+            // 見上げた分だけ上へ投げる。下を向いたときは今までどおりの角度のまま。
+            float lookUpDegrees = _playerController != null ? _playerController.LookUpDegrees : 0f;
+            float baseAngle = _data.GetThrowAngleDegrees(straightness);
+            angle = Mathf.Max(baseAngle, Mathf.Min(baseAngle + lookUpDegrees, _data.MaxThrowAngleDegrees));
+        }
+
         Quaternion pitch = Quaternion.AngleAxis(-angle, transform.right);
         return (pitch * transform.forward).normalized;
     }

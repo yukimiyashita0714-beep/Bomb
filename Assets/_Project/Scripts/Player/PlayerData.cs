@@ -106,6 +106,10 @@ public class PlayerData : ScriptableObject
     [Range(0f, 80f)]
     private float _throwAngleDegrees = 30f;
 
+    [SerializeField, Tooltip("見上げて投げるときの角度の上限 (度)。真上に近すぎると自分に落ちてくる")]
+    [Range(0f, 89f)]
+    private float _maxThrowAngleDegrees = 85f;
+
     [SerializeField, Tooltip("生成位置のプレイヤー基準オフセット (m)。Z が前方、Y が上")]
     private Vector3 _throwOffset = new Vector3(0f, 0.8f, 0.6f);
 
@@ -227,6 +231,9 @@ public class PlayerData : ScriptableObject
 
     /// <summary>投げ上げる角度 (度)。</summary>
     public float ThrowAngleDegrees => _throwAngleDegrees;
+
+    /// <summary>見上げて投げるときの角度の上限 (度)。</summary>
+    public float MaxThrowAngleDegrees => _maxThrowAngleDegrees;
 
     /// <summary>生成位置のプレイヤー基準オフセット (m)。</summary>
     public Vector3 ThrowOffset => _throwOffset;

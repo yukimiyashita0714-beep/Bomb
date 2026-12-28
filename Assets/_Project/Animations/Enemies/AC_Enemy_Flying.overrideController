@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AC_Enemy_Flying
+  m_Controller: {fileID: 9100000, guid: 435f7ce7721cb1c4d90f0e5da5624036, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 1827226128182048838, guid: dc75b5b2e0ff49588bb5ac61b5507925, type: 3}
+    m_OverrideClip: {fileID: 1827226128182048838, guid: 1223bac5b79c4ea4aa3be5cad91d5c61, type: 3}
+  - m_OriginalClip: {fileID: 1827226128182048838, guid: 3579a4d1fdc244e48513741a6d8dff7d, type: 3}
+    m_OverrideClip: {fileID: 1827226128182048838, guid: f0f60610d7d1456fb8ef888b2511284b, type: 3}
+  - m_OriginalClip: {fileID: 1827226128182048838, guid: 2f25d0635dfc4b8ca676b4b7f8c9097f, type: 3}
+    m_OverrideClip: {fileID: 1827226128182048838, guid: c1c9d44f9a5d457984b088758fd58370, type: 3}
+  - m_OriginalClip: {fileID: 1827226128182048838, guid: d6875c95d35d4a089b03318f1c4b7ecf, type: 3}
+    m_OverrideClip: {fileID: 1827226128182048838, guid: 6e915852d70948419be2cb5bec5786b9, type: 3}

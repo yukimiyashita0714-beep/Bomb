@@ -102,6 +102,20 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    /// <summary>カメラで見上げている角度 (度)。水平より下を向いているときは 0。投げる角度に足すのに使う。</summary>
+    public float LookUpDegrees
+    {
+        get
+        {
+            if (_cameraTransform == null)
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(0f, Mathf.Asin(Mathf.Clamp(_cameraTransform.forward.y, -1f, 1f)) * Mathf.Rad2Deg);
+        }
+    }
+
     // ==========================================
     // Unity Messages
     // ==========================================

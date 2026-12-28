@@ -31,6 +31,7 @@ MonoBehaviour:
   _jumpHeight: 1.2
   _throwCooldown: 0.35
   _throwAngleDegrees: 30
+  _maxThrowAngleDegrees: 85
   _throwOffset: {x: 0, y: 0.8, z: 0.6}
   _fixedThrowImpulse: 4.5
   _minChargeImpulse: 3
