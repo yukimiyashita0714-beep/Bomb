@@ -68874,7 +68874,7 @@ MonoBehaviour:
   _mainImpulseSource: {fileID: 2113644548}
   _cameraTarget: {fileID: 193929341}
   _impulseMagnification: 0.1
-  _isPlantAnimationEnabled: 0
+  _isPlantAnimationEnabled: 1
 --- !u!1 &1779763993
 GameObject:
   m_ObjectHideFlags: 0

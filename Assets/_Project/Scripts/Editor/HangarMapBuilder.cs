@@ -41,6 +41,9 @@ public static class HangarMapBuilder
     private const string TITLE_SCENE_PATH = "Assets/_Project/Scenes/Sc_Title.unity";
     private const string FACTORY_FOLDER = "Assets/_Project/Materials/MapAsset/Factory";
     private const string GUIDE_ROOT_NAME = "--- GUIDE_PIPES ---";
+    /// <summary>CameraDirector の Stage の HangarScene の番号。</summary>
+    private const int CAMERA_STAGE = 3;
+
     private const string STAGE_LABEL = "1-3";
     private const string STAGE_BUTTON_NAME = "1-3Button";
 
@@ -165,6 +168,7 @@ public static class HangarMapBuilder
         PlaceEnemies(FindRequired(scene, EnemyPhaseSwitcher.AFTER_ROOT_NAME), AfterEnemies);
         PlaceGimmicks(scene);
         SetupFinalExplosion(scene);
+        SetupPlantCamera(scene);
         BuildGuidePipes(scene);
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -478,6 +482,18 @@ public static class HangarMapBuilder
         light.intensity = intensity;
         light.range = range;
         light.shadows = LightShadows.None;
+    }
+
+    /// <summary>爆弾を設置したときに逃げ道を映すカメラを、格納庫用の道筋に切り替える。</summary>
+    private static void SetupPlantCamera(Scene scene)
+    {
+        foreach (CameraDirector director in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CameraDirector>(true)))
+        {
+            SerializedObject serialized = new SerializedObject(director);
+            serialized.FindProperty("_stage").enumValueIndex = CAMERA_STAGE;
+            serialized.FindProperty("_isPlantAnimationEnabled").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
     }
 
     /// <summary>2階の床が無い所 (坂の上) に付いた機械は、宙に浮くので外す。</summary>
