@@ -10,6 +10,7 @@ public class CameraDirector : MonoBehaviour
         MainScene,
         ShipScene,
         TutorialScene,
+        HangarScene,
     }
 
     // ==========================================
@@ -57,7 +58,7 @@ public class CameraDirector : MonoBehaviour
     private float _explosionShakeSeconds = 0.25f;
 
     [Header("Plant")]
-    [SerializeField, Tooltip("爆弾を設置したときのカメラの演出を流すか。オフにすると、設置してもカメラはそのままで、すぐに脱出に移る (Sc_Ship ではオフ)")]
+    [SerializeField, Tooltip("爆弾を設置したときのカメラの演出を流すか。オフにすると、設置してもカメラはそのままで、すぐに脱出に移る")]
     private bool _isPlantAnimationEnabled = true;
 
     [SerializeField, Tooltip("爆弾設置後に向かせる出口。空ならシーンの ExplosionArea を探す")]
