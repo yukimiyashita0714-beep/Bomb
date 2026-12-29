@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 操作説明パネルの中身を、キーボード用とコントローラー用で切り替える。
-/// R キー／ゲームパッドの View（PS は Share）を押すたびに入れ替わる。
+/// /// R キー／ゲームパッドの View（PS は Share）を押すたびに表示と非表示が切り替わる。
 /// パネルの見た目はシーン側が持ち、ここは表示する文言の差し替えだけを受け持つ。
 /// ボタンの文字は ButtonLabels の対応表から作るので、Xbox / PS で自動的に表記が変わる。
 /// 操作する機器が変わったときは、その機器用の説明に自動で切り替わる。
@@ -41,7 +41,7 @@ public class ControlGuideUI : MonoBehaviour
         "M<pos=45%>mute\n" +
         "Space<pos=45%>jump\n" +
         "F<pos=45%>charge and throw\n" +
-        "R<pos=45%>controller guide\n" +
+        "R<pos=45%>show / hide guide\n" +
         "Q<pos=45%>reload scene";
 
     [SerializeField, TextArea(4, 12), Tooltip("コントローラー操作の説明 (Build From Label Table がオフのときだけ使う)。Xbox の表記に PS の表記を括弧で添える")]
@@ -51,7 +51,7 @@ public class ControlGuideUI : MonoBehaviour
         "RS (R3)<pos=45%>mute\n" +
         "A (×)<pos=45%>jump\n" +
         "RT (R2)<pos=45%>charge and throw\n" +
-        "View (Share)<pos=45%>keyboard guide";
+        "View (Share)<pos=45%>show / hide guide";
 
     [Header("Startup")]
     [SerializeField, Tooltip("開始時にコントローラー用を表示する。切るとキーボード用から始まる")]
@@ -73,6 +73,12 @@ public class ControlGuideUI : MonoBehaviour
 
     private InputAction _switchAction;
     private bool _isGamepadGuide;
+
+    private const float VISIBLE_ALPHA = 1f;
+    private const float HIDDEN_ALPHA = 0f;
+
+    private CanvasGroup _canvasGroup;
+    private bool _isVisible;
 
     // ==========================================
     // Properties
@@ -114,6 +120,15 @@ public class ControlGuideUI : MonoBehaviour
 
         bool isGamepadOnStart = _isGamepadOnStart || (_isFollowDevice && InputDeviceWatcher.IsGamepad);
         SetGamepadGuide(isGamepadOnStart);
+
+        _canvasGroup = GetComponent<CanvasGroup>();
+
+        if (_canvasGroup == null)
+        {
+            _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+
+        SetVisible(false);
     }
 
     private void OnEnable()
@@ -127,7 +142,7 @@ public class ControlGuideUI : MonoBehaviour
     {
         if (_switchAction.WasPressedThisFrame())
         {
-            Switch();
+            ToggleVisible();
         }
     }
 
@@ -173,6 +188,26 @@ public class ControlGuideUI : MonoBehaviour
     // Private Methods
     // ==========================================
 
+    /// <summary>操作説明の表示と非表示を入れ替える。</summary>
+    private void ToggleVisible()
+    {
+        if (!_isVisible)
+        {
+            // 開くときに、今使っている機器の説明にする
+            SetGamepadGuide(InputDeviceWatcher.IsGamepad);
+        }
+
+        SetVisible(!_isVisible);
+    }
+
+    /// <summary>パネルを透明にするか、見えるようにする。</summary>
+    private void SetVisible(bool isVisible)
+    {
+        _isVisible = isVisible;
+        _canvasGroup.alpha = isVisible ? VISIBLE_ALPHA : HIDDEN_ALPHA;
+        _canvasGroup.blocksRaycasts = isVisible;
+    }
+
     private void HandleDeviceKindChanged(InputDeviceKind kind)
     {
         if (_isFollowDevice)
@@ -191,7 +226,6 @@ public class ControlGuideUI : MonoBehaviour
     /// <summary>ButtonLabels の対応表から、指定した機器用の説明文を作る。</summary>
     private static string BuildGuide(InputDeviceKind kind)
     {
-        bool isKeyboard = kind == InputDeviceKind.KeyboardMouse;
         StringBuilder builder = new StringBuilder();
 
         builder.Append("<b>").Append(GetTitle(kind)).Append("</b>\n");
@@ -200,7 +234,7 @@ public class ControlGuideUI : MonoBehaviour
         AppendLine(builder, ButtonAction.Interact, kind, "plant bomb");
         AppendLine(builder, ButtonAction.Throw, kind, "charge and throw");
         AppendLine(builder, ButtonAction.Mute, kind, "mute");
-        AppendLine(builder, ButtonAction.SwitchGuide, kind, isKeyboard ? "controller guide" : "keyboard guide");
+        AppendLine(builder, ButtonAction.SwitchGuide, kind, "show / hide guide");
         AppendLine(builder, ButtonAction.ReloadScene, kind, "reload scene");
 
         return builder.ToString();
