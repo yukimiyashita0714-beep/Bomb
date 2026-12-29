@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 操作説明パネルの中身を、キーボード用とコントローラー用で切り替える。
-/// /// R キー／ゲームパッドの View（PS は Share）を押すたびに表示と非表示が切り替わる。
+/// R キー／ゲームパッドの View（PS は Share）を押すたびに表示と非表示が切り替わる。
 /// パネルの見た目はシーン側が持ち、ここは表示する文言の差し替えだけを受け持つ。
 /// ボタンの文字は ButtonLabels の対応表から作るので、Xbox / PS で自動的に表記が変わる。
 /// 操作する機器が変わったときは、その機器用の説明に自動で切り替わる。
@@ -134,7 +134,12 @@ public class ControlGuideUI : MonoBehaviour
     private void OnEnable()
     {
         _switchAction?.Enable();
-        _bombEvent.OnExplosion += CloseDisplay;
+
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion += CloseDisplay;
+        }
+
         InputDeviceWatcher.OnDeviceKindChanged += HandleDeviceKindChanged;
     }
 
@@ -149,7 +154,12 @@ public class ControlGuideUI : MonoBehaviour
     private void OnDisable()
     {
         _switchAction?.Disable();
-        _bombEvent.OnExplosion -= CloseDisplay;
+
+        if (_bombEvent != null)
+        {
+            _bombEvent.OnExplosion -= CloseDisplay;
+        }
+
         InputDeviceWatcher.OnDeviceKindChanged -= HandleDeviceKindChanged;
     }
 
