@@ -35,9 +35,9 @@ public static class StageSelectSetupMenu
     /// <summary>ボタンに出す文字と、進むシーン。上から順に並べる。</summary>
     private static readonly (string Label, string ObjectName, string SceneName, string ScenePath)[] Stages =
     {
-        ("TUTORIAL", "TutorialButton", "Sc_tutorial", "Assets/_Project/Scenes/Sc_tutorial.unity"),
-        ("SHIP", "ShipButton", "Sc_Ship", "Assets/_Project/Scenes/Sc_Ship.unity"),
-        ("1-3", "1-3Button", "Sc_Hangar", "Assets/_Project/Scenes/Sc_Hangar.unity"),
+        ("Stage1", "TutorialButton", "Sc_tutorial", "Assets/_Project/Scenes/Sc_tutorial.unity"),
+        ("Stage2", "ShipButton", "Sc_Ship", "Assets/_Project/Scenes/Sc_Ship.unity"),
+        ("Stage3", "1-3Button", "Sc_Hangar", "Assets/_Project/Scenes/Sc_Hangar.unity"),
     };
 
     private const string BACK_LABEL = "BACK";

@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// ステージ3 (動力炉のある格納庫) を作るエディタ拡張。
 /// ・P_Map_Hangar: 天井・坂・足場・動力炉・箱・明かりをここで作り、壁と床は StageLookSetupMenu.RebuildHangar に任せる。
 /// ・Sc_Hangar: Sc_Ship を複製して、マップを差し替え、ターゲット・敵・仕掛け・道しるべの配管を置き直す。
-/// ・Sc_Title のステージ選択に 1-3 のボタンを足す。
+/// ・Sc_Title のステージ選択に Stage3 のボタンを足す。
 /// 進み方: ドック → 吹き抜け → 左右どちらかの棟 → 坂で2階 → 橋 → 動力炉の前の足場 (メインターゲット) → 飛び降りてドックへ脱出。
 /// </summary>
 public static class HangarMapBuilder
@@ -56,7 +56,7 @@ public static class HangarMapBuilder
     /// <summary>CameraDirector の Stage の HangarScene の番号。</summary>
     private const int CAMERA_STAGE = 3;
 
-    private const string STAGE_LABEL = "1-3";
+    private const string STAGE_LABEL = "Stage3";
     private const string STAGE_BUTTON_NAME = "1-3Button";
 
     private const float SLAB_THICKNESS = 0.45f;
@@ -79,7 +79,6 @@ public static class HangarMapBuilder
 
     private static readonly Vector3 ReactorPosition = new Vector3(40f, 0f, 71f);
     private static readonly Vector3 MainTargetFloor = new Vector3(40f, UPPER_FLOOR, 56.5f);
-    private static readonly Vector3 LockdownPosition = new Vector3(40f, 0f, 36f);
 
     /// <summary>
     /// 2階の床を壊せる部屋。どちらも真下の1階にサブターゲットがあり、床を抜くと近道になる。
@@ -838,16 +837,12 @@ public static class HangarMapBuilder
 
     private static void PlaceGimmicks(Scene scene)
     {
-        FindRequired(scene, "P_Gimmick_Lockdown").position = LockdownPosition;
-
-        // Ship の間取りに合わせた物は使わない。
+        // 罠は Ship の間取りに合わせた物なので、ステージ3では使わない。
         Transform gameplay = FindRequired(scene, "Gameplay");
 
         foreach (Transform child in gameplay.Cast<Transform>().ToList())
         {
-            bool isOtherGimmick = child.name.StartsWith("P_Gimmick_") && child.name != "P_Gimmick_Lockdown";
-
-            if (isOtherGimmick || child.name == "PatrolRoutes")
+            if (child.name.StartsWith("P_Gimmick_") || child.name == "PatrolRoutes")
             {
                 Object.DestroyImmediate(child.gameObject);
             }
