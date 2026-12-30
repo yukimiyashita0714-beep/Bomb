@@ -29,7 +29,7 @@ namespace Bomb.Core
     ///   Mute        : MuteManager (KEY_TOGGLE / PAD_TOGGLE)
     ///   SwitchGuide : ControlGuideUI (KEY_SWITCH / PAD_SWITCH)
     ///   Pause       : PauseMenuUI (Esc / Start)
-    ///   ReloadScene : SceneReloader (Q、コントローラーなし)
+    ///   ReloadScene : SceneReloader (Q、コントローラーなし。完成版のビルドでは使えないので空文字)
     ///
     /// 【フォントについて】今の TMP フォント (LiberationSans) に入っている記号だけを使っている。
     ///   × ○ □ は表示できる。△ と日本語は入っていないので使わない (豆腐になる)。
@@ -80,6 +80,12 @@ namespace Bomb.Core
         /// <summary>機器の種類を指定してボタンの文字を返す。その機器で割り当てが無ければ空文字。</summary>
         public static string Get(ButtonAction action, InputDeviceKind kind)
         {
+            // 開発用の操作なので、使えないビルドでは操作説明にも出さない。
+            if (action == ButtonAction.ReloadScene && !SceneReloader.IsAvailable)
+            {
+                return string.Empty;
+            }
+
             if (!LABEL_TABLE.TryGetValue(action, out string[] labels))
             {
                 return string.Empty;

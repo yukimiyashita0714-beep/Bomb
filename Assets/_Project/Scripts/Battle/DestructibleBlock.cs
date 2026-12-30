@@ -32,6 +32,10 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
     [SerializeField, Tooltip("物理で動く間だけ使う凸の当たり判定 (BoxCollider など)。設定すると、普段は無効にしておき、物理で動く間は凹型 MeshCollider の代わりにこれを使う。凹型 MeshCollider は Kinematic でない Rigidbody と一緒に使えないため")]
     private Collider _debrisCollider;
 
+    [Header("Stack")]
+    [SerializeField, Tooltip("この物を下で支えているブロック。1つでも壊れたら一緒に崩れるので、上の箱だけが宙に浮いて残らない。積んでいない物は空のままでよい")]
+    private DestructibleBlock[] _supports = new DestructibleBlock[0];
+
     // ==========================================
     // Private Fields
     // ==========================================
@@ -50,6 +54,9 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
     /// 原寸だと、隣に並んでいるブロックにも触れてしまい、いつまでも復活できない。
     /// </summary>
     private const float RESPAWN_CHECK_SHRINK_RATIO = 0.9f;
+
+    /// <summary>支えのブロックが壊れてから、上の物が崩れるまでの時間 (秒)。同時だと一塊に見えるので少しずらす。</summary>
+    private const float SUPPORT_LOST_DELAY_SECONDS = 0.08f;
 
     /// <summary>破片の重さの下限。0 に近いと物理が不安定になる。</summary>
     private const float MIN_DEBRIS_MASS = 0.01f;
@@ -136,6 +143,13 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
     }
 
     // ==========================================
+    // Events
+    // ==========================================
+
+    /// <summary>グレネードなどで壊れた瞬間に送る。上に積んである物が一緒に崩れるのに使う。</summary>
+    private event System.Action OnBroken;
+
+    // ==========================================
     // Unity Messages
     // ==========================================
 
@@ -175,6 +189,25 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
         if (_debrisCollider != null)
         {
             _debrisCollider.enabled = false;
+        }
+
+        foreach (DestructibleBlock support in _supports)
+        {
+            if (support != null)
+            {
+                support.OnBroken += HandleSupportBroken;
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (DestructibleBlock support in _supports)
+        {
+            if (support != null)
+            {
+                support.OnBroken -= HandleSupportBroken;
+            }
         }
     }
 
@@ -326,10 +359,41 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
         }
     }
 
+    private void HandleSupportBroken()
+    {
+        if (isActiveAndEnabled)
+        {
+            StartCoroutine(CollapseRoutine());
+        }
+    }
+
+    /// <summary>支えが壊れた少し後に、自分も壊れる。すでに壊れていれば TakeDamage が何もしない。</summary>
+    private IEnumerator CollapseRoutine()
+    {
+        yield return new WaitForSeconds(SUPPORT_LOST_DELAY_SECONDS);
+
+        TakeDamage(0f);
+    }
+
+    /// <summary>支えのブロックがまだ戻っていなければ true。先に上だけ戻ると宙に浮くので、下を待つ。</summary>
+    private bool IsSupportMissing()
+    {
+        foreach (DestructibleBlock support in _supports)
+        {
+            if (support != null && support.IsBreaking)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void Break()
     {
         _isBreaking = true;
         _brokenTime = Time.time;
+        OnBroken?.Invoke();
 
         if (IsShatterMode)
         {
@@ -674,6 +738,12 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
         }
 
         _isBreaking = false;
+
+        // 戻っている途中に下がまた壊れていたら、宙に浮いて残らないようもう一度崩れる。
+        if (IsSupportMissing())
+        {
+            TakeDamage(0f);
+        }
     }
 
     /// <summary>
@@ -683,6 +753,11 @@ public class DestructibleBlock : MonoBehaviour, IDamageable
     /// </summary>
     private bool IsRespawnBlocked()
     {
+        if (IsSupportMissing())
+        {
+            return true;
+        }
+
         Matrix4x4 parentMatrix = transform.parent != null
             ? transform.parent.localToWorldMatrix
             : Matrix4x4.identity;
