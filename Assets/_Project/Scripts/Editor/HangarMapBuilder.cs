@@ -10,11 +10,11 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// ステージ3 (巨大ロボの格納庫) を作るエディタ拡張。
-/// ・P_Map_Hangar: 天井・坂・足場・ロボ・明かりをここで作り、壁と床は StageLookSetupMenu.RebuildHangar に任せる。
+/// ステージ3 (動力炉のある格納庫) を作るエディタ拡張。
+/// ・P_Map_Hangar: 天井・坂・足場・動力炉・箱・明かりをここで作り、壁と床は StageLookSetupMenu.RebuildHangar に任せる。
 /// ・Sc_Hangar: Sc_Ship を複製して、マップを差し替え、ターゲット・敵・仕掛け・道しるべの配管を置き直す。
 /// ・Sc_Title のステージ選択に 1-3 のボタンを足す。
-/// 進み方: ドック → 吹き抜け → 左右どちらかの棟 → 坂で2階 → 橋 → ロボの胸の前の足場 (メインターゲット) → 飛び降りてドックへ脱出。
+/// 進み方: ドック → 吹き抜け → 左右どちらかの棟 → 坂で2階 → 橋 → 動力炉の前の足場 (メインターゲット) → 飛び降りてドックへ脱出。
 /// </summary>
 public static class HangarMapBuilder
 {
@@ -33,6 +33,7 @@ public static class HangarMapBuilder
     public const float HALL_HEIGHT = 20f;
 
     private const string MENU_PATH = "Bomb/Setup/Hangar Map/Build (P_Map_Hangar + Sc_Hangar)";
+    private const string MENU_PATH_INTERIOR = "Bomb/Setup/Hangar Map/Update Interior (P_Map_Hangar)";
     private const string DIALOG_TITLE = "Hangar Map";
     private const string MAP_PATH = "Assets/_Project/Prefabs/P_Map_Hangar.prefab";
     private const string SHIP_MAP_PATH = "Assets/_Project/Prefabs/P_Map_Ship.prefab";
@@ -40,6 +41,17 @@ public static class HangarMapBuilder
     private const string SHIP_SCENE_PATH = "Assets/_Project/Scenes/Sc_Ship.unity";
     private const string TITLE_SCENE_PATH = "Assets/_Project/Scenes/Sc_Title.unity";
     private const string FACTORY_FOLDER = "Assets/_Project/Materials/MapAsset/Factory";
+    private const string STRUCTURE_GROUP = "Structures";
+    private const string CRATE_GROUP = "Crates";
+    private const string REACTOR_GROUP = "ReactorRoot";
+    private const string LIGHT_GROUP = "Lights";
+    private const string UPPER_FLOOR_GROUP = "Floors_Upper";
+    private const string RAIL_NAME = "Rail";
+    private const string PILLAR_NAME = "Pillar";
+    private const string BLOCK_MESH_PATH = "Assets/_Project/Models/Mesh_Block_Low.asset";
+    private const string BLOCK_FRAME_PATH = "Assets/_Project/Materials/M_Block.mat";
+    private const string BLOCK_GLASS_PATH = "Assets/_Project/Materials/M_Block_Glass.mat";
+    private const string BLOCK_DEBRIS_PATH = "Assets/_Project/Materials/M_Block_Debris.mat";
     private const string GUIDE_ROOT_NAME = "--- GUIDE_PIPES ---";
     /// <summary>CameraDirector の Stage の HangarScene の番号。</summary>
     private const int CAMERA_STAGE = 3;
@@ -60,14 +72,75 @@ public static class HangarMapBuilder
     private static readonly Rect WestHole = Rect.MinMaxRect(0f, 60f, 8f, 76f);
     private static readonly Rect EastHole = Rect.MinMaxRect(72f, 68f, 80f, 84f);
 
-    /// <summary>ロボの胸の前の足場と、左右の棟からの橋 (2階の高さ)。</summary>
+    /// <summary>動力炉の前の足場と、左右の棟からの橋 (2階の高さ)。</summary>
     private static readonly Rect Platform = Rect.MinMaxRect(32f, 48f, 48f, 64f);
     private static readonly Rect WestBridge = Rect.MinMaxRect(16f, 54f, 32f, 60f);
     private static readonly Rect EastBridge = Rect.MinMaxRect(48f, 54f, 64f, 60f);
 
-    private static readonly Vector3 RobotPosition = new Vector3(40f, 0f, 71f);
+    private static readonly Vector3 ReactorPosition = new Vector3(40f, 0f, 71f);
     private static readonly Vector3 MainTargetFloor = new Vector3(40f, UPPER_FLOOR, 56.5f);
     private static readonly Vector3 LockdownPosition = new Vector3(40f, 0f, 36f);
+
+    /// <summary>
+    /// 2階の床を壊せる部屋。どちらも真下の1階にサブターゲットがあり、床を抜くと近道になる。
+    /// 2階にサブターゲットがある部屋は、足場が無くなるので入れない。
+    /// </summary>
+    private static readonly Rect[] BreakableFloors = { Rect.MinMaxRect(0f, 24f, 16f, 40f), Rect.MinMaxRect(64f, 88f, 80f, 104f) };
+
+    /// <summary>箱の大きさと、長いコンテナの大きさ (m)。</summary>
+    private const float CRATE_SIZE = 2f;
+    private static readonly Vector3 ContainerSize = new Vector3(5f, 2.4f, 2.4f);
+
+    /// <summary>壊せる箱の置き場所 (足元)。敵、ターゲット、道しるべ、設置後に走る道 (x=40) は空ける。</summary>
+    private static readonly Vector3[] Crates =
+    {
+        // ドック
+        new Vector3(30f, 0f, 6f), new Vector3(27.8f, 0f, 6f), new Vector3(27.8f, 2.4f, 19.5f),
+        new Vector3(51f, 0f, 5.5f), new Vector3(53.2f, 0f, 5.5f), new Vector3(52.1f, 2f, 5.5f), new Vector3(52.2f, 2.4f, 19.5f),
+
+        // 吹き抜けの手前
+        new Vector3(19f, 0f, 36f), new Vector3(19f, 0f, 38.2f), new Vector3(19f, 2f, 37.1f),
+        new Vector3(61f, 0f, 36f), new Vector3(61f, 0f, 38.2f), new Vector3(61f, 2f, 37.1f),
+
+        // 吹き抜けの奥
+        new Vector3(34f, 0f, 93f), new Vector3(36.2f, 0f, 93f), new Vector3(35.1f, 2f, 93f),
+        new Vector3(47f, 0f, 94f), new Vector3(44.8f, 0f, 94f), new Vector3(45.9f, 2f, 94f),
+        new Vector3(19f, 0f, 98f), new Vector3(21.2f, 0f, 98f), new Vector3(20.1f, 2f, 98f), new Vector3(27.8f, 2.4f, 92f),
+        new Vector3(61f, 0f, 98f), new Vector3(58.8f, 0f, 98f), new Vector3(59.9f, 2f, 98f), new Vector3(52.2f, 2.4f, 92f),
+
+        // 西の棟の1階
+        new Vector3(13.5f, 0f, 37.5f), new Vector3(13.5f, 0f, 26.5f),
+        new Vector3(3f, 0f, 43f), new Vector3(3f, 0f, 45.2f), new Vector3(3f, 2f, 44.1f),
+        new Vector3(13f, 0f, 64f), new Vector3(13f, 0f, 66.2f), new Vector3(13f, 2f, 65.1f), new Vector3(3f, 0f, 101f),
+
+        // 東の棟の1階
+        new Vector3(67f, 0f, 37f),
+        new Vector3(77f, 0f, 43.5f), new Vector3(77f, 0f, 45.7f), new Vector3(77f, 2f, 44.6f),
+        new Vector3(67f, 0f, 64f), new Vector3(67f, 0f, 66.2f), new Vector3(67f, 2f, 65.1f), new Vector3(76.5f, 0f, 101f),
+
+        // 2階
+        new Vector3(3f, UPPER_FLOOR, 43f), new Vector3(3f, UPPER_FLOOR, 45.2f),
+        new Vector3(10f, UPPER_FLOOR, 84f), new Vector3(12.2f, UPPER_FLOOR, 84f), new Vector3(11.1f, UPPER_FLOOR + 2f, 84f),
+        new Vector3(70f, UPPER_FLOOR, 46f), new Vector3(72.2f, UPPER_FLOOR, 46f), new Vector3(71.1f, UPPER_FLOOR + 2f, 46f),
+    };
+
+    /// <summary>壊せる長いコンテナの置き場所 (足元)、南北に向けるか、色。</summary>
+    private static readonly (Vector3 Position, bool IsAlongZ, string Material)[] Containers =
+    {
+        // ドック
+        (new Vector3(27.8f, 0f, 19.5f), false, "Door"), (new Vector3(52.2f, 0f, 19.5f), false, "Crate"),
+
+        // 吹き抜けの左右
+        (new Vector3(18.2f, 0f, 47f), true, "Crate"), (new Vector3(61.8f, 0f, 47f), true, "Door"),
+
+        // 動力炉の左右
+        (new Vector3(26f, 0f, 72f), true, "Door"), (new Vector3(26f, 2.4f, 72f), true, "Crate"),
+        (new Vector3(54f, 0f, 72f), true, "Crate"), (new Vector3(54f, 2.4f, 72f), true, "Door"),
+
+        // 吹き抜けの奥
+        (new Vector3(22.5f, 0f, 92f), false, "Crate"), (new Vector3(22.5f, 2.4f, 92f), false, "Door"), (new Vector3(27.8f, 0f, 92f), false, "Door"),
+        (new Vector3(57.5f, 0f, 92f), false, "Door"), (new Vector3(57.5f, 2.4f, 92f), false, "Crate"), (new Vector3(52.2f, 0f, 92f), false, "Crate"),
+    };
 
     /// <summary>Sc_Ship でのターゲットの足元と、移す先。</summary>
     private static readonly Vector3 ShipMainTargetFloor = new Vector3(40f, 4f, 114f);
@@ -129,10 +202,10 @@ public static class HangarMapBuilder
             GameObject ship = AssetDatabase.LoadAssetAtPath<GameObject>(SHIP_MAP_PATH);
             BuildCeilings(root.transform, ship);
             BuildExitDoor(root.transform, ship);
-            BuildStructures(CreateGroup(root.transform, "Structures"));
-            BuildTowers(CreateGroup(root.transform, "Towers"));
-            HangarRobotBuilder.Build(CreateGroup(root.transform, "RobotRoot"), RobotPosition);
-            BuildLights(CreateGroup(root.transform, "Lights"));
+            BuildStructures(CreateGroup(root.transform, STRUCTURE_GROUP));
+            BuildCrates(CreateGroup(root.transform, CRATE_GROUP));
+            HangarReactorBuilder.Build(CreateGroup(root.transform, REACTOR_GROUP), ReactorPosition);
+            BuildLights(CreateGroup(root.transform, LIGHT_GROUP));
             PrefabUtility.SaveAsPrefabAsset(root, MAP_PATH);
         }
         finally
@@ -140,9 +213,82 @@ public static class HangarMapBuilder
             Object.DestroyImmediate(root);
         }
 
-        string report = StageLookSetupMenu.RebuildHangar();
-        RemoveMachinesOverHoles();
-        return report;
+        return StageLookSetupMenu.RebuildHangar();
+    }
+
+    /// <summary>
+    /// 今の P_Map_Hangar に手を入れて、動力炉、箱、壊せる手すり・柱・2階の床だけを作り直す。
+    /// 壁や床、ほかの場所に手で足した変更は残る。コマンドラインからも呼べるよう確認は出さない。
+    /// </summary>
+    public static string UpdateInterior()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(MAP_PATH);
+
+        try
+        {
+            Transform structures = root.transform.Find(STRUCTURE_GROUP);
+
+            // 前の作りで置いた物 (ロボ、整備塔、Structures の中の箱) と、作り直す物を外す。
+            foreach (string groupName in new[] { "RobotRoot", "Towers", REACTOR_GROUP, CRATE_GROUP })
+            {
+                Transform group = root.transform.Find(groupName);
+
+                if (group != null)
+                {
+                    Object.DestroyImmediate(group.gameObject);
+                }
+            }
+
+            foreach (Transform unit in structures.Cast<Transform>().ToList())
+            {
+                if (unit.name == "Crate")
+                {
+                    Object.DestroyImmediate(unit.gameObject);
+                }
+                else if (unit.name == RAIL_NAME || unit.name == PILLAR_NAME)
+                {
+                    SetBreakableLayer(unit);
+                }
+            }
+
+            BuildCrates(CreateGroup(root.transform, CRATE_GROUP));
+            HangarReactorBuilder.Build(CreateGroup(root.transform, REACTOR_GROUP), ReactorPosition);
+            Transform lights = root.transform.Find(LIGHT_GROUP);
+
+            foreach (Transform light in lights.Cast<Transform>().ToList())
+            {
+                if (light.name.StartsWith("Li_Robot_") || light.name.StartsWith("Li_Reactor_"))
+                {
+                    Object.DestroyImmediate(light.gameObject);
+                }
+            }
+
+            BuildReactorLights(lights);
+            int floorCount = MakeUpperFloorsBreakable(root.transform);
+            PrefabUtility.SaveAsPrefabAsset(root, MAP_PATH);
+            return $"P_Map_Hangar: 箱 {Crates.Length} 個、コンテナ {Containers.Length} 個、壊せる2階の床 {floorCount} 枚";
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    /// <summary>StageLookSetupMenu.RebuildHangar が壁と床を並べ直したあとの仕上げ。</summary>
+    public static void FinishRebuild()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(MAP_PATH);
+
+        try
+        {
+            RemoveMachinesOverHoles(root.transform);
+            MakeUpperFloorsBreakable(root.transform);
+            PrefabUtility.SaveAsPrefabAsset(root, MAP_PATH);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
     /// <summary>Sc_Ship を複製して Sc_Hangar を作り直す。</summary>
@@ -250,6 +396,16 @@ public static class HangarMapBuilder
         EditorUtility.DisplayDialog(DIALOG_TITLE, $"{BuildMap()}\n{BuildScene()}", "OK");
     }
 
+    [MenuItem(MENU_PATH_INTERIOR)]
+    private static void RunInterior()
+    {
+        if (EditorUtility.DisplayDialog(
+            DIALOG_TITLE, "P_Map_Hangar の動力炉と箱を作り直す。\n(動力炉と箱に手で足した変更は消える)", "作り直す", "やめる"))
+        {
+            EditorUtility.DisplayDialog(DIALOG_TITLE, UpdateInterior(), "OK");
+        }
+    }
+
     // ------------------------------------------
     // Map
     // ------------------------------------------
@@ -342,24 +498,172 @@ public static class HangarMapBuilder
         {
             foreach (float z in new[] { Platform.yMin + 1f, Platform.yMax - 1f })
             {
-                AddBox(group, "Pillar", new Vector3(x, pillarHeight * 0.5f, z), new Vector3(PILLAR_SIZE, pillarHeight, PILLAR_SIZE), "DoorFrame");
+                GameObject pillar = CreateCube(
+                    PILLAR_NAME, group, new Vector3(x, pillarHeight * 0.5f, z), new Vector3(PILLAR_SIZE, pillarHeight, PILLAR_SIZE), "DoorFrame");
+                StageLookSetupMenu.MakeDecorationBreakable(pillar.transform.parent.gameObject);
             }
         }
 
-        // 弾よけ。金属の台は壊れず、木箱の色の箱は壊せる。
+        // 弾よけ。ふちが光る透けるブロックは壊れない。
         foreach (Vector3 point in new[] { new Vector3(28f, 0f, 44f), new Vector3(52f, 0f, 44f), new Vector3(28f, 0f, 80f), new Vector3(52f, 0f, 80f), new Vector3(40f, 0f, 88f) })
         {
-            AddBox(group, "Cover", point + Vector3.up * 0.75f, new Vector3(5f, 1.5f, 1.2f), "Cover");
+            AddGlassBlock(group, point + Vector3.up * 0.75f, new Vector3(5f, 1.5f, 1.2f));
+        }
+    }
+
+    /// <summary>壊せない、ふちが光る透けるブロック。最後の爆発でだけ飛ぶ。</summary>
+    private static void AddGlassBlock(Transform group, Vector3 center, Vector3 size)
+    {
+        Material frame = AssetDatabase.LoadAssetAtPath<Material>(BLOCK_FRAME_PATH);
+        Material glass = AssetDatabase.LoadAssetAtPath<Material>(BLOCK_GLASS_PATH);
+        Material debris = AssetDatabase.LoadAssetAtPath<Material>(BLOCK_DEBRIS_PATH);
+
+        GameObject box = CreateCube("Cover", group, center, size, "Cover");
+        box.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(BLOCK_MESH_PATH);
+        box.GetComponent<MeshRenderer>().sharedMaterials = new[] { frame, glass };
+
+        GameObject unit = box.transform.parent.gameObject;
+        StageLookSetupMenu.MakeExplodable(unit);
+
+        // 透ける材質のままだと破片が穴だらけに見えるので、破片用の材質を使う。
+        SerializedObject spawner = new SerializedObject(unit.GetComponent<WallDebrisSpawner>());
+        SerializedProperty materials = spawner.FindProperty("_debrisMaterials");
+        materials.arraySize = 2;
+        materials.GetArrayElementAtIndex(0).objectReferenceValue = debris;
+        materials.GetArrayElementAtIndex(1).objectReferenceValue = glass;
+        spawner.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>壊せる箱とコンテナを並べる。</summary>
+    private static void BuildCrates(Transform group)
+    {
+        foreach (Vector3 point in Crates)
+        {
+            GameObject crate = CreateCube("Crate", group, point + Vector3.up * (CRATE_SIZE * 0.5f), Vector3.one * CRATE_SIZE, "Crate");
+            StageLookSetupMenu.MakeDecorationBreakable(crate.transform.parent.gameObject);
         }
 
-        foreach (Vector3 point in new[]
+        foreach ((Vector3 position, bool isAlongZ, string material) in Containers)
         {
-            new Vector3(30f, 0f, 6f), new Vector3(19f, 0f, 36f), new Vector3(61f, 0f, 36f), new Vector3(34f, 0f, 93f), new Vector3(36.2f, 0f, 93f),
-            new Vector3(47f, 0f, 94f), new Vector3(19f, 0f, 98f), new Vector3(61f, 0f, 98f), new Vector3(70f, UPPER_FLOOR, 46f), new Vector3(10f, UPPER_FLOOR, 84f),
-        })
+            Transform unit = CreateGroup(group, "Container");
+            unit.localPosition = position + Vector3.up * (ContainerSize.y * 0.5f);
+            unit.localRotation = Quaternion.Euler(0f, isAlongZ ? 90f : 0f, 0f);
+
+            // 本体を少し小さくして、両端と真ん中の枠を浮き上がらせる。
+            AddCubeTo(unit, Vector3.zero, ContainerSize - new Vector3(0.1f, 0.12f, 0.12f), material);
+
+            foreach (float x in new[] { -ContainerSize.x * 0.5f + 0.1f, -0.85f, 0.85f, ContainerSize.x * 0.5f - 0.1f })
+            {
+                AddCubeTo(unit, new Vector3(x, 0f, 0f), new Vector3(0.2f, ContainerSize.y, ContainerSize.z), "DoorFrame");
+            }
+
+            StageLookSetupMenu.MakeDecorationBreakable(unit.gameObject);
+        }
+
+        LinkStackedCrates(group);
+    }
+
+    /// <summary>積んである箱とコンテナに、すぐ下で支えている物を覚えさせる。下が壊れると上も一緒に崩れる。つないだ数を返す。</summary>
+    internal static int LinkStackedCrates(Transform group)
+    {
+        // 隣に並べた物の角が触れているだけのときは、支えと数えない。
+        const float touchHeight = 0.1f;
+        const float minOverlap = 0.2f;
+
+        DestructibleBlock[] blocks = group.GetComponentsInChildren<DestructibleBlock>(true);
+        Bounds[] bounds = blocks
+            .Select(block => GetBounds(block.GetComponentsInChildren<Renderer>(true).Select(renderer => renderer.transform)))
+            .ToArray();
+        int linkCount = 0;
+
+        for (int i = 0; i < blocks.Length; i++)
         {
-            GameObject crate = CreateCube("Crate", group, point + Vector3.up, Vector3.one * 2f, "Crate");
-            StageLookSetupMenu.MakeDecorationBreakable(crate.transform.parent.gameObject);
+            Bounds upper = bounds[i];
+            List<DestructibleBlock> supports = new List<DestructibleBlock>();
+
+            for (int j = 0; j < blocks.Length; j++)
+            {
+                Bounds lower = bounds[j];
+                bool isTouching = i != j && Mathf.Abs(upper.min.y - lower.max.y) <= touchHeight;
+                float overlapX = Mathf.Min(upper.max.x, lower.max.x) - Mathf.Max(upper.min.x, lower.min.x);
+                float overlapZ = Mathf.Min(upper.max.z, lower.max.z) - Mathf.Max(upper.min.z, lower.min.z);
+
+                if (isTouching && overlapX >= minOverlap && overlapZ >= minOverlap)
+                {
+                    supports.Add(blocks[j]);
+                }
+            }
+
+            SerializedObject serialized = new SerializedObject(blocks[i]);
+            SerializedProperty property = serialized.FindProperty("_supports");
+            property.arraySize = supports.Count;
+
+            for (int j = 0; j < supports.Count; j++)
+            {
+                property.GetArrayElementAtIndex(j).objectReferenceValue = supports[j];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            linkCount += supports.Count;
+        }
+
+        return linkCount;
+    }
+
+    /// <summary>
+    /// BreakableFloors の部屋の2階の床を壊せるようにして、壊せる壁と同じ明るい色にする。
+    /// 機械や敵が立っている板は、宙に浮いて見えるのでそのまま残す。変えた枚数を返す。
+    /// </summary>
+    private static int MakeUpperFloorsBreakable(Transform root)
+    {
+        const float HalfTile = 2f;
+        const float EnemyRadius = 1f;
+        Material material = LoadFactory("WallBreakable");
+        List<Bounds> machines = root.Find("Decorations").Cast<Transform>()
+            .Where(unit => unit.name.StartsWith("Machine_") && Mathf.Abs(unit.position.y - UPPER_FLOOR) < 1f)
+            .Select(unit => GetBounds(unit.GetComponentsInChildren<Transform>(true)))
+            .ToList();
+        int count = 0;
+
+        foreach (Transform tile in root.Find(UPPER_FLOOR_GROUP))
+        {
+            Vector3 center = tile.position;
+
+            if (!BreakableFloors.Any(room => room.Contains(new Vector2(center.x, center.z))))
+            {
+                continue;
+            }
+
+            bool hasMachine = machines.Any(machine => Mathf.Abs(machine.center.x - center.x) < machine.extents.x + HalfTile - 0.05f
+                && Mathf.Abs(machine.center.z - center.z) < machine.extents.z + HalfTile - 0.05f);
+            bool hasEnemy = BeforeEnemies.Concat(AfterEnemies).Any(enemy => Mathf.Abs(enemy.y - UPPER_FLOOR) < 1f
+                && Mathf.Abs(enemy.x - center.x) < HalfTile + EnemyRadius && Mathf.Abs(enemy.z - center.z) < HalfTile + EnemyRadius);
+
+            if (hasMachine || hasEnemy)
+            {
+                continue;
+            }
+
+            foreach (MeshRenderer renderer in tile.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => material).ToArray();
+            }
+
+            SetBreakableLayer(tile);
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>最後の爆発でだけ飛ぶ物を、グレネードでも壊せるようにする。違いはレイヤーだけ。</summary>
+    private static void SetBreakableLayer(Transform unit)
+    {
+        int layer = LayerMask.NameToLayer("DestructibleObject");
+
+        foreach (Transform part in unit.GetComponentsInChildren<Transform>(true))
+        {
+            part.gameObject.layer = layer;
         }
     }
 
@@ -388,7 +692,7 @@ public static class HangarMapBuilder
     private static void AddRail(Transform group, Vector3 bottom, Vector3 size)
     {
         // 上の棒と、細い水色の線
-        GameObject unit = new GameObject("Rail");
+        GameObject unit = new GameObject(RAIL_NAME);
         unit.transform.SetParent(group, false);
         unit.transform.localPosition = bottom;
         bool isAlongX = size.x > size.z;
@@ -403,44 +707,7 @@ public static class HangarMapBuilder
             AddCubeTo(unit.transform, isAlongX ? new Vector3(along, size.y * 0.5f, 0f) : new Vector3(0f, size.y * 0.5f, along), new Vector3(0.12f, size.y, 0.12f), "DoorFrame");
         }
 
-        StageLookSetupMenu.MakeExplodable(unit);
-    }
-
-    /// <summary>ロボの左右に立つ整備用の塔。肩へ腕を伸ばしてロボを支える。</summary>
-    private static void BuildTowers(Transform group)
-    {
-        foreach (float side in new[] { -1f, 1f })
-        {
-            float x = RobotPosition.x + 9.5f * side;
-
-            for (int level = 0; level < 4; level++)
-            {
-                GameObject unit = new GameObject($"Tower_{(side < 0f ? "West" : "East")}_{level + 1}");
-                unit.transform.SetParent(group, false);
-                unit.transform.localPosition = new Vector3(x, 4f * level, RobotPosition.z);
-                AddCubeTo(unit.transform, new Vector3(0f, 2f, 0f), new Vector3(1.7f, 4f, 1.7f), "Wall");
-                AddCubeTo(unit.transform, new Vector3(0f, 3.85f, 0f), new Vector3(3f, 0.3f, 3f), "DoorFrame");
-                AddCubeTo(unit.transform, new Vector3(0f, 2f, -0.88f), new Vector3(0.3f, 3f, 0.05f), "Energy");
-
-                foreach (float postX in new[] { -1.3f, 1.3f })
-                {
-                    foreach (float postZ in new[] { -1.3f, 1.3f })
-                    {
-                        AddCubeTo(unit.transform, new Vector3(postX, 2f, postZ), new Vector3(0.22f, 4f, 0.22f), "Pipe");
-                    }
-                }
-
-                StageLookSetupMenu.MakeExplodable(unit);
-            }
-
-            // 肩をつかむ腕と、腰の高さの作業台
-            GameObject arm = new GameObject($"TowerArm_{(side < 0f ? "West" : "East")}");
-            arm.transform.SetParent(group, false);
-            arm.transform.localPosition = new Vector3(x - 2.9f * side, 13.4f, RobotPosition.z);
-            AddCubeTo(arm.transform, Vector3.zero, new Vector3(3.4f, 0.5f, 0.7f), "Door");
-            AddCubeTo(arm.transform, new Vector3(-1.5f * side, 0f, 0f), new Vector3(0.4f, 1.6f, 1.8f), "DoorFrame");
-            StageLookSetupMenu.MakeExplodable(arm);
-        }
+        StageLookSetupMenu.MakeDecorationBreakable(unit);
     }
 
     private static void BuildLights(Transform group)
@@ -456,9 +723,7 @@ public static class HangarMapBuilder
             }
         }
 
-        // ロボの正面と足元を照らす。
-        AddLight(group, "Li_Robot_Front", new Vector3(40f, 16.5f, 60f), Color.white, 9f, 20f);
-        AddLight(group, "Li_Robot_Legs", new Vector3(40f, 4f, 62f), new Color(0.3f, 0.85f, 1f), 5f, 14f);
+        BuildReactorLights(group);
 
         foreach (float x in new[] { 8f, 72f })
         {
@@ -471,6 +736,13 @@ public static class HangarMapBuilder
 
         AddLight(group, "Li_Dock", new Vector3(40f, 6f, 12f), room, 2.8f, 24f);
         AddLight(group, "Li_Door_Exit", new Vector3(40f, 5f, 1f), new Color(0.3f, 0.55f, 1f), 2.5f, 8f);
+    }
+
+    /// <summary>動力炉の正面を照らす明かりと、炉心から漏れる水色の明かり。</summary>
+    private static void BuildReactorLights(Transform group)
+    {
+        AddLight(group, "Li_Reactor_Front", new Vector3(40f, 16.5f, 60f), Color.white, 6f, 20f);
+        AddLight(group, "Li_Reactor_Core", new Vector3(40f, 7f, 65f), new Color(0.3f, 0.85f, 1f), 7f, 16f);
     }
 
     private static void AddLight(Transform group, string name, Vector3 position, Color color, float intensity, float range)
@@ -498,28 +770,17 @@ public static class HangarMapBuilder
     }
 
     /// <summary>2階の床が無い所 (坂の上) に付いた機械は、宙に浮くので外す。</summary>
-    private static void RemoveMachinesOverHoles()
+    private static void RemoveMachinesOverHoles(Transform root)
     {
-        GameObject root = PrefabUtility.LoadPrefabContents(MAP_PATH);
-
-        try
+        foreach (Transform unit in root.Find("Decorations").Cast<Transform>().ToList())
         {
-            foreach (Transform unit in root.transform.Find("Decorations").Cast<Transform>().ToList())
+            Vector2 point = new Vector2(Mathf.Clamp(unit.position.x, 0.5f, 79.5f), unit.position.z);
+            bool isOverHole = WestHole.Contains(point) || EastHole.Contains(point);
+
+            if (unit.name.StartsWith("Machine_") && unit.position.y > UPPER_FLOOR - 1f && isOverHole)
             {
-                Vector2 point = new Vector2(Mathf.Clamp(unit.position.x, 0.5f, 79.5f), unit.position.z);
-                bool isOverHole = WestHole.Contains(point) || EastHole.Contains(point);
-
-                if (unit.name.StartsWith("Machine_") && unit.position.y > UPPER_FLOOR - 1f && isOverHole)
-                {
-                    Object.DestroyImmediate(unit.gameObject);
-                }
+                Object.DestroyImmediate(unit.gameObject);
             }
-
-            PrefabUtility.SaveAsPrefabAsset(root, MAP_PATH);
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(root);
         }
     }
 

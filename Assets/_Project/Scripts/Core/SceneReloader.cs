@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Q キーで現在のシーンを読み込み直す。動作確認をやり直すための開発用機能。
+/// Unity エディタと Development Build だけで動き、完成版のビルドでは何もしない。
 /// </summary>
 /// <remarks>
 /// シーンに置かなくても再生時に自動生成されるため、シーン側の準備は不要。
@@ -31,6 +32,13 @@ public class SceneReloader : MonoBehaviour
     private static SceneReloader _instance;
 
     // ==========================================
+    // Properties
+    // ==========================================
+
+    /// <summary>このビルドで Q キーのやり直しが使えるなら true。完成版のビルドでは false。</summary>
+    public static bool IsAvailable => Debug.isDebugBuild;
+
+    // ==========================================
     // Unity Messages
     // ==========================================
 
@@ -41,7 +49,7 @@ public class SceneReloader : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
-        if (_instance != null)
+        if (!IsAvailable || _instance != null)
         {
             return;
         }
@@ -71,7 +79,7 @@ public class SceneReloader : MonoBehaviour
 
     private void Update()
     {
-        if (!_canReloadWithKey || !WasReloadKeyPressed())
+        if (!IsAvailable || !_canReloadWithKey || !WasReloadKeyPressed())
         {
             return;
         }

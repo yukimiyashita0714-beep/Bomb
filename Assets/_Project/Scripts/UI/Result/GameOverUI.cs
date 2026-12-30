@@ -177,6 +177,7 @@ public class GameOverUI : MonoBehaviour
 
         _isShown = true;
         StopPlayerInput();
+        HideGuides();
         BgmEvents.Stop(GAME_OVER_BGM_FADE_SECONDS);
 
         if (_pauseOnShow)
@@ -266,6 +267,24 @@ public class GameOverUI : MonoBehaviour
         }
 
         Show();
+    }
+
+    /// <summary>操作説明とチュートリアルの説明を消す。失敗画面の後ろに透けて、文字が重なるため。</summary>
+    private static void HideGuides()
+    {
+        ControlGuideUI controlGuide = FindAnyObjectByType<ControlGuideUI>();
+
+        if (controlGuide != null)
+        {
+            controlGuide.gameObject.SetActive(false);
+        }
+
+        TutorialUI tutorial = FindAnyObjectByType<TutorialUI>();
+
+        if (tutorial != null)
+        {
+            tutorial.gameObject.SetActive(false);
+        }
     }
 
     private static Transform FindChildRecursive(Transform parent, string childName)

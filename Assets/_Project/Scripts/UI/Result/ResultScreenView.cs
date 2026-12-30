@@ -289,9 +289,15 @@ public class ResultScreenView : MonoBehaviour
         yield return RowRoutine(_plantRow, FormatTimeFormula(breakdown.PlantSeconds, _data.PointsPerPlantSecond, info.IsCleared), breakdown.PlantPoints, info.IsCleared);
         yield return RowRoutine(_escapeRow, FormatTimeFormula(breakdown.EscapeSeconds, _data.PointsPerEscapeSecond, info.IsCleared), breakdown.EscapePoints, info.IsCleared);
         yield return RowRoutine(_enemyRow, $"{info.EnemyKills} KILLS  x {FormatNumber(_data.PointsPerEnemy)}", breakdown.EnemyPoints, true);
-        yield return RowRoutine(_subTargetRow, $"{info.SubTargets} / {info.SubTargetMax}  x {FormatNumber(_data.PointsPerSubTarget)}", breakdown.SubTargetPoints, true);
 
-        if (info.SubTargetMax > 0 && info.SubTargets <= 0)
+        // サブターゲットが無いステージ（チュートリアル）では、0 / 0 と出さずに空の行にする
+        bool hasSubTarget = info.SubTargetMax > 0;
+        string subTargetFormula = hasSubTarget
+            ? $"{info.SubTargets} / {info.SubTargetMax}  x {FormatNumber(_data.PointsPerSubTarget)}"
+            : EMPTY_FORMULA;
+        yield return RowRoutine(_subTargetRow, subTargetFormula, breakdown.SubTargetPoints, hasSubTarget);
+
+        if (hasSubTarget && info.SubTargets <= 0)
         {
             SetHighlightColor(_data.MissColor);
             yield return MissRoutine(_subTargetRow.Points, _subTargetPointsBasePosition);

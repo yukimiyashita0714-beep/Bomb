@@ -1,5 +1,6 @@
 using Bomb.Battle;
 using Bomb.Core;
+using Bomb.Player;
 using TMPro;
 using UnityEngine;
 
@@ -72,7 +73,11 @@ public class ExitGuideUI : MonoBehaviour
     private Camera _camera;
     private Canvas _canvas;
     private Transform _player;
+    private PlayerInteractController _interactController;
     private bool _isShown;
+
+    /// <summary>出口に着いて「Bomb Explosion」の案内が出ている間は true。文字が重なるので EXIT の表示を隠す。</summary>
+    private bool _isAtExit;
 
     // ==========================================
     // Unity Messages
@@ -92,6 +97,7 @@ public class ExitGuideUI : MonoBehaviour
             _exit = area != null ? area.transform : null;
         }
 
+        _interactController = FindAnyObjectByType<PlayerInteractController>();
         _canvas = GetComponentInParent<Canvas>();
         SetVisible(false);
     }
@@ -111,6 +117,12 @@ public class ExitGuideUI : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_interactController != null)
+        {
+            _interactController.OnInteractEnable += HandleInteractEnable;
+            _interactController.OnInteractDisable += HandleInteractDisable;
+        }
+
         if (_bombEvent == null)
         {
             Debug.LogWarning($"[{nameof(ExitGuideUI)}] BombEvent が見つからないため、爆弾を付けても案内が出ない。", this);
@@ -123,6 +135,12 @@ public class ExitGuideUI : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_interactController != null)
+        {
+            _interactController.OnInteractEnable -= HandleInteractEnable;
+            _interactController.OnInteractDisable -= HandleInteractDisable;
+        }
+
         if (_bombEvent == null)
         {
             return;
@@ -172,13 +190,25 @@ public class ExitGuideUI : MonoBehaviour
         SetVisible(false);
     }
 
+    private void HandleInteractEnable(InteractKind kind)
+    {
+        _isAtExit = kind == InteractKind.BombExplosion;
+        SetVisible(_isShown);
+    }
+
+    private void HandleInteractDisable()
+    {
+        _isAtExit = false;
+        SetVisible(_isShown);
+    }
+
     private void SetVisible(bool isVisible)
     {
         _isShown = isVisible;
 
         if (_canvasGroup != null)
         {
-            _canvasGroup.alpha = isVisible ? 1f : 0f;
+            _canvasGroup.alpha = isVisible && !_isAtExit ? 1f : 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
         }

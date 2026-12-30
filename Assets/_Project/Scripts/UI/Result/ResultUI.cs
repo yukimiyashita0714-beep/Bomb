@@ -56,9 +56,6 @@ public class ResultUI : MonoBehaviour
     // Private Fields
     // ==========================================
 
-    /// <summary>シーンのサブ目標が見つからなかったときの数 (Sc_Main と同じ 3 つ)。</summary>
-    private const int DEFAULT_SUB_TARGET_MAX_COUNT = 3;
-
     /// <summary>
     /// サブ目標の数。マップによって数が違う (Sc_Ship は 1 つ) ので、初めて使うときにシーンから数える。
     /// まだ数えていなければ -1。
@@ -433,6 +430,7 @@ public class ResultUI : MonoBehaviour
     /// <summary>
     /// シーンにあるサブ目標 (メインでない MainTarget) の数。
     /// 1つの物に MainTarget が2つ付いていることがあるので、物ごとに1つと数える。非表示の物は数えない。
+    /// チュートリアルのように 1 つも無いシーンでは 0 を返す。
     /// </summary>
     private int GetSubTargetMaxCount()
     {
@@ -442,11 +440,10 @@ public class ResultUI : MonoBehaviour
         }
 
         MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        int count = targets
+        _subTargetMaxCount = targets
             .GroupBy(target => target.gameObject)
             .Count(group => !group.Any(target => target.MainBomb));
 
-        _subTargetMaxCount = count > 0 ? count : DEFAULT_SUB_TARGET_MAX_COUNT;
         return _subTargetMaxCount;
     }
 
