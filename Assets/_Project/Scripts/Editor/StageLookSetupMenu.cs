@@ -222,10 +222,12 @@ public static class StageLookSetupMenu
         return Rebuild(CreateShipStage());
     }
 
-    /// <summary>ステージ3 (格納庫) の壁と床を作り直す。天井や足場、ロボは HangarMapBuilder が作る。</summary>
+    /// <summary>ステージ3 (格納庫) の壁と床を作り直す。天井や足場、動力炉は HangarMapBuilder が作る。</summary>
     public static string RebuildHangar()
     {
-        return Rebuild(CreateHangarStage());
+        string report = Rebuild(CreateHangarStage());
+        HangarMapBuilder.FinishRebuild();
+        return report;
     }
 
     // ==========================================
