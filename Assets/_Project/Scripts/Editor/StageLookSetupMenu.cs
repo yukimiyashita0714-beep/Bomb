@@ -101,6 +101,9 @@ public static class StageLookSetupMenu
 
         public readonly List<Wall> Walls = new List<Wall>();
         public readonly List<Opening> Openings = new List<Opening>();
+
+        /// <summary>Walls のうち、上が天井に付いていない壁。下の板が壊れたら上の板も一緒に崩れるようにする。</summary>
+        public readonly List<Wall> FreeStandingWalls = new List<Wall>();
         public readonly List<Rect> Rooms = new List<Rect>();
 
         /// <summary>2階の床。最後の爆発で飛ぶように、1枚ずつ分けて作る。</summary>
@@ -228,6 +231,45 @@ public static class StageLookSetupMenu
         string report = Rebuild(CreateHangarStage());
         HangarMapBuilder.FinishRebuild();
         return report;
+    }
+
+    /// <summary>
+    /// 今の P_Map_Hangar に、中の仕切り (AddHangarInnerWalls の壁) だけを足す。もうあれば作り直す。
+    /// ほかの壁や床、手で足した変更は残る。
+    /// </summary>
+    public static string AddHangarWalls()
+    {
+        PartCache.Clear();
+        MaterialCache.Clear();
+        FactoryLookBuilder.Prepare();
+        Stage stage = new Stage { PrefabPath = HANGAR_PREFAB_PATH, BreakableSuffix = "_Worn", UpperFloorHeight = HangarMapBuilder.UPPER_FLOOR };
+        AddHangarInnerWalls(stage);
+        GameObject root = PrefabUtility.LoadPrefabContents(HANGAR_PREFAB_PATH);
+
+        try
+        {
+            Transform breakable = root.transform.Find(BREAKABLE_GROUP);
+            int panelCount = 0;
+
+            foreach (Wall wall in stage.Walls)
+            {
+                foreach (Transform old in FindPanels(breakable, wall))
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
+
+                panelCount += BuildWall(wall, breakable, stage);
+            }
+
+            LinkWallRows(breakable, stage);
+            FactoryLookBuilder.ApplyMaterials(breakable.gameObject);
+            PrefabUtility.SaveAsPrefabAsset(root, HANGAR_PREFAB_PATH);
+            return $"P_Map_Hangar: 仕切り {stage.Walls.Count} 本、板 {panelCount} 枚";
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
     // ==========================================
@@ -364,6 +406,8 @@ public static class StageLookSetupMenu
         stage.Walls.Add(new Wall(WallKind.Partition, false, 88f, 0f, 16f, Upper, Wing));
         stage.Walls.Add(new Wall(WallKind.Partition, false, 88f, 64f, 80f, Upper, Wing));
 
+        AddHangarInnerWalls(stage);
+
         stage.Openings.Add(new Opening(false, 0f, 40f));
 
         stage.Rooms.Add(Rect.MinMaxRect(24f, 0f, 56f, 24f));
@@ -390,6 +434,37 @@ public static class StageLookSetupMenu
         return stage;
     }
 
+    /// <summary>
+    /// ステージ3の中の仕切り。どれも壊せる。真ん中の x 34〜46 は、爆弾を仕掛けたあとに出口へ走る道なので空ける。
+    /// </summary>
+    private static void AddHangarInnerWalls(Stage stage)
+    {
+        const float Upper = HangarMapBuilder.UPPER_FLOOR;
+        const float Wing = HangarMapBuilder.WING_HEIGHT;
+
+        // 吹き抜け。高さは2階の床にそろえ、足場や橋からは向こうが見えるようにする。
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 32f, 16f, 32f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 32f, 48f, 64f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, true, 32f, 32f, 44f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, true, 48f, 32f, 44f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 64f, 16f, 32f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 64f, 48f, 64f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, true, 32f, 76f, 84f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, true, 48f, 76f, 84f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 90f, 16f, 36f, 0f, Upper));
+        stage.FreeStandingWalls.Add(new Wall(WallKind.Bulkhead, false, 90f, 44f, 64f, 0f, Upper));
+        stage.Walls.AddRange(stage.FreeStandingWalls);
+
+        // ドックの左右
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 8f, 24f, 34f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 8f, 46f, 56f, 0f, Upper));
+
+        // 左右の棟
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 80f, 0f, 16f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 92f, 64f, 80f, 0f, Upper));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 80f, 0f, 16f, Upper, Wing));
+        stage.Walls.Add(new Wall(WallKind.Partition, false, 60f, 64f, 80f, Upper, Wing));
+    }
 
     /// <summary>Ship の壁の線と扉は ShipMapLayout のものをそのまま使う。</summary>
     private static Stage CreateShipStage()
@@ -460,6 +535,8 @@ public static class StageLookSetupMenu
                     BuildSill(wall, floors);
                 }
             }
+
+            LinkWallRows(breakable, stage);
 
             foreach (Rect room in stage.Rooms)
             {
@@ -541,6 +618,42 @@ public static class StageLookSetupMenu
         }
 
         return count;
+    }
+
+    /// <summary>wall から作った板を探す。</summary>
+    private static List<Transform> FindPanels(Transform parent, Wall wall)
+    {
+        string prefix = $"Wall_{wall.Kind}_{(wall.IsXLine ? "X" : "Z")}{wall.Line:0}_";
+
+        return parent.Cast<Transform>().Where(panel =>
+        {
+            float along = wall.IsXLine ? panel.localPosition.z : panel.localPosition.x;
+            float height = panel.localPosition.y;
+            return panel.name.StartsWith(prefix) && along > wall.Min && along < wall.Max
+                && height > wall.Bottom - 0.1f && height < wall.Top - 0.1f;
+        }).ToList();
+    }
+
+    /// <summary>天井に付いていない壁は、下の板が壊れたときに上の板だけが宙に残らないよう、すぐ下の板を支えにする。</summary>
+    private static void LinkWallRows(Transform parent, Stage stage)
+    {
+        foreach (Wall wall in stage.FreeStandingWalls)
+        {
+            foreach (IGrouping<float, Transform> column in FindPanels(parent, wall)
+                .GroupBy(panel => Mathf.Round(wall.IsXLine ? panel.localPosition.z * 10f : panel.localPosition.x * 10f)))
+            {
+                List<Transform> panels = column.OrderBy(panel => panel.localPosition.y).ToList();
+
+                for (int i = 1; i < panels.Count; i++)
+                {
+                    SerializedObject upper = new SerializedObject(panels[i].GetComponent<DestructibleBlock>());
+                    SerializedProperty supports = upper.FindProperty("_supports");
+                    supports.arraySize = 1;
+                    supports.GetArrayElementAtIndex(0).objectReferenceValue = panels[i - 1].GetComponent<DestructibleBlock>();
+                    upper.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+        }
     }
 
     /// <summary>板の継ぎ目の位置。どの壁でも同じ升目 (step の倍数) にそろえる。シャッターの上は同じ幅に割る。</summary>
