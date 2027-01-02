@@ -17,6 +17,10 @@ namespace Bomb.UI
 
         [SerializeField] private TextMeshProUGUI _interactText;
 
+        [SerializeField] private GameObject _explosionHud;
+
+        [SerializeField] private TextMeshProUGUI _explosionKeyText;
+
         // ==========================================
         // Private Fields
         // ==========================================
@@ -90,6 +94,16 @@ namespace Bomb.UI
         /// </summary>
         private void InteractListUpdate()
         {
+            bool isExplosion = _interactKindList.Contains(InteractKind.BombExplosion);
+            _explosionHud.SetActive(isExplosion);
+
+            if (isExplosion)
+            {
+                _interactText.text = string.Empty;
+                _explosionKeyText.text = ButtonLabels.Get(ButtonAction.Interact, _deviceKind);
+                return;
+            }
+
             string text = string.Empty;
             int count = 0;
 
