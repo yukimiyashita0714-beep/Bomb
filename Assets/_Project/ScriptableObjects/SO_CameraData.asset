@@ -18,3 +18,4 @@ MonoBehaviour:
   _targetPos: {x: 0.6, y: 0.8, z: 0}
   _cameraRadius: 3
   _surveillance: {fileID: 11400000, guid: 79bb3135069a0594aa37c4ee8a6d5a98, type: 2}
+  _opening: {fileID: 11400000, guid: 22475135ff320c243af04d031538339b, type: 2}

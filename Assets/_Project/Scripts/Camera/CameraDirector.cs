@@ -143,6 +143,9 @@ public class CameraDirector : MonoBehaviour
         Canvas fadeCanvas = _fadeOutUI != null ? _fadeOutUI.GetComponentInChildren<Canvas>() : null;
         SurveillanceIntro intro = SurveillanceIntro.TryCreate(_data.Surveillance, fadeCanvas);
 
+        // 最初のステージに初めて入ったときだけ、監視カメラの映像の前に導入を流す
+        OpeningIntro opening = OpeningIntro.TryCreate(_data.Opening, intro);
+
         // タイトルを通らずに直接再生したときはフェードが無いので、待たずに始める
         if (_fadeOutUI != null)
         {
@@ -150,6 +153,12 @@ public class CameraDirector : MonoBehaviour
         }
 
         _animator.SetInteger("Stage", (int)_stage);
+
+        if (opening != null)
+        {
+            opening.Play();
+            yield break;
+        }
 
         if (intro != null)
         {

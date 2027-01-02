@@ -19,6 +19,10 @@ public class CameraData : ScriptableObject
     [SerializeField, Tooltip("最初にメインターゲットの部屋を映す、監視カメラ風の演出の調整値。空なら今までのカメラの演出を使う")]
     private SurveillanceCameraData _surveillance;
 
+    [Header("導入")]
+    [SerializeField, Tooltip("最初のステージに入ったときに流す、スーツの起動と任務の説明の調整値。空なら流さない")]
+    private OpeningIntroData _opening;
+
     // ==========================================
     // Properties
     // ==========================================
@@ -40,4 +44,7 @@ public class CameraData : ScriptableObject
 
     /// <summary> 監視カメラ風の演出の調整値 </summary>
     public SurveillanceCameraData Surveillance => _surveillance;
+
+    /// <summary> 導入の調整値 </summary>
+    public OpeningIntroData Opening => _opening;
 }

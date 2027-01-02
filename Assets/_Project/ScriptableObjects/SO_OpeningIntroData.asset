@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e452e440f7cff42a8ada0fc22efb21, type: 3}
+  m_Name: SO_OpeningIntroData
+  m_EditorClassIdentifier: Assembly-CSharp::OpeningIntroData
+  _isEnabled: 1
+  _sceneName: Sc_tutorial
+  _font: {fileID: 11400000, guid: 091c107257cf49441b9e851263153409, type: 2}
+  _labelFont: {fileID: 11400000, guid: 1308da9f744443249937f077fb55d29e, type: 2}
+  _suitMaterial: {fileID: 2100000, guid: 2471b2b182746664888fd1dad5b9ec1c, type: 2}
+  _accentColor: {r: 0.25, g: 0.95, b: 0.9, a: 1}
+  _bootLines:
+  - SYSTEM BOOT ........ OK
+  - SUIT LINK .......... OK
+  - GRENADE UNIT ....... OK
+  - BATTERY CHARGE
+  _bootLineInterval: 0.32
+  _suitRevealSeconds: 2.2
+  _chargeSeconds: 1.5
+  _batteryLabel: BATTERY
+  _batteryMessage: "\u7A3C\u50CD\u6642\u9593\u306B\u306F\u9650\u308A\u304C\u3042\u308B"
+  _batteryMessageSeconds: 1.5
+  _shots:
+  - Label: MISSION
+    Message: "\u52D5\u529B\u7089\u3092\u7206\u7834\u305B\u3088"
+    Seconds: 2.3
+    StartPosition: {x: 34.5, y: 5.2, z: 112}
+    EndPosition: {x: 36.5, y: 3.6, z: 115.5}
+    LookPosition: {x: 40, y: 2.4, z: 125}
+    FieldOfView: 55
+    HasWallBurst: 0
+    BurstPosition: {x: 0, y: 0, z: 0}
+    BurstRadius: 3
+    BurstDelay: 0.8
+  - Label: ROUTE
+    Message: "\u58C1\u306F\u58CA\u3057\u3066\u9032\u3081"
+    Seconds: 2.6
+    StartPosition: {x: 38.5, y: 2.6, z: 28}
+    EndPosition: {x: 39.2, y: 2.5, z: 30}
+    LookPosition: {x: 40, y: 2.8, z: 40}
+    FieldOfView: 55
+    HasWallBurst: 1
+    BurstPosition: {x: 40, y: 3, z: 40}
+    BurstRadius: 3.2
+    BurstDelay: 0.9
+  _cutSeconds: 0.3
+  _characterInterval: 0.05
+  _explosionPrefab: {fileID: 3546503584072692249, guid: ba2a742fd7b4f0941a3b8e75a13af5c0, type: 3}

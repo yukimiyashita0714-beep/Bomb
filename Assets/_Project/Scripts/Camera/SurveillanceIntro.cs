@@ -46,6 +46,16 @@ public class SurveillanceIntro : MonoBehaviour
     private bool _isTimeStopped;
 
     // ==========================================
+    // Properties
+    // ==========================================
+
+    /// <summary>画面を隠しているノイズ。この映像の前に流す導入が、切り替わりに使う。</summary>
+    public SurveillanceNoiseView NoiseView => _noiseView;
+
+    /// <summary>画面全体を映しているカメラの、Cinemachine のチャンネル。</summary>
+    public OutputChannels ScreenChannels => _camera.OutputChannel;
+
+    // ==========================================
     // Unity Messages
     // ==========================================
 
