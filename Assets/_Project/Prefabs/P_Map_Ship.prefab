@@ -216894,6 +216894,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5152245857413588662}
+  - component: {fileID: 7310042618825504101}
   m_Layer: 12
   m_Name: Door_Z0_37-43
   m_TagString: Untagged
@@ -216919,6 +216920,27 @@ Transform:
   - {fileID: 519056571436430145}
   m_Father: {fileID: 3786368343788467656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7310042618825504101
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5152245857413429910}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.3, y: 3, z: 1.5}
+  m_Center: {x: 0, y: 1.5, z: -0.55}
 --- !u!1 &5153842574673272545
 GameObject:
   m_ObjectHideFlags: 0

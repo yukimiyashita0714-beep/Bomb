@@ -14,6 +14,10 @@ namespace Bomb.Battle
         // Serialize Fields
         // ==========================================
 
+        [Header("Breath (一呼吸)")]
+        [SerializeField, Range(0f, 5f), Tooltip("出口で起爆のボタンを押してから、演出 (サブの爆発かタメ) が始まるまでの間 (秒)。0 なら間無し")]
+        private float _breathSeconds = 0f;
+
         [Header("Charge (タメ)")]
         [SerializeField, Range(0f, 5f), Tooltip("光がコアに集まっていく時間 (秒)。0 ならタメ無し")]
         private float _chargeSeconds = 1.2f;
@@ -223,6 +227,8 @@ namespace Bomb.Battle
         // Properties
         // ==========================================
 
+        public float BreathSeconds => _breathSeconds;
+
         public float ChargeSeconds => _chargeSeconds;
         public Color ChargeColor => _chargeColor;
         public float ChargeLightIntensity => _chargeLightIntensity;
@@ -291,7 +297,7 @@ namespace Bomb.Battle
         public float ResultDelaySeconds => _resultDelaySeconds;
 
         /// <summary>起爆してから本爆発までの時間 (秒)。</summary>
-        public float SecondsUntilBlast => _chargeSeconds + GetChainSeconds() + _hushSeconds;
+        public float SecondsUntilBlast => _breathSeconds + _chargeSeconds + GetChainSeconds() + _hushSeconds;
 
         // ==========================================
         // Unity Messages
@@ -304,13 +310,13 @@ namespace Bomb.Battle
         /// <summary>起爆してから index 番目のサブが爆発するまでの時間 (秒)。</summary>
         public float GetSubBlastSeconds(int index)
         {
-            return _subStartDelaySeconds + _subIntervalSeconds * index;
+            return _breathSeconds + _subStartDelaySeconds + _subIntervalSeconds * index;
         }
 
-        /// <summary>サブの連鎖にかかる時間 (秒)。爆弾を付けたサブが無ければ 0 で、タメから始まる。</summary>
+        /// <summary>起爆してからタメが始まるまでの時間 (秒)。爆弾を付けたサブが無ければ、一呼吸のあとすぐタメになる。</summary>
         public float GetSubChainSeconds(int plantedSubCount)
         {
-            return plantedSubCount > 0 ? GetSubBlastSeconds(plantedSubCount - 1) + _subAfterSeconds : 0f;
+            return plantedSubCount > 0 ? GetSubBlastSeconds(plantedSubCount - 1) + _subAfterSeconds : _breathSeconds;
         }
 
         /// <summary>サブターゲットを使うとき、起爆してから本爆発までの時間 (秒)。</summary>
