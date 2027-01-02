@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8caa9fbdf0534004f836dcaa0b74e8a7, type: 3}
   m_Name: SO_FinalExplosionData_Ship
   m_EditorClassIdentifier: Assembly-CSharp::Bomb.Battle.FinalExplosionData
+  _breathSeconds: 1.5
   _chargeSeconds: 1.2
   _chargeColor: {r: 1, g: 0.42, b: 0.1, a: 1}
   _chargeLightIntensity: 2500

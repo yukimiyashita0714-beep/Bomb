@@ -234,6 +234,12 @@ public class ResultScreenView : MonoBehaviour
         SetGroup(_canvasGroup, 0f, false);
     }
 
+    /// <summary>この戦果で表示されるランクの文字（S / A / B / C）。最高ランクの記録に使う。</summary>
+    public string GetRank(ResultScreenInfo info)
+    {
+        return _data == null ? string.Empty : _data.GetRank(_data.CalculateScore(info).Total, info.IsRankSLocked);
+    }
+
     // ==========================================
     // Private Methods
     // ==========================================

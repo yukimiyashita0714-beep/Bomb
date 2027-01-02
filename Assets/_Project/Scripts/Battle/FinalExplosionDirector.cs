@@ -591,7 +591,7 @@ namespace Bomb.Battle
             _subExplodedHandlers.Clear();
         }
 
-        /// <summary>サブの連鎖 → タメ → 静けさ の順に見せる。サブが無ければタメから始める。</summary>
+        /// <summary>一呼吸 → サブの連鎖 → タメ → 静けさ の順に見せる。サブが無ければ、一呼吸のあとタメから始める。</summary>
         private IEnumerator SubTargetStageRoutine()
         {
             float chargeStartTime = Time.realtimeSinceStartup + _data.GetSubChainSeconds(_plantedSubs.Count);
@@ -801,7 +801,7 @@ namespace Bomb.Battle
             }
         }
 
-        /// <summary>タメ → 連鎖 → 静けさ の順に見せる。本爆発は MainTarget から届く <see cref="HandleExploded"/> で始める。</summary>
+        /// <summary>一呼吸 → タメ → 連鎖 → 静けさ の順に見せる。本爆発は MainTarget から届く <see cref="HandleExploded"/> で始める。</summary>
         private IEnumerator StageRoutine()
         {
             OverrideBlendWithCut();
@@ -813,6 +813,11 @@ namespace Bomb.Battle
             else
             {
                 ShowBlastCamera();
+            }
+
+            if (_data.BreathSeconds > 0f)
+            {
+                yield return new WaitForSecondsRealtime(_data.BreathSeconds);
             }
 
             if (_data.ChargeSeconds > 0f)
