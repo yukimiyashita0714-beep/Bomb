@@ -79,6 +79,11 @@ public class ExitGuideUI : MonoBehaviour
     /// <summary>出口に着いて「Bomb Explosion」の案内が出ている間は true。文字が重なるので EXIT の表示を隠す。</summary>
     private bool _isAtExit;
 
+    private ExplosionArea _exitArea;
+
+    /// <summary>出口の範囲の中にいる間は true。もう着いているので、残りの距離は出さない。</summary>
+    private bool _isInExitArea;
+
     // ==========================================
     // Unity Messages
     // ==========================================
@@ -91,10 +96,11 @@ public class ExitGuideUI : MonoBehaviour
             _bombEvent = FindAnyObjectByType<BombEvent>();
         }
 
+        _exitArea = FindAnyObjectByType<ExplosionArea>();
+
         if (_exit == null)
         {
-            ExplosionArea area = FindAnyObjectByType<ExplosionArea>();
-            _exit = area != null ? area.transform : null;
+            _exit = _exitArea != null ? _exitArea.transform : null;
         }
 
         _interactController = FindAnyObjectByType<PlayerInteractController>();
@@ -123,6 +129,12 @@ public class ExitGuideUI : MonoBehaviour
             _interactController.OnInteractDisable += HandleInteractDisable;
         }
 
+        if (_exitArea != null)
+        {
+            _exitArea.InPlayer += HandleEnterExit;
+            _exitArea.OutPlayer += HandleLeaveExit;
+        }
+
         if (_bombEvent == null)
         {
             Debug.LogWarning($"[{nameof(ExitGuideUI)}] BombEvent が見つからないため、爆弾を付けても案内が出ない。", this);
@@ -139,6 +151,12 @@ public class ExitGuideUI : MonoBehaviour
         {
             _interactController.OnInteractEnable -= HandleInteractEnable;
             _interactController.OnInteractDisable -= HandleInteractDisable;
+        }
+
+        if (_exitArea != null)
+        {
+            _exitArea.InPlayer -= HandleEnterExit;
+            _exitArea.OutPlayer -= HandleLeaveExit;
         }
 
         if (_bombEvent == null)
@@ -202,13 +220,25 @@ public class ExitGuideUI : MonoBehaviour
         SetVisible(_isShown);
     }
 
+    private void HandleEnterExit()
+    {
+        _isInExitArea = true;
+        SetVisible(_isShown);
+    }
+
+    private void HandleLeaveExit()
+    {
+        _isInExitArea = false;
+        SetVisible(_isShown);
+    }
+
     private void SetVisible(bool isVisible)
     {
         _isShown = isVisible;
 
         if (_canvasGroup != null)
         {
-            _canvasGroup.alpha = isVisible && !_isAtExit ? 1f : 0f;
+            _canvasGroup.alpha = isVisible && !_isAtExit && !_isInExitArea ? 1f : 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
         }
