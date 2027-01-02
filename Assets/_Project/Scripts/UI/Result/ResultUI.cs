@@ -210,6 +210,19 @@ public class ResultUI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// シーンにあるサブ目標 (メインでない MainTarget) の数を数える。ステージ選択に出す数も、ここで数えた値を使う。
+    /// 1つの物に MainTarget が2つ付いていることがあるので、物ごとに1つと数える。非表示の物は数えない。
+    /// チュートリアルのように 1 つも無いシーンでは 0 を返す。
+    /// </summary>
+    public static int CountSubTargets()
+    {
+        MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        return targets
+            .GroupBy(target => target.gameObject)
+            .Count(group => !group.Any(target => target.MainBomb));
+    }
+
     // ==========================================
     // Private Methods
     // ==========================================
@@ -349,7 +362,7 @@ public class ResultUI : MonoBehaviour
         StopPlayerInput();
         SetCursorLocked(false);
 
-        _screenView.Play(new ResultScreenInfo
+        ResultScreenInfo info = new ResultScreenInfo
         {
             IsCleared = true,
             Reason = string.Empty,
@@ -359,7 +372,10 @@ public class ResultUI : MonoBehaviour
             PlantRemainingSeconds = _plantRemainingSeconds,
             EscapeRemainingSeconds = _escapeRemainingSeconds,
             IsRankSLocked = IsRankSLocked(),
-        });
+        };
+
+        StageRecord.SaveClear(SceneManager.GetActiveScene().name, _screenView.GetRank(info), _clearSeconds);
+        _screenView.Play(info);
     }
 
     /// <summary>
@@ -427,11 +443,7 @@ public class ResultUI : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// シーンにあるサブ目標 (メインでない MainTarget) の数。
-    /// 1つの物に MainTarget が2つ付いていることがあるので、物ごとに1つと数える。非表示の物は数えない。
-    /// チュートリアルのように 1 つも無いシーンでは 0 を返す。
-    /// </summary>
+    /// <summary>シーンにあるサブ目標の数。初めて使うときに数えて覚えておく。</summary>
     private int GetSubTargetMaxCount()
     {
         if (_subTargetMaxCount >= 0)
@@ -439,11 +451,7 @@ public class ResultUI : MonoBehaviour
             return _subTargetMaxCount;
         }
 
-        MainTarget[] targets = FindObjectsByType<MainTarget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        _subTargetMaxCount = targets
-            .GroupBy(target => target.gameObject)
-            .Count(group => !group.Any(target => target.MainBomb));
-
+        _subTargetMaxCount = CountSubTargets();
         return _subTargetMaxCount;
     }
 
