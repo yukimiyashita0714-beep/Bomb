@@ -161,6 +161,7 @@ namespace Bomb.Battle
         private readonly List<System.Action> _subExplodedHandlers = new List<System.Action>();
 
         private MainTarget _mainTarget;
+        private ExplosionArea _exitArea;
         private ResultUI _resultUI;
         private OuterWallCollapse _outerWallCollapse;
         private CinemachineBrain _brain;
@@ -236,6 +237,13 @@ namespace Bomb.Battle
                 return;
             }
 
+            _exitArea = FindAnyObjectByType<ExplosionArea>();
+
+            if (_exitArea != null)
+            {
+                _exitArea.InPlayer += HandleEnterExit;
+            }
+
             _bombEvent.OnEscape += HandleEscape;
             _mainTarget.OnExploded += HandleExploded;
 
@@ -250,6 +258,11 @@ namespace Bomb.Battle
             if (_bombEvent != null)
             {
                 _bombEvent.OnEscape -= HandleEscape;
+            }
+
+            if (_exitArea != null)
+            {
+                _exitArea.InPlayer -= HandleEnterExit;
             }
 
             if (_mainTarget != null)
@@ -303,6 +316,17 @@ namespace Bomb.Battle
         // Private Methods
         // ==========================================
 
+        /// <summary>爆弾を付けたあと出口に入った。ステージ全体のカメラに切り替わる瞬間を、起爆のときと同じノイズでつなぐ。</summary>
+        private void HandleEnterExit()
+        {
+            if (_isStaged || _isBlasted)
+            {
+                return;
+            }
+
+            PlayCutNoise();
+        }
+
         /// <summary>出口で起爆した。爆発イベントの直前に届くので、ここで待ち時間を入れれば間に合う。</summary>
         private void HandleEscape()
         {
@@ -335,7 +359,7 @@ namespace Bomb.Battle
             StartCoroutine(StageRoutine());
         }
 
-        /// <summary>爆発のカメラに切り替わる瞬間を、監視カメラ風のノイズでつなぐ。時間切れの爆発では呼ばれない。</summary>
+        /// <summary>ステージ全体や爆発のカメラに切り替わる瞬間を、監視カメラ風のノイズでつなぐ。時間切れの爆発では呼ばれない。</summary>
         private void PlayCutNoise()
         {
             if (_data.Surveillance == null)
